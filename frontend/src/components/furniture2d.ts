@@ -159,6 +159,8 @@ export function furnitureSymbol(type: string, w: number, d: number, variant: str
       if (tall) out.push(variant === "tall_left" ? rect(-w / 2, -d / 2, -w / 2 + tall, d / 2, "m3d-sym-fill") : rect(w / 2 - tall, -d / 2, w / 2, d / 2, "m3d-sym-fill"));
       return out;
     }
+    case "model3d":
+      return [rect(-w / 2, -d / 2, w / 2, d / 2), line(-w / 2, -d / 2, w / 2, d / 2), line(w / 2, -d / 2, -w / 2, d / 2)];
     case "oven_column":
       return [rect(-w / 2, -d / 2, w / 2, d / 2), rect(-w / 2 + 0.05, d / 2 - 0.06, w / 2 - 0.05, d / 2, "m3d-sym-strong")];
     case "wood_stove":

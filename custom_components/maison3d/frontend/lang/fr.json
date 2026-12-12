@@ -2714,5 +2714,10 @@
  "m3d_var_radiator_san_marco": "De'Longhi San Marco",
  "m3d_var_radiator_panel": "Panneau plat",
  "m3d_var_ac_unit_std": "Standard",
- "m3d_var_ac_unit_airton": "Airton"
+ "m3d_var_ac_unit_airton": "Airton",
+ "furn_model3d": "Modèle 3D perso (GLB)",
+ "m3d_model_url": "Adresse du fichier GLB",
+ "m3d_model_size": "Taille réelle du modèle",
+ "m3d_model_failed": "Modèle non chargé",
+ "m3d_model_hint": "SketchUp : Fichier › Exporter › Modèle 3D › glTF Binary (.glb). Copie le fichier dans /config/www/maison3d/ et indique ici /local/maison3d/nom.glb. L'avant du modèle = sa face avant dans SketchUp."
 }

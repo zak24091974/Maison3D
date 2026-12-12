@@ -5,6 +5,7 @@
 // flight into it). Each floor is a group with its own materials so its height and opacity can be
 // animated independently.
 
+import { onModelReady } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
 import type { HassEntity } from "../types.ts";
@@ -998,6 +999,14 @@ export class FloorplanViewer {
   }
 
   private readonly planSource = `v${++viewers}`;
+
+  /** Maison 3D: an own model that finished loading is built in. */
+  private readonly offModels = onModelReady(() => {
+    if (this.building) {
+      this.rebuild();
+      this.invalidate();
+    }
+  });
 
   setBuilding(building: Building): void {
     const first = this.building === null;
@@ -2717,6 +2726,7 @@ export class FloorplanViewer {
   }
 
   dispose(): void {
+    this.offModels();
     setPlanItems(this.planSource, null);
     this.sky.dispose();
     this.projections.dispose();
@@ -7182,6 +7192,7 @@ function makeGroundTexture(): CanvasTexture {
 }
 
 export { furnitureFront, furniturePreview, type FrontPicture, type PreviewItem } from "./preview.ts";
+export { modelSize } from "./models3d.ts";
 // the pictures above know a plan's own items only when told (the editor's wall view)
 export { setPlanItems };
 

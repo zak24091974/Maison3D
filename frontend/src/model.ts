@@ -350,6 +350,8 @@ export interface Furniture {
   extra?: EntityRef;
   /** Mirrored (left-right) – an L-sofa the other way round, a cabinet with its door on the other side. */
   mirror?: boolean;
+  /** Maison 3D: an own 3D model (GLB file, e.g. "/local/maison3d/kivik.glb"), stretched to the item's size. */
+  model?: string | null;
   /** LED strip: tilt about its length (°; 0 = lying flat, 90 = its face points sideways, e.g. along a roof slope). */
   tilt?: number;
   /** LED strip: rising along its length (°; up the stairs, a handrail; D539); its height above the floor is its middle. */
@@ -1649,12 +1651,13 @@ export const FURNITURE_TYPES = [
   "sofa_kivik",
   "besta",
   "oven_column",
+  "model3d",
 ] as const;
 
 /** Furniture library sections (the editor lists them in this order). */
 export const FURNITURE_GROUPS: Record<string, FurnitureType[]> = {
   lights: ["lamp_ceiling", "lamp_downlight", "lamp_spot", "lamp_panel", "lamp_pendant", "lamp_fan", "lamp_floor", "lamp_uplight", "lamp_table", "lamp_wall", "led_strip", "lamp_bollard", "lamp_garden"],
-  living: ["sofa", "sofa_l", "sofa_u", "armchair", "stool", "coffee_table", "tv_board", "tv_wall", "sideboard", "shelf", "plant", "rug", "neon_sign", "wood_stove", "sofa_kivik", "besta"],
+  living: ["sofa", "sofa_l", "sofa_u", "armchair", "stool", "coffee_table", "tv_board", "tv_wall", "sideboard", "shelf", "plant", "rug", "neon_sign", "wood_stove", "sofa_kivik", "besta", "model3d"],
   dining: ["table", "table_round", "chair", "bench", "corner_bench", "bar_stool"],
   kitchen: ["kitchen", "kitchen_wall", "kitchen_tall", "island", "worktop", "sink", "stove", "hob", "oven_column", "dishwasher", "fridge"],
   sleeping: ["bed", "bunk_bed", "nightstand", "wardrobe", "dresser"],
@@ -1976,6 +1979,7 @@ export const FURNITURE_SIZE: Record<FurnitureType, [number, number, number]> = {
   sofa_kivik: [3.87, 2.57, 0.83],
   besta: [3.0, 0.42, 1.92],
   oven_column: [0.6, 0.58, 2.1],
+  model3d: [1, 1, 1],
   sink: [0.9, 0.62, 0.92],
   bathtub: [1.7, 0.75, 0.58],
   shower: [0.9, 0.9, 2.0],

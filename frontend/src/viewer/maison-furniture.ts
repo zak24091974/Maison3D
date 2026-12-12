@@ -9,6 +9,7 @@ export interface MBuilder {
   loft(b: [number, number, number, number], t: [number, number, number, number], y0: number, y1: number, side: number, top?: number, edges?: unknown): void;
   cyl(cx: number, cz: number, r: number, y0: number, y1: number, side: number, top?: number, n?: number, edges?: unknown): void;
   seg(xa: number, ya: number, za: number, xb: number, yb: number, zb: number, color?: unknown): void;
+  slab(face: [number, number, number][], dir: [number, number, number], side: number, top?: number, edges?: unknown): void;
 }
 
 /** Colours and edge styles handed in by furniture.ts (palette roles, finishes). */
@@ -224,34 +225,50 @@ function appliance(b: MBuilder, w: number, y0: number, y1: number, z: number, ki
 
 // ---------------------------------------------------------------- hanging Aduro stove
 
-/** The hanging Aduro (15 series): 78 × 37 × 84 cm, its bottom 45 cm above the floor. */
+/** The hanging Aduro 15: an elliptical body 78 × 84 cm, 37 deep, its bottom 45 cm above the floor. */
 export const ADURO15 = { w: 0.78, d: 0.37, h: 0.84, y: 0.45 };
 
-/** The glass of the hanging Aduro – the rect its fire glows in. */
-export function aduroGlass(w: number, d: number): { x0: number; x1: number; y0: number; y1: number; z: number } {
-  const bw = Math.min(w, ADURO15.w);
-  return { x0: -bw / 2 + 0.09, x1: bw / 2 - 0.09, y0: ADURO15.y + 0.2, y1: ADURO15.y + ADURO15.h - 0.16, z: d / 2 + 0.012 };
+function ellipse(cx: number, cy: number, rx: number, ry: number, z: number, n = 40): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    out.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, z]);
+  }
+  return out;
 }
 
-/** A hanging Aduro wood stove: a wide black body on the wall, a large glass in front, the flue pipe up to h. */
-export function aduroHanging(b: MBuilder, w: number, d: number, h: number, c: MPalette): void {
-  const bw = Math.min(w, ADURO15.w);
+function aduroBody(w: number, d: number, h: number) {
+  const rx = Math.min(w, ADURO15.w) / 2;
+  const ry = Math.min(ADURO15.h, h - ADURO15.y) / 2;
   const bd = Math.min(d, ADURO15.d);
-  const y0 = ADURO15.y;
-  const y1 = y0 + Math.min(ADURO15.h, h - y0);
+  return { rx, ry, cy: ADURO15.y + ry, bd };
+}
+
+/** The glass of the hanging Aduro – the rect inside its oval glass that glows with the fire. */
+export function aduroGlass(w: number, d: number, h = 2.4): { x0: number; x1: number; y0: number; y1: number; z: number } {
+  const { rx, ry, cy, bd } = aduroBody(w, d, h);
+  const gx = (rx * 0.74) / Math.SQRT2;
+  const gy = (ry * 0.66) / Math.SQRT2;
+  return { x0: -gx, x1: gx, y0: cy + ry * 0.08 - gy, y1: cy + ry * 0.08 + gy, z: bd / 2 + 0.016 };
+}
+
+/** A hanging Aduro wood stove: an oval black body on the wall, an oval glass in front, the flue pipe up to h. */
+export function aduroHanging(b: MBuilder, w: number, d: number, h: number, c: MPalette): void {
+  const { rx, ry, cy, bd } = aduroBody(w, d, h);
   const steel = 0x26282b;
   const steelTop = 0x34373b;
-  // the wall bracket and the body with softly rounded edges
-  b.box(-0.1, 0.1, y0 + 0.1, y1 - 0.1, -d / 2, -d / 2 + 0.04, steel);
-  b.pad(-bw / 2, bw / 2, y0, y1, -bd / 2, bd / 2, steel, steelTop, 0.05, c.edge);
-  // the door: a frame round the dark glass, the handle on the right, the air control below
-  const g = aduroGlass(w, bd);
-  b.box(g.x0 - 0.035, g.x1 + 0.035, g.y0 - 0.035, g.y1 + 0.035, bd / 2, bd / 2 + 0.01, 0x1a1b1d);
-  b.box(g.x0, g.x1, g.y0, g.y1, bd / 2 + 0.01, bd / 2 + 0.012, 0x08090a, 0x08090a, c.faint);
-  b.box(g.x1 + 0.045, g.x1 + 0.065, (g.y0 + g.y1) / 2 - 0.06, (g.y0 + g.y1) / 2 + 0.06, bd / 2 + 0.01, bd / 2 + 0.04, c.metal);
-  b.box(-0.06, 0.06, y0 + 0.07, y0 + 0.09, bd / 2, bd / 2 + 0.02, c.metal);
+  // wall bracket, then the oval body extruded from the wall forward
+  b.box(-0.1, 0.1, cy - ry * 0.6, cy + ry * 0.6, -d / 2, -bd / 2, steel);
+  b.slab(ellipse(0, cy, rx, ry, -bd / 2), [0, 0, bd], steel, steelTop);
+  // the door: a dark oval rim and the glass, a little above the middle
+  b.slab(ellipse(0, cy + ry * 0.08, rx * 0.8, ry * 0.72, bd / 2), [0, 0, 0.008], 0x1a1b1d, 0x1a1b1d);
+  b.slab(ellipse(0, cy + ry * 0.08, rx * 0.74, ry * 0.66, bd / 2 + 0.008), [0, 0, 0.006], 0x08090a, 0x08090a, c.faint);
+  // the handle on the right, the air control below the door
+  b.box(rx * 0.82, rx * 0.86, cy - 0.05, cy + 0.07, bd / 2 - 0.02, bd / 2 + 0.03, c.metal);
+  b.box(-0.05, 0.05, cy - ry * 0.82, cy - ry * 0.78, bd / 2 - 0.04, bd / 2 + 0.02, c.metal);
   // flue pipe from the top up to the item's height
-  if (h > y1 + 0.05) b.cyl(0, 0, 0.075, y1, h, steel, steelTop, 16, c.faint);
+  const top = cy + ry;
+  if (h > top + 0.05) b.cyl(0, 0, 0.075, top - 0.02, h, steel, steelTop, 16, c.faint);
 }
 
 // ---------------------------------------------------------------- radiators and the Airton unit

@@ -1,0 +1,162 @@
+// Maison 3D: own 3D models (a GLB file, e.g. exported from SketchUp: File > Export > 3D Model > glTF Binary) as
+// furniture. A model is loaded once per URL and turned into plain coloured triangles, so it is drawn, faded, picked
+// and themed like every other piece of furniture. Until it is there a light placeholder box stands in its place.
+
+import { Box3, Color, Mesh, SRGBColorSpace, Vector3, type BufferGeometry, type Material, type Object3D, type Texture } from "three";
+
+/** A model's triangles in its own metres: x and z centred, y from 0 up, front at +z (glTF's own axes). */
+export interface ModelData {
+  p: Float32Array;
+  c: Float32Array;
+  size: [number, number, number];
+  tris: number;
+}
+
+/** At most this many triangles are kept (a heavy model is thinned evenly beyond it). */
+const MAX_TRIS = 120_000;
+
+const cache = new Map<string, ModelData | "loading" | "failed">();
+const waiting = new Map<string, Promise<ModelData | null>>();
+const listeners = new Set<() => void>();
+
+/** Called whenever a model finished loading (the views rebuild). Returns the unsubscribe. */
+export function onModelReady(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** The model's triangles if it is loaded; starts loading it otherwise (null meanwhile and when it failed). */
+export function modelData(url: string | null | undefined): ModelData | null {
+  if (!url) return null;
+  const v = cache.get(url);
+  if (v === undefined) void loadModel(url);
+  return typeof v === "object" ? v : null;
+}
+
+export function modelState(url: string | null | undefined): "none" | "loading" | "ready" | "failed" {
+  if (!url) return "none";
+  const v = cache.get(url);
+  return v === undefined ? "none" : typeof v === "object" ? "ready" : v;
+}
+
+/** The model's own size (width, depth, height in metres), loading it if needed. */
+export async function modelSize(url: string): Promise<[number, number, number] | null> {
+  const m = await loadModel(url);
+  return m ? [m.size[0], m.size[2], m.size[1]] : null;
+}
+
+function loadModel(url: string): Promise<ModelData | null> {
+  const v = cache.get(url);
+  if (typeof v === "object") return Promise.resolve(v);
+  if (v === "failed") return Promise.resolve(null);
+  const running = waiting.get(url);
+  if (running) return running;
+  cache.set(url, "loading");
+  // the loader comes in its own chunk, only when a plan has a model
+  const p = import("three/examples/jsm/loaders/GLTFLoader.js")
+    .then(({ GLTFLoader }) => new GLTFLoader().loadAsync(url))
+    .then((gltf) => {
+      const data = flatten(gltf.scene);
+      cache.set(url, data);
+      return data;
+    })
+    .catch((err: unknown) => {
+      console.warn("[Maison 3D] model could not be loaded:", url, err);
+      cache.set(url, "failed");
+      return null;
+    })
+    .finally(() => {
+      waiting.delete(url);
+      for (const fn of listeners) fn();
+    });
+  waiting.set(url, p);
+  return p;
+}
+
+/** The average colour of a texture (its base colour multiplied in), sampled on a small canvas. */
+function textureColour(map: Texture | null | undefined): Color | null {
+  const img = map?.image as CanvasImageSource | undefined;
+  if (!img || typeof document === "undefined") return null;
+  try {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 8;
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, 8, 8);
+    const px = ctx.getImageData(0, 0, 8, 8).data;
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      r += px[i];
+      g += px[i + 1];
+      b += px[i + 2];
+    }
+    const n = px.length / 4;
+    return new Color().setRGB(r / n / 255, g / n / 255, b / n / 255, SRGBColorSpace);
+  } catch {
+    return null;
+  }
+}
+
+function materialColour(m: Material | Material[] | undefined, group = 0): Color {
+  const mat = (Array.isArray(m) ? m[group] ?? m[0] : m) as (Material & { color?: Color; map?: Texture | null }) | undefined;
+  const base = mat?.color ? mat.color.clone() : new Color(0xcccccc);
+  const tex = textureColour(mat?.map);
+  return tex ? base.multiply(tex) : base;
+}
+
+/** All meshes of the scene as world-space coloured triangles, centred on x/z and standing on y = 0. */
+function flatten(root: Object3D): ModelData {
+  root.updateMatrixWorld(true);
+  const pos: number[] = [];
+  const col: number[] = [];
+  const v = new Vector3();
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    const g = mesh.geometry as BufferGeometry;
+    const p = g.getAttribute("position");
+    if (!p) return;
+    const vc = g.getAttribute("color");
+    const index = g.getIndex();
+    const groups = g.groups.length ? g.groups : [{ start: 0, count: index ? index.count : p.count, materialIndex: 0 }];
+    for (const grp of groups) {
+      const mc = materialColour(mesh.material, grp.materialIndex ?? 0);
+      for (let k = grp.start; k < grp.start + grp.count; k++) {
+        const i = index ? index.getX(k) : k;
+        v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
+        pos.push(v.x, v.y, v.z);
+        if (vc) col.push(mc.r * vc.getX(i), mc.g * vc.getY(i), mc.b * vc.getZ(i));
+        else col.push(mc.r, mc.g, mc.b);
+      }
+    }
+  });
+  // thin out a heavy model evenly (whole triangles)
+  let tris = pos.length / 9;
+  let P = pos;
+  let Cc = col;
+  if (tris > MAX_TRIS) {
+    const step = tris / MAX_TRIS;
+    P = [];
+    Cc = [];
+    for (let t = 0; t < MAX_TRIS; t++) {
+      const i = Math.floor(t * step) * 9;
+      P.push(...pos.slice(i, i + 9));
+      Cc.push(...col.slice(i, i + 9));
+    }
+    tris = MAX_TRIS;
+  }
+  const box = new Box3();
+  for (let i = 0; i < P.length; i += 3) box.expandByPoint(v.set(P[i], P[i + 1], P[i + 2]));
+  const cx = (box.min.x + box.max.x) / 2;
+  const cz = (box.min.z + box.max.z) / 2;
+  const out = new Float32Array(P.length);
+  for (let i = 0; i < P.length; i += 3) {
+    out[i] = P[i] - cx;
+    out[i + 1] = P[i + 1] - box.min.y;
+    out[i + 2] = P[i + 2] - cz;
+  }
+  const size: [number, number, number] = [box.max.x - box.min.x || 0.01, box.max.y - box.min.y || 0.01, box.max.z - box.min.z || 0.01];
+  return { p: out, c: new Float32Array(Cc), size, tris };
+}

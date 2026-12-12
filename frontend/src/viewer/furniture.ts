@@ -6,6 +6,7 @@
 import { Color } from "three";
 import type { Furniture, Vec2 } from "../model.ts";
 import { builtinBase, gangsOf, stairsULayout, POOL_VALVE_Y, hobGlass, hobZones, woodStoveBody } from "../model.ts";
+import { modelData } from "./models3d.ts";
 import { kivik, besta, ovenColumn, ovenSpot, aduroHanging, aduroGlass, radiatorModel, airtonUnit, type MPalette } from "./maison-furniture.ts";
 import { adventCandles, isRobotVacuum, mountBase, packItem, packMotion, packMovingPart, packRobotCentre, packRobotPart, packScreen, packSpinAxis, type PackItem, type PackMotion, type PackPart } from "../packs.ts";
 import { fitParts } from "../pack-scale.ts";
@@ -155,6 +156,33 @@ class Builder {
     const s = Math.sin(a);
     const tf = this.tf;
     return new Builder(this.buf, this.lines, (x, z) => tf(cx + (x - cx) * c - (z - cz) * s, cz + (x - cx) * s + (z - cz) * c));
+  }
+
+  /**
+   * Maison 3D: an own model's triangles (positions in its own metres, centred, standing on 0), stretched to
+   * w × h × d from its own size; colours are linear.
+   */
+  raw(p: Float32Array, c: Float32Array, size: [number, number, number], w: number, d: number, h: number): void {
+    const sx = w / size[0];
+    const sy = h / size[1];
+    const sz = d / size[2];
+    const ca = new Color();
+    const cb = new Color();
+    const cc = new Color();
+    const flip = this.mirrored;
+    for (let i = 0; i < p.length; i += 9) {
+      const A = this.tf(p[i] * sx, p[i + 2] * sz);
+      const B = this.tf(p[i + 3] * sx, p[i + 5] * sz);
+      const Cv = this.tf(p[i + 6] * sx, p[i + 8] * sz);
+      ca.setRGB(c[i], c[i + 1], c[i + 2]);
+      cb.setRGB(c[i + 3], c[i + 4], c[i + 5]);
+      cc.setRGB(c[i + 6], c[i + 7], c[i + 8]);
+      const a = [A[0], p[i + 1] * sy, A[1]];
+      const bb = [B[0], p[i + 4] * sy, B[1]];
+      const cv = [Cv[0], p[i + 7] * sy, Cv[1]];
+      if (flip) this.buf.tri(a, cv, bb, ca, cc, cb);
+      else this.buf.tri(a, bb, cv, ca, cb, cc);
+    }
   }
 
   /** Axis-aligned box in local coordinates; `edges` draws its outline. */
@@ -1691,7 +1719,7 @@ function builtInScreen(f: Furniture, w: number, d: number, h: number, floor?: Fl
   // glowing fronts of appliances that run and of a radiator that heats
   if (f.type === "radiator") return { x0: -w / 2 + 0.02, x1: w / 2 - 0.02, y0: RADIATOR_Y + 0.02, y1: RADIATOR_Y + h - 0.02, z: d / 2 + 0.004 };
   // Maison 3D: a stove's fire glows behind its glass door, an oven's window while it bakes
-  if (f.type === "wood_stove" && f.variant === "aduro15") return aduroGlass(w, d);
+  if (f.type === "wood_stove" && f.variant === "aduro15") return aduroGlass(w, d, h);
   if (f.type === "oven_column" && f.variant !== "micro") {
     const o = ovenSpot(h, f.variant ?? null);
     const hw = Math.min(0.595, w) / 2;
@@ -2048,6 +2076,17 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
       else acUnit(b, w, d, h);
       return;
     // Maison 3D
+    case "model3d": {
+      // an own model (GLB): its triangles once loaded, a light placeholder box until then
+      const m = modelData(f.model ?? null);
+      if (m) b.raw(m.p, m.c, m.size, w, d, h);
+      else {
+        b.box(-w / 2, w / 2, 0, h, -d / 2, d / 2, C.white, C.whiteTop, EDGE_FAINT);
+        b.seg(-w / 2, 0, -d / 2, w / 2, h, d / 2, EDGE_FAINT);
+        b.seg(w / 2, 0, -d / 2, -w / 2, h, d / 2, EDGE_FAINT);
+      }
+      break;
+    }
     case "sofa_kivik":
       kivik(b, w, d, h, f.variant ?? null, mpal());
       break;

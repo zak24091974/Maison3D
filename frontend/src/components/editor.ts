@@ -12596,6 +12596,7 @@ export class Fp3dEditor extends LitElement {
             >
           </div>`
         : nothing}
+      ${f.type === "model3d" ? this.renderModelFields(f) : nothing}
       ${M3D_VARIANTS[f.type]
         ? html`<div class="m3d-form">
             <label class="m3d-field m3d-wide"
@@ -14903,6 +14904,35 @@ export class Fp3dEditor extends LitElement {
         </div>
         ${this.renderMaisonSettings()}
       </div>`;
+  }
+
+  /** Maison 3D: an own 3D model – the GLB file's address, its real size. */
+  private renderModelFields(f: Furniture) {
+    const admin = this.isAdmin;
+    return html`<div class="m3d-form">
+      <label class="m3d-field m3d-wide"
+        >${this.t("m3d_model_url")}<input
+          type="text"
+          placeholder="/local/maison3d/kivik.glb"
+          ?disabled=${!admin}
+          .value=${f.model ?? ""}
+          @change=${(e: Event) => this.updateFurniture({ model: (e.target as HTMLInputElement).value.trim() || null })}
+      /></label>
+      <button
+        class="m3d-btn"
+        ?disabled=${!admin || !f.model}
+        @click=${async (e: Event) => {
+          const btn = e.currentTarget as HTMLButtonElement;
+          const mod = await load3d();
+          const size = f.model ? await mod.modelSize(f.model) : null;
+          if (size) this.updateFurniture({ w: Math.round(size[0] * 100) / 100, d: Math.round(size[1] * 100) / 100, h: Math.round(size[2] * 100) / 100 });
+          else btn.textContent = "⚠ " + this.t("m3d_model_failed");
+        }}
+      >
+        📐 ${this.t("m3d_model_size")}
+      </button>
+      <p class="m3d-sub m3d-wide">${this.t("m3d_model_hint")}</p>
+    </div>`;
   }
 
   /** Maison 3D: state colours of doors, windows and blinds, and how solid the other floors stay. */
