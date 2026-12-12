@@ -1521,7 +1521,9 @@ const de = {
   m3d_model_url: "Adresse der GLB-Datei",
   m3d_model_size: "Echte Größe des Modells",
   m3d_model_failed: "Modell nicht geladen",
-  m3d_model_hint: "SketchUp: Datei › Exportieren › 3D-Modell › glTF Binary (.glb). Die Datei nach /config/www/maison3d/ kopieren und hier /local/maison3d/name.glb eintragen. Vorderseite des Modells = Vorderseite in SketchUp.",
+  m3d_model_hint: "SketchUp: Datei › Exportieren › 3D-Modell › glTF Binary (.glb), dann hier hochladen. Vorderseite des Modells = Vorderseite in SketchUp; sonst drehen.",
+  m3d_model_upload: "GLB-Datei hochladen …",
+  m3d_model_pick: "Bereits hochgeladen",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3044,7 +3046,9 @@ const en: Record<keyof typeof de, string> = {
   m3d_model_url: "Address of the GLB file",
   m3d_model_size: "The model's real size",
   m3d_model_failed: "Model not loaded",
-  m3d_model_hint: "SketchUp: File › Export › 3D Model › glTF Binary (.glb). Copy the file to /config/www/maison3d/ and enter /local/maison3d/name.glb here. The model's front is its front in SketchUp.",
+  m3d_model_hint: "SketchUp: File › Export › 3D Model › glTF Binary (.glb), then upload it here. The model's front is its front in SketchUp; otherwise turn it.",
+  m3d_model_upload: "Upload a GLB file …",
+  m3d_model_pick: "Already uploaded",
 };
 
 export type I18nKey = Key;

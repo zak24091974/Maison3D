@@ -2719,5 +2719,7 @@
  "m3d_model_url": "Adresse du fichier GLB",
  "m3d_model_size": "Taille réelle du modèle",
  "m3d_model_failed": "Modèle non chargé",
- "m3d_model_hint": "SketchUp : Fichier › Exporter › Modèle 3D › glTF Binary (.glb). Copie le fichier dans /config/www/maison3d/ et indique ici /local/maison3d/nom.glb. L'avant du modèle = sa face avant dans SketchUp."
+ "m3d_model_hint": "SketchUp : Fichier › Exporter › Modèle 3D › glTF Binary (.glb), puis importe-le ici. L'avant du modèle = sa face avant dans SketchUp ; sinon tourne-le.",
+ "m3d_model_upload": "Importer un fichier GLB …",
+ "m3d_model_pick": "Déjà importés"
 }

@@ -44,6 +44,7 @@ from .license import REFRESH_INTERVAL, async_refresh_quietly, first_check_delay
 from .locate.service import DATA_LOCATE, LocateService
 from .storage import FloorplanData
 from .voice import async_remove_sentences, async_setup_voice, async_unload_voice
+from .models import ModelFileView, ModelsApiView
 from .websocket import async_register_commands
 
 _LOGGER = logging.getLogger(__name__)
@@ -99,6 +100,8 @@ async def _async_register_static(hass: HomeAssistant) -> None:
     if hass.data.get(_STATIC_REGISTERED):
         return
     hass.http.register_view(FrontendView())
+    hass.http.register_view(ModelsApiView())
+    hass.http.register_view(ModelFileView())
     hass.data[_STATIC_REGISTERED] = True
 
 

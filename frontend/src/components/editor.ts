@@ -14906,14 +14906,79 @@ export class Fp3dEditor extends LitElement {
       </div>`;
   }
 
-  /** Maison 3D: an own 3D model – the GLB file's address, its real size. */
+  /** Maison 3D: the models uploaded to Home Assistant (config/www/maison3d), fetched once per editor. */
+  private m3dModels: { name: string; url: string; size: number }[] | null = null;
+  private m3dModelsLoading = false;
+  private m3dUploadMsg = "";
+
+  private async loadModels(): Promise<void> {
+    if (this.m3dModelsLoading || !this.hass?.fetchWithAuth) return;
+    this.m3dModelsLoading = true;
+    try {
+      const r = await this.hass.fetchWithAuth("/api/maison3d/models");
+      this.m3dModels = r.ok ? await r.json() : [];
+    } catch {
+      this.m3dModels = [];
+    }
+    this.m3dModelsLoading = false;
+    this.requestUpdate();
+  }
+
+  /** Uploads a GLB file picked on this device, puts it on the item and gives the item the model's real size. */
+  private async uploadModel(f: Furniture, file: File): Promise<void> {
+    if (!this.hass?.fetchWithAuth) return;
+    this.m3dUploadMsg = `⏳ ${file.name}`;
+    this.requestUpdate();
+    try {
+      const r = await this.hass.fetchWithAuth(`/api/maison3d/models?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out?.message ?? r.statusText);
+      this.m3dUploadMsg = `✅ ${out.name}`;
+      this.m3dModels = null;
+      void this.loadModels();
+      if (this._furnitureId === f.id) this.updateFurniture({ model: out.url });
+      const mod = await load3d();
+      const size = await mod.modelSize(out.url);
+      if (size && this._furnitureId === f.id) this.updateFurniture({ w: Math.round(size[0] * 100) / 100, d: Math.round(size[1] * 100) / 100, h: Math.round(size[2] * 100) / 100 });
+    } catch (e) {
+      this.m3dUploadMsg = `⚠ ${(e as Error).message}`;
+    }
+    this.requestUpdate();
+  }
+
+  /** Maison 3D: an own 3D model – upload a GLB file or pick one already there, its real size. */
   private renderModelFields(f: Furniture) {
     const admin = this.isAdmin;
+    if (this.m3dModels === null) void this.loadModels();
+    const models = this.m3dModels ?? [];
     return html`<div class="m3d-form">
+      <label class="m3d-btn m3d-wide" style="text-align:center;cursor:pointer"
+        >📤 ${this.t("m3d_model_upload")}<input
+          type="file"
+          accept=".glb,model/gltf-binary"
+          style="display:none"
+          ?disabled=${!admin}
+          @change=${(e: Event) => {
+            const input = e.target as HTMLInputElement;
+            const file = input.files?.[0];
+            input.value = "";
+            if (file) void this.uploadModel(f, file);
+          }}
+      /></label>
+      ${this.m3dUploadMsg ? html`<p class="m3d-sub m3d-wide">${this.m3dUploadMsg}</p>` : nothing}
+      ${models.length
+        ? html`<label class="m3d-field m3d-wide"
+            >${this.t("m3d_model_pick")}
+            <select ?disabled=${!admin} @change=${(e: Event) => this.updateFurniture({ model: (e.target as HTMLSelectElement).value || null })}>
+              <option value="" ?selected=${!f.model}>—</option>
+              ${models.map((m) => html`<option value=${m.url} ?selected=${f.model === m.url}>${m.name} (${Math.round(m.size / 1024)} Ko)</option>`)}
+            </select></label
+          >`
+        : nothing}
       <label class="m3d-field m3d-wide"
         >${this.t("m3d_model_url")}<input
           type="text"
-          placeholder="/local/maison3d/kivik.glb"
+          placeholder="/maison3d_models/kivik.glb"
           ?disabled=${!admin}
           .value=${f.model ?? ""}
           @change=${(e: Event) => this.updateFurniture({ model: (e.target as HTMLInputElement).value.trim() || null })}

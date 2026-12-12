@@ -63,4 +63,6 @@ export interface HomeAssistant {
   connection: HassConnection;
   callWS<T>(msg: Record<string, unknown>): Promise<T>;
   callService(domain: string, service: string, data?: Record<string, unknown>): Promise<unknown>;
+  /** Home Assistant's authenticated fetch (Maison 3D: model uploads). */
+  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
 }
