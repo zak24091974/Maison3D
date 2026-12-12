@@ -172,7 +172,7 @@ const BASIC: Record<string, [Kind, Room[]]> = {
   sofa_kivik: ["sofa", ["living"]],
   besta: ["media", ["living"]],
   oven_column: ["appliance", ["kitchen"]],
-  model3d: ["deco", []],
+  model3d: ["mine", []],
   dishwasher: ["appliance", ["kitchen"]],
   fridge: ["appliance", ["kitchen", "utility"]],
   fridge_smart: ["appliance", ["kitchen"]],
