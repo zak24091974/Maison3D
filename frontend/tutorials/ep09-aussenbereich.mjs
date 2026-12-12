@@ -390,7 +390,7 @@ const tapArea = async (x, z, seconds = 0.5) => {
 };
 /** The plan view fitting a plan rectangle (x0, z0, x1, z1). */
 const viewFor = ([x0, z0, x1, z1]) =>
-  R.editor(`const r = e.renderRoot.querySelector("svg").getBoundingClientRect(); const v = e.renderRoot.querySelector("fp3d-view3d")?.getBoundingClientRect();
+  R.editor(`const r = e.renderRoot.querySelector("svg").getBoundingClientRect(); const v = e.renderRoot.querySelector("m3d-view3d")?.getBoundingClientRect();
     const w = (v && v.width > 0 && v.left > r.left ? v.left : r.right) - r.left, h = r.height; const s = Math.min((w - 40) / ${x1 - x0}, (h - 70) / ${z1 - z0});
     return { scale: s, ox: w / 2 - ${(x0 + x1) / 2} * s, oy: (h - 30) / 2 - ${(z0 + z1) / 2} * s };`);
 const setPlan = async (rectangle) => {
@@ -426,7 +426,7 @@ const glideLine = async (to, line, part = 1) => glide3d(to, Math.max(1, N.length
 /** The main 3D view (3D tab): theta, phi, radius and, if given, the target; returns the view. */
 const setMain = (c) =>
   R.page.evaluate((c) => {
-    const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+    const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
     const viewer = Object.values(v).find((x) => x && x.floors && x.floorMap);
     const { target, ...rest } = c;
     Object.assign(viewer.controls.view, rest);
@@ -450,7 +450,7 @@ const evening = () => h.setState("sun.sun", "below_horizon", { elevation: -6, az
 /** Centre of a corner handle of the selected outdoor area (index into its points). */
 const cornerOf = (i) =>
   R.editor(`const el = [...e.renderRoot.querySelectorAll("[data-out-vertex]")].find((g) => g.getAttribute("data-out-vertex").endsWith(":${i}")); if (!el) return null;
-    const r = el.querySelector(".fp3d-hit").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
+    const r = el.querySelector(".m3d-hit").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
 /** A library entry of the furniture tool (button text). */
 const libItem = (text) => ({ text, exact: true });
 /** Make a side-panel target visible (scroll the panel when it is out of view). */

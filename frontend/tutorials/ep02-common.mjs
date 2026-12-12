@@ -44,7 +44,7 @@ export function helpers(R) {
   const editorEval = (fn, ...args) =>
     R.page.evaluate(
       (src, ...args) => {
-        const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
+        const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
         return new Function("e", "args", src)(e, args);
       },
       fn,
@@ -122,7 +122,7 @@ export function helpers(R) {
         if (target.label) {
           for (const el of walk(document)) {
             if (el.tagName !== "LABEL" || !shown(el) || !text(el).startsWith(target.label)) continue;
-            const input = el.querySelector("input, select, textarea, fp3d-entity-picker");
+            const input = el.querySelector("input, select, textarea, m3d-entity-picker");
             if (input && shown(input)) hit = input;
           }
         } else {
@@ -155,7 +155,7 @@ export function helpers(R) {
               if (el.shadowRoot) yield* walk(el.shadowRoot);
             }
           };
-          const row = [...walk(document)].find((el) => el.classList?.contains("fp3d-edge-height") && el.querySelector("b")?.textContent.trim() === title);
+          const row = [...walk(document)].find((el) => el.classList?.contains("m3d-edge-height") && el.querySelector("b")?.textContent.trim() === title);
           if (!row) return null;
           const inputs = [...row.querySelectorAll("input")];
           const el =
@@ -164,7 +164,7 @@ export function helpers(R) {
               : what === "height"
                 ? inputs[0]
                 : what === "thick" || what === "split"
-                  ? row.querySelector(".fp3d-split-row input")
+                  ? row.querySelector(".m3d-split-row input")
                   : [...row.querySelectorAll("button")].find((b) => b.textContent.trim() === what);
           if (!el) return null;
           const r = el.getBoundingClientRect();
@@ -226,13 +226,13 @@ export function helpers(R) {
               if (el.shadowRoot) yield* walk(el.shadowRoot);
             }
           };
-          const all = [...walk(document)].filter((el) => el.tagName === "LABEL" && el.querySelector("fp3d-entity-picker") && el.getBoundingClientRect().width > 0);
+          const all = [...walk(document)].filter((el) => el.tagName === "LABEL" && el.querySelector("m3d-entity-picker") && el.getBoundingClientRect().width > 0);
           const text = (el) => el.textContent.replace(/\s+/g, " ").trim();
           let hits = all.filter((el) => text(el) === label);
           if (!hits.length) hits = all.filter((el) => text(el).startsWith(label));
           const hit = typeof nth === "number" ? hits[nth] : hits[hits.length - 1];
           if (!hit) return null;
-          const r = hit.querySelector("fp3d-entity-picker").getBoundingClientRect();
+          const r = hit.querySelector("m3d-entity-picker").getBoundingClientRect();
           return { x: r.left + Math.min(120, r.width / 2), y: r.top + r.height / 2 };
         },
         label,
@@ -286,7 +286,7 @@ export function helpers(R) {
     /** The camera of the 3D half beside the plan (theta, phi, radius, target). */
     view3d(cam) {
       return editorEval(
-        `const v = e.renderRoot.querySelector("fp3d-view3d"); if (!v) return null;
+        `const v = e.renderRoot.querySelector("m3d-view3d"); if (!v) return null;
          const viewer = Object.values(v).find((x) => x && x.floors && x.floorMap); if (!viewer) return null;
          if (args[0]) { const { target, ...rest } = args[0]; Object.assign(viewer.controls.view, rest); if (target) Object.assign(viewer.controls.view.target, target); viewer.invalidate(); }
          return JSON.parse(JSON.stringify(viewer.controls.view));`,
@@ -351,7 +351,7 @@ export async function traceHouse(R, { walls = true, openings = false } = {}) {
   await tap(R, { text: "Erdgeschoss", nth: 0 });
   await R.sleep(500);
   const png = "data:image/png;base64," + readFileSync(PLAN).toString("base64");
-  await R.page.evaluate((png) => window.fp3dPanel.hass.callWS({ type: "neonplan3d/image/set", image_id: "img_plan", data: png }), png);
+  await R.page.evaluate((png) => window.fp3dPanel.hass.callWS({ type: "maison3d/image/set", image_id: "img_plan", data: png }), png);
   await h.editorEval(
     `const [rooms, walls, openings, W, asp, u, v, a] = args;
      const H = W * asp, r = a * Math.PI / 180, L = [u * W - W / 2, v * H - H / 2];

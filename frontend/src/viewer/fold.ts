@@ -53,6 +53,6 @@ export function makeFoldable<T extends Material>(material: T, masks: FoldMasks, 
       );
     }
   };
-  material.customProgramCacheKey = () => `fp3d-fold-${role}`;
+  material.customProgramCacheKey = () => `m3d-fold-${role}`;
   return material;
 }

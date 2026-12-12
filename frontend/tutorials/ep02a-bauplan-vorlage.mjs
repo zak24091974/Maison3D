@@ -20,7 +20,7 @@ const { fill, tapPlan, pointPlan, dragPlan, side, scrollSide, rowMove, rowClick,
 /** The "×" (delete point) of row `n` (1-based) of the room's point list. */
 const pointRow = (n, what) =>
   H.editorEval(
-    `const rows = e.renderRoot.querySelectorAll(".fp3d-point"); const row = rows[args[0] - 1]; if (!row) return null;
+    `const rows = e.renderRoot.querySelectorAll(".m3d-point"); const row = rows[args[0] - 1]; if (!row) return null;
      const el = args[1] === "x" ? row.querySelector("button") : row.querySelectorAll("input")[args[1] === "z" ? 1 : 0];
      const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`,
     n,

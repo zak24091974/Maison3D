@@ -387,7 +387,7 @@ const dragPlan = async (x0, z0, x1, z1, seconds = 1) => {
 /** Drag a corner handle of the selected section to a plan point. */
 const dragCorner = async (kx, kz, x, z, seconds = 1) => {
   const id = await R.editor(`return e._roofId;`);
-  const a = await edEl(`[data-roof-corner="${id}:${kx}:${kz}"] .fp3d-hit`);
+  const a = await edEl(`[data-roof-corner="${id}:${kx}:${kz}"] .m3d-hit`);
   if (!a) throw new Error("no corner handle");
   const b = await R.planPoint(x, z);
   await R.move(a.x, a.y, 0.5);
@@ -396,7 +396,7 @@ const dragCorner = async (kx, kz, x, z, seconds = 1) => {
 /** Scroll the side panel back to its top. */
 const sideTop = async (seconds = 0.4) => {
   await h.side(0.3);
-  const top = await R.editor(`const s = e.renderRoot.querySelector("aside.fp3d-side:not(.fp3d-side-strip)"); return s ? s.scrollTop : 0;`);
+  const top = await R.editor(`const s = e.renderRoot.querySelector("aside.m3d-side:not(.m3d-side-strip)"); return s ? s.scrollTop : 0;`);
   if (!top) return;
   const n = Math.max(1, Math.round(seconds * 25));
   let done = 0;
@@ -412,7 +412,7 @@ const sideTop = async (seconds = 0.4) => {
 };
 /** A point in the 3D half (for pointing at the roof): plan x, height y, plan z. */
 const panePoint = (x, y, z) =>
-  R.editor(`const v = e.renderRoot.querySelector("fp3d-view3d"); const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
+  R.editor(`const v = e.renderRoot.querySelector("m3d-view3d"); const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
     const fv = viewer.floorMap.get("eg"); const p = fv.group.position.clone().set(${x}, ${y}, ${z}); fv.group.localToWorld(p);
     p.project(viewer.camera); const c = (v.renderRoot ?? v.shadowRoot).querySelector("canvas").getBoundingClientRect();
     return { x: c.left + ((p.x + 1) / 2) * c.width, y: c.top + ((1 - p.y) / 2) * c.height };`);
@@ -480,7 +480,7 @@ const start = async (floors = HOUSE) => {
 /** The main 3D view (3D tab): theta, phi, radius and, if given, the target; returns the view. */
 const setMain = (cam) =>
   R.page.evaluate((cam) => {
-    const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+    const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
     const viewer = Object.values(v).find((x) => x && x.floors && x.floorMap);
     const { target, ...rest } = cam;
     Object.assign(viewer.controls.view, rest);
@@ -518,7 +518,7 @@ const glideMainT = async (a, b, seconds) => {
 const park = () => R.page.mouse.move(700, 40);
 /** A plan label of the headroom lines ("1,5 m", "2 m"): its centre. */
 const headroomLabel = (text) =>
-  R.editor(`const el = [...e.renderRoot.querySelectorAll(".fp3d-headroom-label")].find((t) => t.textContent.trim() === ${T(text)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
+  R.editor(`const el = [...e.renderRoot.querySelectorAll(".m3d-headroom-label")].find((t) => t.textContent.trim() === ${T(text)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
 /** Tap the front wall of the attic at plan x with the tool „Tür & Fenster“ (an opening is placed). */
 const placeWindow = async (x) => {
   await R.clickOn({ text: "Tür & Fenster", exact: true }, 0.5);
@@ -542,7 +542,7 @@ const moveSel = async (dx, dz, seconds = 1) => {
 };
 /** Centre of the selected roof window in the plan. */
 const roofWinBox = () =>
-  R.editor(`const el = e.renderRoot.querySelector(".fp3d-roofwin-sel polygon") ?? e.renderRoot.querySelector(".fp3d-roofwin polygon"); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
+  R.editor(`const el = e.renderRoot.querySelector(".m3d-roofwin-sel polygon") ?? e.renderRoot.querySelector(".m3d-roofwin polygon"); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
 /** The option text of a select (own label `label`) that contains `part`. */
 const optionWith = (label, part) =>
   R.page.evaluate(
@@ -976,7 +976,7 @@ if (PART === "a") {
     // the outline corner nearest to the garage's front right corner
     const k = await R.editor(`const s = e.roofSection; let best = 0, d = 1e9; s.points.forEach((p, i) => { const q = Math.hypot(p[0] - 13.25, p[1] + 0.25); if (q < d) { d = q; best = i; } }); return best;`);
     const id = await R.editor(`return e._roofId;`);
-    const a = await edEl(`[data-roof-vertex="${id}:${k}"] .fp3d-hit`);
+    const a = await edEl(`[data-roof-vertex="${id}:${k}"] .m3d-hit`);
     const b = await R.planPoint(13.25, -1.5);
     if (a) {
       await R.move(a.x, a.y, 0.5);

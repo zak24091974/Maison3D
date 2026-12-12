@@ -48,7 +48,7 @@ const PACK_SCRIPT = `
 `;
 
 // switches the lab on (cleared again before every shot) and opens the editor's last section, the opt-in reports
-const DIAG_SCRIPT = "localStorage.setItem('neonplan3d.lab', '1'); e.requestUpdate(); setTimeout(() => { const d = [...e.renderRoot.querySelectorAll('details')].at(-1); d.open = true; d.scrollIntoView(); }, 300); setTimeout(() => e.changeDiagnostics('on'), 700);";
+const DIAG_SCRIPT = "localStorage.setItem('maison3d.lab', '1'); e.requestUpdate(); setTimeout(() => { const d = [...e.renderRoot.querySelectorAll('details')].at(-1); d.open = true; d.scrollIntoView(); }, 300); setTimeout(() => e.changeDiagnostics('on'), 700);";
 
 // a farmhouse like a user's: a two-storey house, a long barn whose front slope sweeps down lower
 // (catslide), and a lean-to with a pent roof in front of the barn; roof sections at their own heights
@@ -131,7 +131,7 @@ const HOUSEHOLD_SCRIPT = `
 
 // lab prototype: a garden camera on the back wall casts a test picture (1 m squares, coloured bands) onto terrace and lawn
 const PROJECTION_SCRIPT = `
-  localStorage.setItem('neonplan3d.lab', '1');
+  localStorage.setItem('maison3d.lab', '1');
   const c = document.createElement('canvas'); c.width = 960; c.height = 540;
   const g = c.getContext('2d');
   const sky = g.createLinearGradient(0, 0, 0, 540); sky.addColorStop(0, '#5aa0d8'); sky.addColorStop(0.35, '#7fbf5a'); sky.addColorStop(1, '#3d7a2e');
@@ -187,13 +187,13 @@ const shots = [
   { name: "editor-fun-packs", query: "", width: 1280, height: 900, editor: true, editorScript: "e._settingsDialog = 'fun';", afterWait: 1200 },
   { name: "editor-card-templates", query: "", width: 1600, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kueche_fire', name: 'Küche Fire-Tablet', config: { floor: 'eg', room: 'kueche', idle_return: 120, voice_area: 'kueche' }, live: false, draft: { floor: 'eg', room: 'kueche', idle_return: 120, voice_area: 'kueche', voice: true, clock: 'tr' } }, { id: 'flur', name: 'Flur', config: {} }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards';", afterWait: 1500 },
   { name: "view-room-actions", query: "", width: 1280, height: 800, editor: true, editorScript: "e._doc.floors[0].rooms.find((r) => r.id === 'wohnen').cleaning = 'script.gute_nacht'; e.setDoc(structuredClone(e._doc));", then3d: "Wohnzimmer" },
-  { name: "editor-card-screens", query: "", width: 1280, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kueche_fire', name: 'Küche Fire-Tablet', config: { floor: 'eg' } }, { id: 'flur', name: 'Flur', config: {} }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards'; setTimeout(() => { const d = e.shadowRoot.querySelector('.fp3d-dialog'); if (d) d.scrollTop = 99999; }, 2500);", afterWait: 3500 },
+  { name: "editor-card-screens", query: "", width: 1280, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kueche_fire', name: 'Küche Fire-Tablet', config: { floor: 'eg' } }, { id: 'flur', name: 'Flur', config: {} }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards'; setTimeout(() => { const d = e.shadowRoot.querySelector('.m3d-dialog'); if (d) d.scrollTop = 99999; }, 2500);", afterWait: 3500 },
   { name: "rel-templates-en", query: "?lang=en", width: 1600, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kitchen_tablet', name: 'Kitchen tablet', config: { floor: 'eg', room: 'kueche', idle_return: 120, voice_area: 'kueche', voice: true, clock: 'tr', fill: true } }, { id: 'hall', name: 'Hallway', config: { floor: 'og' } }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards';", afterWait: 2500 },
-  { name: "rel-screens-en", query: "?lang=en", width: 1600, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kitchen_tablet', name: 'Kitchen tablet', config: { floor: 'eg', room: 'kueche', idle_return: 120, voice_area: 'kueche', voice: true, clock: 'tr', fill: true } }, { id: 'hall', name: 'Hallway', config: { floor: 'og' } }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards'; setTimeout(() => { const d = e.shadowRoot.querySelector('.fp3d-dialog'); if (d) d.scrollTop = 99999; }, 2500);", afterWait: 3500 },
+  { name: "rel-screens-en", query: "?lang=en", width: 1600, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kitchen_tablet', name: 'Kitchen tablet', config: { floor: 'eg', room: 'kueche', idle_return: 120, voice_area: 'kueche', voice: true, clock: 'tr', fill: true } }, { id: 'hall', name: 'Hallway', config: { floor: 'og' } }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards'; setTimeout(() => { const d = e.shadowRoot.querySelector('.m3d-dialog'); if (d) d.scrollTop = 99999; }, 2500);", afterWait: 3500 },
   { name: "rel-card-dialog-en", query: "?card&tpl&lang=en", width: 1400, height: 900, wait: 1500 },
   { name: "rel-room-actions-en", query: "?lang=en", width: 1280, height: 800, editor: true, editorScript: "e._doc.floors[0].rooms.find((r) => r.id === 'wohnen').cleaning = 'script.gute_nacht'; e.setDoc(structuredClone(e._doc));", then3d: "Wohnzimmer" },
   { name: "rel-templates-de", query: "", width: 1600, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kitchen_tablet', name: 'Küchen-Tablet', config: { floor: 'eg', room: 'kueche', idle_return: 120, voice_area: 'kueche', voice: true, clock: 'tr', fill: true } }, { id: 'hall', name: 'Flur', config: { floor: 'og' } }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards';", afterWait: 2500 },
-  { name: "rel-screens-de", query: "", width: 1600, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kitchen_tablet', name: 'Küchen-Tablet', config: { floor: 'eg', room: 'kueche', idle_return: 120, voice_area: 'kueche', voice: true, clock: 'tr', fill: true } }, { id: 'hall', name: 'Flur', config: { floor: 'og' } }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards'; setTimeout(() => { const d = e.shadowRoot.querySelector('.fp3d-dialog'); if (d) d.scrollTop = 99999; }, 2500);", afterWait: 3500 },
+  { name: "rel-screens-de", query: "", width: 1600, height: 1000, editor: true, editorScript: "e._doc.card_templates = [{ id: 'kitchen_tablet', name: 'Küchen-Tablet', config: { floor: 'eg', room: 'kueche', idle_return: 120, voice_area: 'kueche', voice: true, clock: 'tr', fill: true } }, { id: 'hall', name: 'Flur', config: { floor: 'og' } }]; e.setDoc(structuredClone(e._doc)); e._settingsDialog = 'cards'; setTimeout(() => { const d = e.shadowRoot.querySelector('.m3d-dialog'); if (d) d.scrollTop = 99999; }, 2500);", afterWait: 3500 },
   { name: "rel-card-dialog-de", query: "?card&tpl", width: 1400, height: 900, wait: 1500 },
   { name: "rel-room-actions-de", query: "", width: 1280, height: 800, editor: true, editorScript: "e._doc.floors[0].rooms.find((r) => r.id === 'wohnen').cleaning = 'script.gute_nacht'; e.setDoc(structuredClone(e._doc));", then3d: "Wohnzimmer" },
   { name: "editor-show-if", query: "", width: 1280, height: 1000, editor: true, editorScript: "const f = e._doc.floors[0].furniture.find((m) => m.id === 'm2'); f.show_if = { entity: 'input_boolean.gaeste', state: 'on' }; e.setDoc(structuredClone(e._doc)); e._furnitureId = 'm2';" },
@@ -240,7 +240,7 @@ const shots = [
   { name: "view-start-view", query: "", width: 1280, height: 800, editor: true, editorScript: "e.change((d) => (d.settings.start_view = { theta: 2.4, phi: 1.0, radius: 26 }));", then3d: "Alle Etagen" },
   { name: "editor-cables", query: "?flows", width: 1500, height: 1000, editor: true, editorScript: "e._tool = 'energy'; e._floorId = 'eg'; e._solarId = null; setTimeout(() => { e.layCable('inv:' + e._doc.floors[0].furniture.find((m) => m.type === 'inverter').id); e.fit(); }, 400);", afterWait: 1800, scrollSide: true },
   // the cables meet at a hub set by hand, the inverter's cable ends at the grid point (#841)
-  { name: "editor-energy-hub", query: "?flows&lang=en", width: 1500, height: 1000, editor: true, editorScript: "e._tool = 'energy'; e._floorId = 'eg'; e._solarId = null; setTimeout(() => { const inv = e._doc.floors[0].furniture.find((m) => m.type === 'inverter'); e.change((d) => { d.energy.meter = { floor_id: 'eg', x: 6, z: 4 }; d.energy.hub_point = true; d.floors[0].furniture.find((m) => m.id === inv.id).cable_to = 'grid'; }); e.fit(); setTimeout(() => [...e.renderRoot.querySelectorAll('.fp3d-check')].find((x) => x.textContent.includes('point of their own'))?.scrollIntoView({ block: 'center' }), 300); }, 400);", afterWait: 1800 },
+  { name: "editor-energy-hub", query: "?flows&lang=en", width: 1500, height: 1000, editor: true, editorScript: "e._tool = 'energy'; e._floorId = 'eg'; e._solarId = null; setTimeout(() => { const inv = e._doc.floors[0].furniture.find((m) => m.type === 'inverter'); e.change((d) => { d.energy.meter = { floor_id: 'eg', x: 6, z: 4 }; d.energy.hub_point = true; d.floors[0].furniture.find((m) => m.id === inv.id).cable_to = 'grid'; }); e.fit(); setTimeout(() => [...e.renderRoot.querySelectorAll('.m3d-check')].find((x) => x.textContent.includes('point of their own'))?.scrollIntoView({ block: 'center' }), 300); }, 400);", afterWait: 1800 },
   { name: "view-solar-live", query: "?flows&pv=5400", width: 1280, height: 800, editor: true, editorScript: "e.fit();", then3d: "Alle Etagen", then3dAlso: ["Gestapelt"], camera: { theta: 1.1, phi: 0.9, radius: 26 } },
   { name: "view-flows-eg", query: "?flows", width: 1280, height: 800, editor: true, editorScript: "e.fit();", then3d: "Erdgeschoss", camera: { theta: 0.25, phi: 1.2, radius: 11 } },
   { name: "view-flows-room", query: "?flows", width: 1280, height: 800, click: "Erdgeschoss", then: "Garage" },
@@ -339,7 +339,7 @@ const shots = [
   { name: "view-camera-screen", query: "", width: 1280, height: 800, click: "Obergeschoss", then: "Arbeitszimmer", viewScript: "v.markerMode = 'none'; const c = v.viewer.controls; c.view.target.set(8.4, 3.75, 0.2); c.view.radius = 2.2; c.view.theta = 0.3; c.view.phi = 1.2; c.events.change(); v.viewer.invalidate();" },
   { name: "view-media-wall", query: "", width: 1280, height: 800, click: "Obergeschoss", then: "Arbeitszimmer", viewScript: "v.markerMode = 'none';" },
   { name: "view-find", query: "", width: 1280, height: 800, viewScript: "v._find = 'licht';" },
-  { name: "view-find-go", query: "", width: 1280, height: 800, viewScript: "v._find = 'stehlampe'; setTimeout(() => v.renderRoot.querySelector('.fp3d-find-list button').click(), 300);" },
+  { name: "view-find-go", query: "", width: 1280, height: 800, viewScript: "v._find = 'stehlampe'; setTimeout(() => v.renderRoot.querySelector('.m3d-find-list button').click(), 300);" },
   { name: "view-quickmenu", query: "", width: 1280, height: 800, click: "Wohnzimmer", viewScript: "v.onDeviceHold('light.wohnzimmer_decke', 520, 420);" },
   { name: "view-quickmenu-media", query: "", width: 1280, height: 800, click: "Küche", viewScript: "v.onDeviceHold('media_player.kueche_lautsprecher', 640, 400);" },
   { name: "view-quickmenu-cover", query: "", width: 1280, height: 800, viewScript: "v.onDeviceTap('cover.wohnzimmer', 700, 400);" },
@@ -370,7 +370,7 @@ const shots = [
   { name: "editor-pool-pipes", query: "", width: 1280, height: 1000, editor: true, editorScript: "e._tool = 'pool'; e.selectItem('outdoor', 'a4'); e._tool = 'pool'; e._pipeId = 'p_by'; setTimeout(() => { e._view = { ...e._view, scale: 70 }; e.showPoint(11, -2.4); }, 300);", afterWait: 1500 },
   // the wall view: the living room's walls from the front with the furniture on them
   // the wall view in 3D: standing in the kitchen, looking at the wall with the corner bench and the table
-  { name: "editor-wall-3d", query: "", width: 1280, height: 900, editor: true, editorScript: "localStorage.setItem('neonplan3d.wall3d', '1'); e._wallView3d = true; const r = e._doc.floors[0].rooms.find((x) => x.name === 'Küche'); e.openWallView(r.id, 2);", afterWait: 4000 },
+  { name: "editor-wall-3d", query: "", width: 1280, height: 900, editor: true, editorScript: "localStorage.setItem('maison3d.wall3d', '1'); e._wallView3d = true; const r = e._doc.floors[0].rooms.find((x) => x.name === 'Küche'); e.openWallView(r.id, 2);", afterWait: 4000 },
   { name: "editor-wall-3d-b", query: "", width: 1280, height: 900, editor: true, editorScript: "e._wallView3d = true; const r = e._doc.floors[0].rooms.find((x) => x.name === 'Wohnzimmer'); e.openWallView(r.id, 0);", afterWait: 4000 },
   { name: "editor-wall-view", query: "", width: 1280, height: 900, editor: true, editorScript: "e._wallView3d = false; const r = e._doc.floors[0].rooms.find((x) => x.name === 'Wohnzimmer'); e.openWallView(r.id, 0);", afterWait: 800 },
   { name: "editor-wall-view-2", query: "", width: 1280, height: 900, editor: true, editorScript: "e._wallView3d = false; const r = e._doc.floors[0].rooms.find((x) => x.name === 'Küche'); e.openWallView(r.id, 0); setTimeout(() => { const it = e._doc.floors[0].furniture.find((m) => m.type === 'kitchen_wall'); if (it) e._wallSel = it.id; }, 200);", afterWait: 900 },
@@ -380,7 +380,7 @@ const shots = [
   { name: "view-pool-pipes", query: "", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const c = v.viewer.controls; c.view.target.set(11.2, 0.3, -1.6); c.view.radius = 8.5; c.view.theta = 3.9; c.view.phi = 0.85; c.events.change(); v.viewer.invalidate();", wait: 2000, afterWait: 1200 },
   { name: "view-pool-backwash", query: "", width: 1280, height: 800, editor: true, editorScript: "const f = e._doc.floors[0].furniture.find((m) => m.id === 'pt_filter'); f.valve_position = 'backwash'; e.setDoc(structuredClone(e._doc));", afterWait: 800, then3d: "Erdgeschoss", wait: 1500, camera: { theta: 3.9, phi: 0.85, radius: 8.5, target: { x: 11.2, y: 0.3, z: -1.6 } } },
   { name: "editor-round-drag", query: "", width: 1280, height: 900, editor: true, editorScript: "const f = e._doc.floors[0]; f.outdoor = f.outdoor.filter((o) => o.id !== 'a4'); e.setDoc(structuredClone(e._doc)); e._tool = 'pool'; e._poolShape = 'round'; e.addOutdoor([[8.5, -6.5], [12.5, -6.5], [12.5, -3.5], [8.5, -3.5]]); setTimeout(() => e.showPoint(10.5, -5), 200); setTimeout(() => { const a = e._doc.floors[0].outdoor.at(-1); const h = e.renderRoot.querySelectorAll('[data-out-box]')[2]; const r = h.getBoundingClientRect(); const x = r.x + r.width / 2; const y = r.y + r.height / 2; e.drag = { kind: 'outbox', id: a.id, corner: 2, base: e._doc, moved: false }; const ev = (dx, dy, type) => ({ type, clientX: x + dx, clientY: y + dy, pointerId: 7, altKey: false, target: h }); e.onPointerMove(ev(60, 10, 'pointermove')); e.onPointerMove(ev(140, 20, 'pointermove')); e.onPointerUp(ev(140, 20, 'pointerup')); const b = e._doc.floors[0].outdoor.at(-1).points; const xs = b.map((q) => q[0]); const zs = b.map((q) => q[1]); document.title = 'W=' + (Math.max(...xs) - Math.min(...xs)).toFixed(2) + ' D=' + (Math.max(...zs) - Math.min(...zs)).toFixed(2) + ' shape=' + e._doc.floors[0].outdoor.at(-1).pool_shape; }, 900);", afterWait: 1800 },
-  { name: "test-media-next", query: "", width: 1280, height: 800, click: "Erdgeschoss", wait: 2500, mouseClickIn: ".fp3d-holo-media:not([hidden]) .fp3d-holo-media-controls button:nth-child(3)" },
+  { name: "test-media-next", query: "", width: 1280, height: 800, click: "Erdgeschoss", wait: 2500, mouseClickIn: ".m3d-holo-media:not([hidden]) .m3d-holo-media-controls button:nth-child(3)" },
   { name: "view-balcony", query: "", width: 1280, height: 800, editor: true, editorScript: "const og = e._doc.floors.find((f) => f.id === 'og'); og.outdoor = [...(og.outdoor ?? []), { id: 'bal', type: 'balcony', points: [[0.6, -1.6], [4.0, -1.6], [4.0, 0], [0.6, 0]] }]; e.setDoc(structuredClone(e._doc));", afterWait: 800, then3d: "Obergeschoss", camera: { theta: 3.5, phi: 1.15, radius: 7, target: { x: 2.3, y: 3.2, z: -0.6 } } },
   { name: "test-wall-corners", query: "", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const c = v.viewer.controls; c.view.target.set(6, 1.5, 4.6); c.view.radius = 5; c.view.theta = 0.7; c.view.phi = 0.55; c.events.change(); v.viewer.invalidate();", wait: 1500, afterWait: 800 },
   { name: "view-outdoor-round", query: "", width: 1280, height: 800, editor: true, editorScript: "e.fit();", then3d: "Alle Etagen", then3dAlso: ["Gestapelt"], camera: { theta: 0.6, phi: 1.1, radius: 15, target: { x: 12.5, y: 0, z: -2 } } },
@@ -390,9 +390,9 @@ const shots = [
   // the plain floor plan: walls, doors, windows and stairs without furniture
   { name: "view-plain", query: "", width: 1280, height: 800, click: "Anzeige", then: "Nur Grundriss", thenAlso: ["Erdgeschoss"] },
   // several floor plans (3.0): the picker in the header, the garden house shown, ⚙ → Floor plans in the editor
-  { name: "plans-picker", query: "?plans", width: 1280, height: 800, viewScript: "const p = v.getRootNode().host; p.renderRoot.querySelector('fp3d-plan-picker')._open = true;", wait: 1200 },
-  { name: "plans-picker-editor", query: "?plans", width: 1280, height: 800, editor: true, editorScript: "const p = e.getRootNode().host; setTimeout(() => (p.renderRoot.querySelector('fp3d-plan-picker')._open = true), 600);", wait: 1500 },
-  { name: "plans-template-preview", query: "?plans", width: 1400, height: 900, editor: true, editorScript: "const p = e.getRootNode().host; p.pickPlan('pgarten'); setTimeout(() => { const ed = p.renderRoot.querySelector('fp3d-editor'); ed.openSettings('cards'); setTimeout(() => ed.renderRoot.querySelector('fp3d-card-templates').add(), 900); }, 3000);", afterWait: 7000 },
+  { name: "plans-picker", query: "?plans", width: 1280, height: 800, viewScript: "const p = v.getRootNode().host; p.renderRoot.querySelector('m3d-plan-picker')._open = true;", wait: 1200 },
+  { name: "plans-picker-editor", query: "?plans", width: 1280, height: 800, editor: true, editorScript: "const p = e.getRootNode().host; setTimeout(() => (p.renderRoot.querySelector('m3d-plan-picker')._open = true), 600);", wait: 1500 },
+  { name: "plans-template-preview", query: "?plans", width: 1400, height: 900, editor: true, editorScript: "const p = e.getRootNode().host; p.pickPlan('pgarten'); setTimeout(() => { const ed = p.renderRoot.querySelector('m3d-editor'); ed.openSettings('cards'); setTimeout(() => ed.renderRoot.querySelector('m3d-card-templates').add(), 900); }, 3000);", afterWait: 7000 },
   { name: "plans-garden", query: "?plans", width: 1280, height: 800, viewScript: "v.getRootNode().host.pickPlan('pgarten');", afterWait: 2500 },
   // a card for some rooms: the kids' room alone (its panel beside), two rooms of the upper floor
   { name: "card-room-one", query: "?card&rooms=kind", width: 1400, height: 900, wait: 2500 },
@@ -403,14 +403,14 @@ const shots = [
   { name: "plans-site", query: "?plans&plan=site", width: 1280, height: 800, wait: 3500 },
   // the 3.0 pictures for the README, in English
   { name: "plans-site-en", query: "?plans&plan=site&lang=en", width: 1280, height: 800, wait: 3500 },
-  { name: "plans-picker-en", query: "?plans&lang=en", width: 1280, height: 800, viewScript: "const p = v.getRootNode().host; p.renderRoot.querySelector('fp3d-plan-picker')._open = true;", wait: 1200 },
+  { name: "plans-picker-en", query: "?plans&lang=en", width: 1280, height: 800, viewScript: "const p = v.getRootNode().host; p.renderRoot.querySelector('m3d-plan-picker')._open = true;", wait: 1200 },
   { name: "plans-overview-en", query: "?plans&lang=en", width: 1280, height: 800, viewScript: "const p = v.getRootNode().host; const h = p.hass; p.hass = { ...h, entities: { ...h.entities, 'binary_sensor.wasser_gh': { entity_id: 'binary_sensor.wasser_gh', area_id: 'garten' } }, states: { ...h.states, 'binary_sensor.wasser_gh': { entity_id: 'binary_sensor.wasser_gh', state: 'on', attributes: { device_class: 'moisture', friendly_name: 'Water sensor' }, last_changed: '' } } }; setTimeout(() => (p._overview = true), 2500);", afterWait: 3500 },
   { name: "plans-alert-en", query: "?plans&lang=en", width: 1280, height: 800, viewScript: "const p = v.getRootNode().host; const h = p.hass; p.hass = { ...h, entities: { ...h.entities, 'binary_sensor.wasser_gh': { entity_id: 'binary_sensor.wasser_gh', area_id: 'garten' } }, states: { ...h.states, 'binary_sensor.wasser_gh': { entity_id: 'binary_sensor.wasser_gh', state: 'on', attributes: { device_class: 'moisture', friendly_name: 'Water sensor' }, last_changed: '' } } }; setTimeout(() => p.requestUpdate(), 2600);", afterWait: 3500 },
   { name: "card-room-one-en", query: "?card&rooms=kind&lang=en", width: 1400, height: 900, wait: 2500 },
   { name: "card-rooms-two-en", query: "?card&rooms=kind,arbeit&nopanel&lang=en", width: 1400, height: 900, wait: 2500 },
   { name: "card-editor-rooms-en", query: "?card&rooms=kind,arbeit&lang=en", width: 1400, height: 1400, wait: 2500 },
   { name: "plans-manager", query: "?plans", width: 1280, height: 900, editor: true, editorScript: "e.openSettings('plans');", wait: 1200 },
-  { name: "plans-site-editor", query: "?plans", width: 1280, height: 1300, editor: true, editorScript: "e.openSettings('plans'); setTimeout(() => e.renderRoot.querySelector('fp3d-plan-manager').renderRoot.querySelector('fp3d-site-editor').scrollIntoView(), 1500);", wait: 2500 },
+  { name: "plans-site-editor", query: "?plans", width: 1280, height: 1300, editor: true, editorScript: "e.openSettings('plans'); setTimeout(() => e.renderRoot.querySelector('m3d-plan-manager').renderRoot.querySelector('m3d-site-editor').scrollIntoView(), 1500);", wait: 2500 },
   // the room bar (idea from HA-Floorplanner): favourites and a tile per room, in the house, on a floor, with a room open, on a tablet
   // fun pack "Winter & Christmas": fairy lights along the eaves (on a light), snow on roof and lawn while it snows, the firework
   { name: "view-winter", query: "", width: 1280, height: 800, viewScript: "v.building.settings.winter = { roof_entity: 'light.wohnzimmer_decke', roof_color: true }; v.hass.states['light.wohnzimmer_decke'] = { ...v.hass.states['light.wohnzimmer_decke'], state: 'on' }; v.hass.states['weather.zuhause'] = { ...v.hass.states['weather.zuhause'], state: 'snowy', attributes: { ...v.hass.states['weather.zuhause'].attributes, temperature: -2 } }; v.syncDevices(true);", afterWait: 1500 },
@@ -426,7 +426,7 @@ const shots = [
   { name: "view-central", query: "", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "v._central = true;", wait: 1200 },
   { name: "view-central-phone", query: "", width: 430, height: 860, click: "Alle Etagen", viewScript: "v._central = true;", wait: 1200 },
   { name: "view-wall-unit", query: "", width: 1280, height: 800, editor: true, editorScript: "e.change((d) => { const f = d.floors.find((x) => x.id === 'og'); f.furniture.push({ id: 'wu1', type: 'pack:mastershort.living:wall_unit', x: 5.0, z: 4.52, w: 3.0, d: 0.45, h: 2.1, rotation: 0, variant: null, entity: 'light.garten' }, { id: 'wu2', type: 'pack:mastershort.living:wall_unit_tv', x: 8.3, z: 4.52, w: 3.0, d: 0.45, h: 2.1, rotation: 0, variant: null, entity: 'media_player.fernseher' }); }); e.fit();", then3d: "Obergeschoss", camera: { theta: 0.15, phi: 1.2, radius: 7, target: { x: 6.6, y: 3.9, z: 5.2 } } },
-  { name: "editor-own-buttons", query: "", width: 1280, height: 1000, editor: true, editorScript: "const d = e.renderRoot.querySelectorAll('details.fp3d-section'); for (const x of d) if (x.textContent.includes('Favoriten')) { x.open = true; x.scrollIntoView(); }", wait: 800 },
+  { name: "editor-own-buttons", query: "", width: 1280, height: 1000, editor: true, editorScript: "const d = e.renderRoot.querySelectorAll('details.m3d-section'); for (const x of d) if (x.textContent.includes('Favoriten')) { x.open = true; x.scrollIntoView(); }", wait: 800 },
   { name: "view-smart-speakers", query: "", width: 1280, height: 800, editor: true, editorScript: "e.change((d) => { const f = d.floors[0]; f.placements = f.placements.filter((p) => p.entity_id !== 'media_player.kueche_lautsprecher'); f.furniture.push({ id: 'ss1', type: 'pack:mastershort.cinema:smart_display_8', x: 7.2, z: 0.45, w: 0.2, d: 0.1, h: 0.14, rotation: 0, variant: null, entity: 'media_player.kueche_lautsprecher' }, { id: 'ss2', type: 'pack:mastershort.cinema:smart_cylinder', x: 1.2, z: 1.0, w: 0.1, d: 0.1, h: 0.15, rotation: 0, variant: null, entity: 'media_player.fernseher' }); }); e.fit();", then3d: "Erdgeschoss", camera: { theta: 0.5, phi: 0.95, radius: 9, target: { x: 4.5, y: 0.8, z: 1.5 } } },
   { name: "view-smart-speakers-zoom", query: "", width: 1280, height: 800, editor: true, editorScript: "e.change((d) => { const f = d.floors[0]; f.placements = f.placements.filter((p) => p.entity_id !== 'media_player.kueche_lautsprecher'); f.furniture.push({ id: 'ss1', type: 'pack:mastershort.cinema:smart_display_8', x: 7.2, z: 0.45, w: 0.2, d: 0.1, h: 0.14, rotation: 0, variant: null, entity: 'media_player.kueche_lautsprecher' }, { id: 'ss2', type: 'pack:mastershort.cinema:smart_cylinder', x: 1.2, z: 1.0, w: 0.1, d: 0.1, h: 0.15, rotation: 0, variant: null, entity: 'media_player.fernseher' }); }); e.fit();", then3d: "Erdgeschoss", camera: { theta: 0.4, phi: 1.15, radius: 1.1, target: { x: 1.2, y: 0.1, z: 1.0 } } },
   { name: "view-glass-wall", query: "", width: 1280, height: 800, editor: true, editorScript: "e.change((d) => { const o = d.floors[0].openings.find((x) => x.type === 'door' && x.style !== 'front' && !x.wall); window.__gw = o.id; Object.assign(o, { type: 'window', style: 'glass_wall', sill: 0, height: 2.4, width: 1.8, leaves: 1 }); }); e.fit();", then3d: "Erdgeschoss", camera: { theta: -1.9, phi: 1.3, radius: 4, target: { x: 6, y: 1.1, z: 3.9 } } },
@@ -464,20 +464,20 @@ const shots = [
   { name: "tablet-timetravel", query: "?tt=20:40", width: 800, height: 1280, click: "Erdgeschoss", then: "Wohnzimmer" },
   { name: "phone-timetravel", query: "?tt=07:42", width: 390, height: 844, click: "Erdgeschoss" },
   // phase 2/3: the week (older days load one after another), the events sheet, "while you were away", the day summary, energy
-  { name: "view-timetravel-7d", query: "?tt=-30h", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); s.setRange('7d');", afterWait: 3500 },
-  { name: "view-timetravel-events", query: "?tt=10:20", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); bar._sheet = 'events';", afterWait: 1200 },
-  { name: "view-timetravel-away", query: "?tt=11:30", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); bar._sheet = 'away';", afterWait: 1200 },
-  { name: "view-timetravel-day", query: "?tt=-26h", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); s.setRange('7d'); bar._sheet = 'day'; setTimeout(() => (bar._compare = true), 2500);", afterWait: 3500 },
+  { name: "view-timetravel-7d", query: "?tt=-30h", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); s.setRange('7d');", afterWait: 3500 },
+  { name: "view-timetravel-events", query: "?tt=10:20", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); bar._sheet = 'events';", afterWait: 1200 },
+  { name: "view-timetravel-away", query: "?tt=11:30", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); bar._sheet = 'away';", afterWait: 1200 },
+  { name: "view-timetravel-day", query: "?tt=-26h", width: 1280, height: 800, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); s.setRange('7d'); bar._sheet = 'day'; setTimeout(() => (bar._compare = true), 2500);", afterWait: 3500 },
   { name: "view-timetravel-energy", query: "?tt=13:00&flows", width: 1280, height: 800, wait: 1500 },
-  { name: "tablet-timetravel-7d", query: "?tt=-20h", width: 800, height: 1280, click: "Tablet", then: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); s.setRange('7d');", afterWait: 3000 },
+  { name: "tablet-timetravel-7d", query: "?tt=-20h", width: 800, height: 1280, click: "Tablet", then: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); s.setRange('7d');", afterWait: 3000 },
   // shop pictures of the time travel add-on (de), framed by tools/shop/pro-image.py
-  { name: "shop-tt-events-de", query: "?tt=10:20", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); bar._sheet = 'events';", afterWait: 1500 },
-  { name: "shop-tt-away-de", query: "?tt=11:30", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); bar._sheet = 'away';", afterWait: 1500 },
-  { name: "shop-tt-day-de", query: "?tt=-26h", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); s.setRange('7d'); bar._sheet = 'day'; setTimeout(() => (bar._compare = true), 2500);", afterWait: 3500 },
+  { name: "shop-tt-events-de", query: "?tt=10:20", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); bar._sheet = 'events';", afterWait: 1500 },
+  { name: "shop-tt-away-de", query: "?tt=11:30", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); bar._sheet = 'away';", afterWait: 1500 },
+  { name: "shop-tt-day-de", query: "?tt=-26h", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); s.setRange('7d'); bar._sheet = 'day'; setTimeout(() => (bar._compare = true), 2500);", afterWait: 3500 },
   // shop pictures of the time travel add-on (en), framed by tools/shop/pro-image.py
-  { name: "shop-tt-events-en", query: "?tt=10:20&lang=en", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); bar._sheet = 'events';", afterWait: 1500 },
-  { name: "shop-tt-away-en", query: "?tt=11:30&lang=en", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); bar._sheet = 'away';", afterWait: 1500 },
-  { name: "shop-tt-day-en", query: "?tt=-26h&lang=en", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('fp3d-time-bar'); s.setRange('7d'); bar._sheet = 'day'; setTimeout(() => (bar._compare = true), 2500);", afterWait: 3500 },
+  { name: "shop-tt-events-en", query: "?tt=10:20&lang=en", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); bar._sheet = 'events';", afterWait: 1500 },
+  { name: "shop-tt-away-en", query: "?tt=11:30&lang=en", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); bar._sheet = 'away';", afterWait: 1500 },
+  { name: "shop-tt-day-en", query: "?tt=-26h&lang=en", width: 1200, height: 860, click: "Erdgeschoss", viewScript: "const p = v.getRootNode().host; const s = p.tt.session; const bar = p.renderRoot.querySelector('m3d-time-bar'); s.setRange('7d'); bar._sheet = 'day'; setTimeout(() => (bar._compare = true), 2500);", afterWait: 3500 },
   // "fill the screen" reaches the bottom edge, measured from where the card starts (#344)
   { name: "card-template", query: "?card&tpl", width: 1400, height: 900, wait: 1500 },
   { name: "card-fill", query: "?card&fill", width: 1280, height: 800, wait: 1500 },
@@ -515,13 +515,13 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   // every shot starts with the default settings (the panel remembers quality and FPS per device)
   // (only on the first load of the tab, so a reload keeps what the page stored)
   await page.evaluateOnNewDocument(() => {
-    if (sessionStorage.getItem("fp3d-shot")) return;
-    sessionStorage.setItem("fp3d-shot", "1");
+    if (sessionStorage.getItem("m3d-shot")) return;
+    sessionStorage.setItem("m3d-shot", "1");
     localStorage.clear();
     // the invitation to the opt-in reports would stand in every editor picture
-    localStorage.setItem("neonplan3d.diagInvite", "0");
+    localStorage.setItem("maison3d.diagInvite", "0");
     // and the gift hint in every picture without the fun packs
-    localStorage.setItem("neonplan3d.news.fun_gifts_winter_2026", "never");
+    localStorage.setItem("maison3d.news.fun_gifts_winter_2026", "never");
   });
   // pictures for the manual show what is released only (PUBLIC=1: like the online demo, no Pool Pro)
   const query = process.env.PUBLIC ? (shot.query ? `${shot.query}&public` : "?public") : shot.query;
@@ -576,7 +576,7 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   if (shot.editRoomName) {
     // change a room name through the panel's data controller, wait for the failed save, then reload
     await page.evaluate((name) => {
-      const panel = document.querySelector("neonplan3d-panel");
+      const panel = document.querySelector("maison3d-panel");
       const b = structuredClone(panel.data.building);
       b.floors[0].rooms[0].name = name;
       panel.data.edit(b);
@@ -590,7 +590,7 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   if (shot.viewScript) {
     // runs with v = the 3D view of the panel (search, quick menu, swipe)
     await page.evaluate((code) => {
-      const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+      const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
       new Function("v", code)(v);
     }, shot.viewScript);
     await new Promise((r) => setTimeout(r, 1500 + (shot.afterWait ?? 0)));
@@ -598,7 +598,7 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   if (shot.mouseClickIn) {
     // a real mouse click on an element inside the 3D view (CSS selector in its shadow root); prints the services called
     const at = await page.evaluate((sel) => {
-      const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+      const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
       const h = v.hass;
       window.__calls = [];
       const orig = h.callService.bind(h);
@@ -614,14 +614,14 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   }
   if (shot.editorScript) {
     await page.evaluate((code) => {
-      const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
+      const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
       new Function("e", code)(e);
     }, shot.editorScript);
     await new Promise((r) => setTimeout(r, 1200 + (shot.afterWait ?? 0)));
     // DEBUG_EVAL="<code using e>" prints what the editor says (for looking into a scene)
     if (process.env.DEBUG_EVAL) {
       const out = await page.evaluate((code) => {
-        const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
+        const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
         try {
           return String(new Function("e", "return " + code)(e));
         } catch (err) {
@@ -637,7 +637,7 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
       if (shot.camera) {
         // turn the camera (radius, theta, phi around the house) for a view from another side
         await page.evaluate((cam) => {
-          const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+          const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
           const viewer = Object.values(v).find((x) => x && x.floors && x.floorMap);
           const { target, ...rest } = cam;
           if (target) viewer.controls.view.target.set(target.x, target.y ?? 1, target.z);
@@ -649,7 +649,7 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
       // DEBUG_VIEW="<code using v>" prints what the panel's 3D view says after the switch
       if (process.env.DEBUG_VIEW) {
         const out = await page.evaluate(async (code) => {
-          const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+          const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
           try {
             return String(await new Function("v", "return " + code)(v));
           } catch (err) {
@@ -664,7 +664,7 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
     await clickText("Einrichten");
     // screen position of the item: project its centre with the viewer's camera
     const at = await page.evaluate((id) => {
-      const view = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+      const view = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
       const v = view.viewer;
       const fv = v.floors.find((f) => f.floor.furniture.some((m) => m.id === id));
       const f = fv.floor.furniture.find((m) => m.id === id);
@@ -681,7 +681,7 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   if (shot.furnishTap) {
     await clickText("Einrichten");
     const at = await page.evaluate((pt) => {
-      const view = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+      const view = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
       const v = view.viewer;
       const fv = v.floors[0];
       const p = v.camera.position.clone().set(pt.x, fv.floor.elevation + fv.y + 0.02, pt.z).project(v.camera);
@@ -693,7 +693,7 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   }
   if (shot.editorState) {
     await page.evaluate((state) => {
-      const editor = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
+      const editor = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
       Object.assign(editor, state);
     }, shot.editorState);
     await new Promise((r) => setTimeout(r, 300));
@@ -701,15 +701,15 @@ for (const shot of shots.filter((s) => !only || only.includes(s.name))) {
   if (shot.hover) await hoverText(shot.hover);
   if (shot.openDetails) {
     await page.evaluate(() => {
-      const editor = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
-      for (const d of editor.shadowRoot.querySelectorAll("details.fp3d-section")) d.open = !d.querySelector(".fp3d-library");
+      const editor = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
+      for (const d of editor.shadowRoot.querySelectorAll("details.m3d-section")) d.open = !d.querySelector(".m3d-library");
     });
     await new Promise((r) => setTimeout(r, 300));
   }
   if (shot.scrollSide) {
     await page.evaluate(() => {
-      const editor = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
-      const side = editor.shadowRoot.querySelector(".fp3d-side");
+      const editor = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
+      const side = editor.shadowRoot.querySelector(".m3d-side");
       side.scrollTop = side.scrollHeight;
     });
     await new Promise((r) => setTimeout(r, 300));

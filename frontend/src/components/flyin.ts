@@ -178,4 +178,4 @@ export class Fp3dFlyin extends LitElement {
   `;
 }
 
-if (!customElements.get("fp3d-flyin")) customElements.define("fp3d-flyin", Fp3dFlyin);
+if (!customElements.get("m3d-flyin")) customElements.define("m3d-flyin", Fp3dFlyin);

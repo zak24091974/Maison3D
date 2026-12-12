@@ -10,8 +10,8 @@ export function openLocateSetup(
   hassSource?: () => HomeAssistant | undefined,
   setLook?: (look: "figure" | "pin" | "off") => void,
 ): void {
-  document.querySelector("fp3d-locate-setup")?.remove();
-  const el = document.createElement("fp3d-locate-setup") as LocateSetup;
+  document.querySelector("m3d-locate-setup")?.remove();
+  const el = document.createElement("m3d-locate-setup") as LocateSetup;
   el.hass = hass;
   el.hassSource = hassSource ?? null;
   el.setLook = setLook ?? null;

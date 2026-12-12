@@ -118,7 +118,7 @@ export class Fp3dSiteEditor extends LitElement {
     const zs = pts.map((v) => v[1]);
     const pad = 4;
     const box = pts.length ? [Math.min(...xs) - pad, Math.min(...zs) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...zs) - Math.min(...zs) + 2 * pad] : [-10, -10, 20, 20];
-    return html`<p class="fp3d-hint">${this.t("site_intro")}</p>
+    return html`<p class="m3d-hint">${this.t("site_intro")}</p>
       <svg viewBox=${box.join(" ")} @pointermove=${(e: PointerEvent) => this.onMove(e)} @pointerup=${() => this.onUp()} @pointercancel=${() => this.onUp()}>
         ${shown.map((p) => {
           const shapes = this.shapes(p);
@@ -131,13 +131,13 @@ export class Fp3dSiteEditor extends LitElement {
           </g>`;
         })}
       </svg>
-      <ul class="fp3d-site-list">
+      <ul class="m3d-site-list">
         ${this.plans
           .filter((p) => p.id !== MAIN_PLAN)
           .map((p) => {
             const site = this.siteOf(p);
             return html`<li class=${p.id === this._sel ? "sel" : ""}>
-              <label class="fp3d-site-on"
+              <label class="m3d-site-on"
                 ><input
                   type="checkbox"
                   .checked=${site.on}
@@ -149,13 +149,13 @@ export class Fp3dSiteEditor extends LitElement {
                 />${planIcon(p)} ${planLabel(this.hass, this.plans, p.id)}</label
               >
               ${site.on
-                ? html`<span class="fp3d-site-turn">
-                    <button class="fp3d-btn" title=${this.t("site_turn_left")} @click=${() => void this.save(p.id, { ...site, rot: (site.rot + 345) % 360 })}>↺</button>
+                ? html`<span class="m3d-site-turn">
+                    <button class="m3d-btn" title=${this.t("site_turn_left")} @click=${() => void this.save(p.id, { ...site, rot: (site.rot + 345) % 360 })}>↺</button>
                     <span>${Math.round(site.rot)}°</span>
-                    <button class="fp3d-btn" title=${this.t("site_turn_right")} @click=${() => void this.save(p.id, { ...site, rot: (site.rot + 15) % 360 })}>↻</button>
-                    <button class="fp3d-btn" title=${this.t("site_turn_90")} @click=${() => void this.save(p.id, { ...site, rot: (site.rot + 90) % 360 })}>90°</button>
+                    <button class="m3d-btn" title=${this.t("site_turn_right")} @click=${() => void this.save(p.id, { ...site, rot: (site.rot + 15) % 360 })}>↻</button>
+                    <button class="m3d-btn" title=${this.t("site_turn_90")} @click=${() => void this.save(p.id, { ...site, rot: (site.rot + 90) % 360 })}>90°</button>
                   </span>`
-                : html`<span class="fp3d-muted">${this.t("site_elsewhere")}</span>`}
+                : html`<span class="m3d-muted">${this.t("site_elsewhere")}</span>`}
             </li>`;
           })}
       </ul>`;
@@ -169,23 +169,23 @@ export class Fp3dSiteEditor extends LitElement {
         display: grid;
         gap: 8px;
       }
-      .fp3d-hint,
-      .fp3d-muted {
+      .m3d-hint,
+      .m3d-muted {
         margin: 0;
-        color: var(--fp3d-muted);
+        color: var(--m3d-muted);
         font-size: 13px;
       }
       svg {
         width: 100%;
         height: 320px;
-        border: 1px solid var(--fp3d-line);
+        border: 1px solid var(--m3d-line);
         border-radius: 10px;
         background: rgba(255, 255, 255, 0.03);
         touch-action: none;
       }
       .b polygon {
         fill: rgba(127, 127, 127, 0.15);
-        stroke: var(--fp3d-muted);
+        stroke: var(--m3d-muted);
         stroke-width: 0.08;
       }
       .b:not(.main) {
@@ -193,44 +193,44 @@ export class Fp3dSiteEditor extends LitElement {
       }
       .b:not(.main) polygon {
         fill: rgba(0, 229, 255, 0.12);
-        stroke: var(--fp3d-accent);
+        stroke: var(--m3d-accent);
       }
       .b.sel polygon {
         fill: rgba(0, 229, 255, 0.3);
         stroke-width: 0.14;
       }
       text {
-        fill: var(--fp3d-text);
+        fill: var(--m3d-text);
         text-anchor: middle;
         dominant-baseline: middle;
         pointer-events: none;
       }
-      .fp3d-site-list {
+      .m3d-site-list {
         display: grid;
         gap: 6px;
         margin: 0;
         padding: 0;
         list-style: none;
       }
-      .fp3d-site-list li {
+      .m3d-site-list li {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
         padding: 6px 8px;
-        border: 1px solid var(--fp3d-line);
+        border: 1px solid var(--m3d-line);
         border-radius: 10px;
       }
-      .fp3d-site-list li.sel {
-        border-color: var(--fp3d-accent);
+      .m3d-site-list li.sel {
+        border-color: var(--m3d-accent);
       }
-      .fp3d-site-on {
+      .m3d-site-on {
         display: inline-flex;
         align-items: center;
         gap: 6px;
       }
-      .fp3d-site-turn {
+      .m3d-site-turn {
         display: inline-flex;
         align-items: center;
         gap: 4px;
@@ -239,4 +239,4 @@ export class Fp3dSiteEditor extends LitElement {
   ];
 }
 
-if (!customElements.get("fp3d-site-editor")) customElements.define("fp3d-site-editor", Fp3dSiteEditor);
+if (!customElements.get("m3d-site-editor")) customElements.define("m3d-site-editor", Fp3dSiteEditor);

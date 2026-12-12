@@ -206,7 +206,7 @@ export class Fp3dNowList extends LitElement {
       flex-direction: column;
       min-height: 0;
       color: #e8f0ff;
-      font: 14px/1.3 var(--fp3d-font, system-ui, sans-serif);
+      font: 14px/1.3 var(--m3d-font, system-ui, sans-serif);
     }
     button {
       font: inherit;
@@ -439,4 +439,4 @@ export class Fp3dNowList extends LitElement {
   `;
 }
 
-if (!customElements.get("fp3d-now-list")) customElements.define("fp3d-now-list", Fp3dNowList);
+if (!customElements.get("m3d-now-list")) customElements.define("m3d-now-list", Fp3dNowList);

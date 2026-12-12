@@ -40,7 +40,7 @@ jobs:
               }],
               "allowed_mentions": {"roles": ["1557398674689232997"]},
           }
-          req = urllib.request.Request(os.environ["WEBHOOK"], data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "User-Agent": "neonplan3d-release"})
+          req = urllib.request.Request(os.environ["WEBHOOK"], data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", "User-Agent": "maison3d-release"})
           urllib.request.urlopen(req, timeout=30)
           print("posted")
           PY

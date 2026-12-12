@@ -306,7 +306,7 @@ export class Fp3dPhoneShell extends LitElement {
     const favorites = out.has("favorites") ? [] : (b.settings.favorites ?? []).filter((id) => !!hass.states[id]).map((id) => ({ entity: id, name: entityName(hass, id) }));
 
     return html`${this.mode !== "bar"
-        ? html`<fp3d-now-list
+        ? html`<m3d-now-list
             class="list"
             .items=${items}
             .summary=${summary}
@@ -318,10 +318,10 @@ export class Fp3dPhoneShell extends LitElement {
             @now-go=${(e: CustomEvent<NowTarget>) => this.go(e.detail)}
             @now-act=${(e: CustomEvent<NowAction>) => this.act(e.detail)}
             @now-fav=${(e: CustomEvent<string>) => this.fav(e.detail)}
-          ></fp3d-now-list>`
+          ></m3d-now-list>`
         : nothing}
       ${this.mode !== "check"
-        ? html`<fp3d-phone-nav
+        ? html`<m3d-phone-nav
             class="nav"
             .slots=${slots}
             .floors=${floors}
@@ -345,7 +345,7 @@ export class Fp3dPhoneShell extends LitElement {
             @nav-cover=${(e: CustomEvent<{ entities: string[]; service: string }>) => void hass.callService("cover", e.detail.service, { entity_id: e.detail.entities })}
             @nav-group=${(e: CustomEvent<{ entities: string[]; on: boolean }>) => this.switchGroup(e.detail.entities, e.detail.on)}
             @nav-more=${(e: CustomEvent<string>) => this.tapMore(e.detail)}
-          ></fp3d-phone-nav>`
+          ></m3d-phone-nav>`
         : nothing}`;
   }
 
@@ -381,4 +381,4 @@ export class Fp3dPhoneShell extends LitElement {
   `;
 }
 
-if (!customElements.get("fp3d-phone-shell")) customElements.define("fp3d-phone-shell", Fp3dPhoneShell);
+if (!customElements.get("m3d-phone-shell")) customElements.define("m3d-phone-shell", Fp3dPhoneShell);

@@ -124,7 +124,7 @@ const freeOnly = () =>
     const p = window.fp3dPanel;
     const hass = p.hass;
     const orig = hass.callWS;
-    hass.callWS = async (m) => (m.type === "neonplan3d/packs/list" ? { packs: [] } : orig(m));
+    hass.callWS = async (m) => (m.type === "maison3d/packs/list" ? { packs: [] } : orig(m));
     await p.data.reloadPacks();
   });
 /**
@@ -296,7 +296,7 @@ const de = (v) => String(Math.round(v * 100) / 100).replace(".", ",");
 const turnHandle = async (turn, seconds = 1.6) => {
   const f = await selected();
   const c = await R.planPoint(f.x, f.z);
-  const hnd = await planEl(`[data-rotate="${f.id}"] .fp3d-hit`);
+  const hnd = await planEl(`[data-rotate="${f.id}"] .m3d-hit`);
   const r = Math.hypot(hnd.x - c.x, hnd.y - c.y);
   const a0 = Math.atan2(hnd.y - c.y, hnd.x - c.x);
   await R.move(hnd.x, hnd.y, 0.5);
@@ -344,7 +344,7 @@ const setSelect = async (label, option) => {
 /** Scroll the side panel back to its top (wheel at its edge). */
 const sideTop = async (seconds = 0.5) => {
   await h.side(0.3);
-  const top = await R.editor(`const s = e.renderRoot.querySelector("aside.fp3d-side:not(.fp3d-side-strip)"); return s ? s.scrollTop : 0;`);
+  const top = await R.editor(`const s = e.renderRoot.querySelector("aside.m3d-side:not(.m3d-side-strip)"); return s ? s.scrollTop : 0;`);
   if (!top) return;
   const n = Math.max(1, Math.round(seconds * 25));
   let done = 0;
@@ -360,13 +360,13 @@ const sideTop = async (seconds = 0.5) => {
 };
 /** Empty the library's search field (all sections back). */
 const clearSearch = async () => {
-  await R.clickOn("input.fp3d-search", 0.4);
+  await R.clickOn("input.m3d-search", 0.4);
   await typeOver("");
   await R.key("Escape");
 };
 /** Search the library (the room is selected, so the library is on top). */
 const search = async (text) => {
-  await R.clickOn("input.fp3d-search", 0.5);
+  await R.clickOn("input.m3d-search", 0.5);
   await typeOver(text);
   await R.frame(0.3, 150);
 };
@@ -374,8 +374,8 @@ const search = async (text) => {
 const setPane = (floorId, x, z, cam, main = false) =>
   R.page.evaluate(
     (floorId, x, z, cam, main) => {
-      const panel = document.querySelector("neonplan3d-panel").shadowRoot;
-      const v = main ? panel.querySelector("fp3d-view3d") : panel.querySelector("fp3d-editor").renderRoot.querySelector("fp3d-view3d");
+      const panel = document.querySelector("maison3d-panel").shadowRoot;
+      const v = main ? panel.querySelector("m3d-view3d") : panel.querySelector("m3d-editor").renderRoot.querySelector("m3d-view3d");
       const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
       const fv = viewer.floorMap.get(floorId);
       const t = fv.group.position.clone().set(x, 0, z);
@@ -405,8 +405,8 @@ const glidePane = async (floorId, x, z, a, b, seconds, main = false) => {
 const panePoint = (floorId, x, y, z) =>
   R.page.evaluate(
     (floorId, x, y, z) => {
-      const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
-      const v = e.renderRoot.querySelector("fp3d-view3d");
+      const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
+      const v = e.renderRoot.querySelector("m3d-view3d");
       const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
       const fv = viewer.floorMap.get(floorId);
       const p = fv.group.position.clone().set(x, y, z);
@@ -527,12 +527,12 @@ if (PART === "a") {
   await R.moveTo({ text: "Sessel", exact: true }, 0.4);
   await R.frame(0.9, 600);
   await sayOver("Die kleine Glühbirne heißt: eine Leuchte, die du mit einem Licht verknüpfst. Das Symbol am TV-Board: ein elektrisches Möbel. Dazu mehr in Teil zwei.");
-  await R.moveTo(".fp3d-lib-electric .fp3d-lib-badge", 0.5).catch(() => R.moveTo({ text: "Deckenleuchte" }, 0.5));
+  await R.moveTo(".m3d-lib-electric .m3d-lib-badge", 0.5).catch(() => R.moveTo({ text: "Deckenleuchte" }, 0.5));
   await R.frame(0.9, 600);
   await R.moveTo({ text: "TV-Board" }, 0.6);
   await R.frame(1.2, 600);
   await sayOver("Das Suchfeld kennt deutsche und englische Namen. Ich tippe „bench“ – und finde Sitzbank und Eckbank.");
-  await R.clickOn("input.fp3d-search", 0.5);
+  await R.clickOn("input.m3d-search", 0.5);
   await R.type("bench", 0.08);
   await R.frame(0.5, 150);
   await sayOver("Mehrere Wörter gehen auch, in beliebiger Reihenfolge. Escape leert das Feld wieder.");
@@ -545,7 +545,7 @@ if (PART === "a") {
   await R.moveTo({ text: "Arbeitsplatte", exact: true, nth: 1 }, 0.5);
   await R.frame(0.6, 400);
   await catchUp();
-  await R.clickOn("input.fp3d-search", 0.4);
+  await R.clickOn("input.m3d-search", 0.4);
   await R.key("Escape");
   await sayOver("Ganz unten führt „Erweiterungen öffnen“ zu mehr Möbeln – die zeige ich dir in Folge fünf. Heute nehmen wir nur die eingebauten.");
   await scrollSide({ text: "Erweiterungen öffnen" }, 900, 0.8);
@@ -656,11 +656,11 @@ if (PART === "a") {
   await R.clickOn({ text: "↻ 45°", exact: true }, 0.4);
   await R.hold(0.4);
   await sayOver("Daneben Breite, Tiefe, Höhe und die Höhe über Boden, dazu Fixieren und Löschen.");
-  await moveEl(".fp3d-3d-bar .fp3d-3d-size", 0);
+  await moveEl(".m3d-3d-bar .m3d-3d-size", 0);
   await R.hold(0.3);
-  await moveEl(".fp3d-3d-bar .fp3d-3d-size", 3);
+  await moveEl(".m3d-3d-bar .m3d-3d-size", 3);
   await R.hold(0.3);
-  await moveEl(".fp3d-3d-bar .fp3d-fix");
+  await moveEl(".m3d-3d-bar .m3d-fix");
   await sayOver("Ziehen geht in 3D auch – dabei bleibt ein Möbel in seinem Raum. In einen anderen Raum ziehst du es im Plan.");
   {
     const a = await panePoint("eg", 3, 0.6, 2.25);
@@ -678,7 +678,7 @@ if (PART === "a") {
   {
     // the corner [1, 1] moves outwards along the sofa's width (the depth stays)
     const s = await selected();
-    const corner = await planEl(`[data-resize="${s.id}:1:1"] .fp3d-hit`);
+    const corner = await planEl(`[data-resize="${s.id}:1:1"] .m3d-hit`);
     const k = (await R.editor("return e._view.scale")) * 0.3;
     const a = (s.rotation * Math.PI) / 180;
     await R.move(corner.x, corner.y, 0.5);
@@ -761,7 +761,7 @@ if (PART === "a") {
   await sayOver("Steht ein Möbel richtig, fixierst du es: oben „Fixieren“ – oder die Taste L.");
   await tapPlan(sofa.x, sofa.z, 0.5);
   await sideTop(0.3);
-  await clickEl("aside .fp3d-fix");
+  await clickEl("aside .m3d-fix");
   await sayOver("Jetzt lässt es sich nicht mehr verschieben – Ziehen bewegt nur die Ansicht. Im Formular änderst du es trotzdem.");
   await dragPlan(sofa.x, sofa.z, sofa.x + 1.2, sofa.z + 0.4, 1.1);
   await R.hold(0.3);
@@ -787,7 +787,7 @@ if (PART === "a") {
   await h.side(0.3);
   await press("L", "l");
   await keyCap(null);
-  await moveEl("aside .fp3d-fix");
+  await moveEl("aside .m3d-fix");
   await R.hold(0.4);
 
   // ---------------------------------------------------------------- duplicate, delete
@@ -832,11 +832,11 @@ if (PART === "a") {
   }
   await sayOver("Fixieren, Duplizieren, Drehen 90°, Spiegeln und Löschen.");
   for (const t of ["Fixieren", "Duplizieren", "Drehen 90°", "Spiegeln", "Löschen"]) {
-    await R.moveTo(`.fp3d-ctx button:nth-child(${["Fixieren", "Duplizieren", "Drehen 90°", "Spiegeln", "Löschen"].indexOf(t) + 1})`, 0.4);
+    await R.moveTo(`.m3d-ctx button:nth-child(${["Fixieren", "Duplizieren", "Drehen 90°", "Spiegeln", "Löschen"].indexOf(t) + 1})`, 0.4);
     await R.hold(0.35);
   }
   await sayOver("Ich nehme „Spiegeln“ – und die Eckbank ist wieder wie vorher. Escape schließt das Menü und hebt die Auswahl auf.");
-  await R.clickOn(".fp3d-ctx button:nth-child(4)", 0.4);
+  await R.clickOn(".m3d-ctx button:nth-child(4)", 0.4);
   await R.hold(0.8);
   await h.side(0.3);
   await press("Esc", "Escape");

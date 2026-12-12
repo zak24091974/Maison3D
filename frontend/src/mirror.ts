@@ -54,7 +54,7 @@ export function mirrorUrl(path: string, id: string): string {
 /** The channel of one pairing; null where the browser has none (very old ones). */
 export function mirrorChannel(id: string): BroadcastChannel | null {
   try {
-    return typeof BroadcastChannel === "function" ? new BroadcastChannel(`neonplan3d-mirror-${id}`) : null;
+    return typeof BroadcastChannel === "function" ? new BroadcastChannel(`maison3d-mirror-${id}`) : null;
   } catch {
     return null;
   }

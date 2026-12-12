@@ -14,7 +14,7 @@ const SAVE_DELAY = 700;
 /** Controllers made so far (a panel and cards on one page each have their own plan). */
 let controllers = 0;
 /** Edits that could not be saved are kept here, so a reload does not lose them. */
-const DRAFT_KEY = "neonplan3d.unsaved";
+const DRAFT_KEY = "maison3d.unsaved";
 
 /**
  * The plans and packs this page loaded last, per plan: a card put up anew (a wall tablet's dashboard rebuilt after the
@@ -38,7 +38,7 @@ export interface Draft {
 }
 
 /** Unsaved edits of the earlier name (the browser may still hold them). */
-const LEGACY_DRAFT_KEY = "floorplan-3d.unsaved";
+const LEGACY_DRAFT_KEY = "neonplan3d.unsaved";
 
 /** The draft of a plan: the main plan keeps the key it always had. */
 export const draftKey = (plan: string) => (plan === MAIN_PLAN ? DRAFT_KEY : `${DRAFT_KEY}.${plan}`);

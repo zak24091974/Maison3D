@@ -2,7 +2,7 @@
 // (most install through HACS and never see the repository). Only in the editor, only for admins with a drawn plan,
 // never on a dashboard card. Any of its buttons closes it for good.
 
-export const STAR_KEY = "neonplan3d.starAsk";
+export const STAR_KEY = "maison3d.starAsk";
 export const STAR_AFTER_DAYS = 14;
 export const REPO_URL = "https://github.com/mastershort/neonplan3d";
 

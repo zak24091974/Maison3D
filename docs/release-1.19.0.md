@@ -17,7 +17,7 @@
   - **Filters and consumables** that are due glow yellow.
   - **Fridge:** an open fridge door warns after two minutes, and the smart side-by-side fridge comes with Household Pro.
   - **A glass card "Today in the household"** lists it all.
-- **Import page – beta:** [neonplan3d.mastershort.de/import](https://neonplan3d.mastershort.de/import/) turns a plan from another program into a NeonPlan file, right in the browser (the file stays on your computer). Afterwards you load the file under *Backup*.
+- **Import page – beta:** [maison3d.mastershort.de/import](https://maison3d.mastershort.de/import/) turns a plan from another program into a NeonPlan file, right in the browser (the file stays on your computer). Afterwards you load the file under *Backup*.
   - **Formats:** Sweet Home 3D, iPhone/iPad scans (RoomPlan), CAD (DXF), 3D models from Blender or SketchUp (glTF/GLB, OBJ, STL), Floorplanner, Valetudo robot vacuum maps, and a simple format that an AI can write.
   - The link is under *Backup* in the editor.
   - If a file does not work, please send it with a short note on GitHub or Discord.
@@ -51,7 +51,7 @@ Settings → System → Updates. HACS only looks for new versions every few hour
   - **Fällige Filter und Verbrauchsteile** leuchten gelb.
   - **Kühlschrank:** Eine offene Kühlschranktür warnt nach zwei Minuten, und der Smart-Kühlschrank (Side-by-Side) kommt mit Haushalt Pro.
   - **Eine Glaskarte „Heute im Haushalt“** listet alles auf.
-- **Import-Seite – Beta:** [neonplan3d.mastershort.de/import](https://neonplan3d.mastershort.de/import/) verwandelt einen Plan aus einem anderen Programm in eine NeonPlan-Datei, direkt im Browser (die Datei bleibt auf deinem Computer). Danach lädst du die Datei unter *Sicherung*.
+- **Import-Seite – Beta:** [maison3d.mastershort.de/import](https://maison3d.mastershort.de/import/) verwandelt einen Plan aus einem anderen Programm in eine NeonPlan-Datei, direkt im Browser (die Datei bleibt auf deinem Computer). Danach lädst du die Datei unter *Sicherung*.
   - **Formate:** Sweet Home 3D, iPhone-/iPad-Scans (RoomPlan), CAD (DXF), 3D-Modelle aus Blender oder SketchUp (glTF/GLB, OBJ, STL), Floorplanner, Valetudo-Saugroboterkarten und ein einfaches Format, das auch eine KI schreiben kann.
   - Der Link steht im Editor unter *Sicherung*.
   - Klappt eine Datei nicht, schick sie gern mit einer kurzen Beschreibung auf GitHub oder Discord.

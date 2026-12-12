@@ -3,8 +3,8 @@
 import pytest
 import voluptuous as vol
 
-from custom_components.neonplan3d.packs import ITEM_SCHEMA
-from custom_components.neonplan3d.schema import (
+from custom_components.maison3d.packs import ITEM_SCHEMA
+from custom_components.maison3d.schema import (
     BUILDING_SCHEMA,
     ENERGY_SCHEMA,
     FREE_WALL_SCHEMA,
@@ -115,7 +115,7 @@ def test_furniture_block() -> None:
 
 def test_pool_depth_rim_and_port_depth() -> None:
     """A pool's basin depth and rim, and how deep an inlet sits below the water line."""
-    from custom_components.neonplan3d.schema import OUTDOOR_SCHEMA, POOL_PORT_SCHEMA
+    from custom_components.maison3d.schema import OUTDOOR_SCHEMA, POOL_PORT_SCHEMA
 
     pool = {"id": "p", "type": "pool", "points": [[0, 0], [8, 0], [8, 4], [0, 4]]}
     assert OUTDOOR_SCHEMA(pool)["depth"] is None
@@ -401,7 +401,7 @@ def test_fence_gates() -> None:
 
 
 def test_card_templates_keep_the_card_options() -> None:
-    from custom_components.neonplan3d.schema import BUILDING_SCHEMA, empty_building
+    from custom_components.maison3d.schema import BUILDING_SCHEMA, empty_building
 
     b = empty_building()
     config = {"floor": "eg", "room_bar": True}

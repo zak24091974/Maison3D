@@ -82,7 +82,7 @@ const EYE_BACK = 'button[aria-label="Bedienelemente wieder einblenden"]';
 const STAR = 'button[aria-label="Zentral: alle Lichter, Rollläden und Favoriten"]';
 const FIND = 'button[aria-label="Suchen"]';
 /** The main 3D view's viewer object. */
-const VIEWER = `const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d"); const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);`;
+const VIEWER = `const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d"); const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);`;
 /** Set the main 3D view's camera around a plan point of a floor (or the house when floorId is null). */
 const cam = (floorId, x, z, c) =>
   R.page.evaluate(
@@ -410,7 +410,7 @@ if (PART === "a") {
   await sayOver("Die nächste Gruppe ist die Heatmap. „Temp.“ färbt die Böden nach der Temperatur im Raum, am Rand steht die Farbskala.");
   await R.clickOn({ text: "Temp.", exact: true }, 0.6);
   await R.hold(0.6);
-  await R.moveTo(".fp3d-legend", 0.6);
+  await R.moveTo(".m3d-legend", 0.6);
   await sayOver("Es zählen die Sensoren im Bereich des Raums. Die Einheit kommt aus Home Assistant, Celsius oder Fahrenheit, und wird richtig umgerechnet.");
   await orbit(0.35, 1, 2.2);
   await sayOver("„Feuchte“ und „CO2“ funktionieren genauso. Hat kein Raum so einen Sensor, steht das in der Skala.");
@@ -555,7 +555,7 @@ if (PART === "b") {
   /** Range inputs of the room panel (brightness, colour temperature, position …) as screen boxes, top to bottom. */
   const panelSliders = () =>
     R.page.evaluate(() => {
-      const panel = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-room-panel");
+      const panel = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-room-panel");
       const root = panel.shadowRoot ?? panel.renderRoot;
       return [...root.querySelectorAll('input[type="range"]')]
         .map((el) => el.getBoundingClientRect())
@@ -576,7 +576,7 @@ if (PART === "b") {
       panel.hass = { ...hass, states: { ...hass.states } };
     });
   /** The editor's 3D pane: its centre, its camera, and setting its camera around a plan point. */
-  const PANE = `const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor"); const v = e.renderRoot.querySelector("fp3d-view3d"); const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);`;
+  const PANE = `const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor"); const v = e.renderRoot.querySelector("m3d-view3d"); const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);`;
   const paneCentre = () =>
     R.page.evaluate((PANE) => new Function(`${PANE} const r = v.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`)(), PANE);
   const paneView = () => R.page.evaluate((PANE) => new Function(`${PANE} const w = viewer.controls.view; return { theta: w.theta, phi: w.phi, radius: w.radius };`)(), PANE);
@@ -598,7 +598,7 @@ if (PART === "b") {
     );
   /** Close a quick menu with a tap on an empty floor spot. */
   const away = async () => {
-    const open = await R.locate(".fp3d-menu-backdrop").catch(() => null);
+    const open = await R.locate(".m3d-menu-backdrop").catch(() => null);
     if (!open) return;
     await R.page.mouse.click(1700, 980);
     await R.sleep(300);
@@ -919,7 +919,7 @@ if (PART === "b") {
   await R.clickOn({ text: "Aktuelle 3D-Ansicht als Start merken", exact: true }, 0.6);
   await R.hold(0.6);
   await sayOver("Darunter steht die Zeile für die YAML einer Karte, falls eine Karte anders starten soll. „Standard“ nimmt die eigene Startansicht wieder zurück.");
-  await R.moveTo(".fp3d-code", 0.6).catch(() => {});
+  await R.moveTo(".m3d-code", 0.6).catch(() => {});
   await R.hold(0.6);
   await R.moveTo({ text: "Standard", exact: true }, 0.5);
   await sayOver("Für eine Etage steht oben „Ansicht als Start der Etage“ – das kennst du aus Folge 3.");
@@ -957,7 +957,7 @@ if (PART === "b") {
   {
     const fav = () =>
       R.page.evaluate(() => {
-        const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
+        const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
         const sm = [...e.renderRoot.querySelectorAll("summary")].find((x) => x.textContent.trim().startsWith("Favoriten"));
         if (!sm) return null;
         const r = sm.getBoundingClientRect();

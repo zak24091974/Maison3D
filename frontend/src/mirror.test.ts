@@ -38,7 +38,7 @@ test("the pairing id comes only from a clean ?mirror= value", () => {
   assert.equal(mirrorId("?mirror=ab"), null);
   const id = newMirrorId();
   assert.equal(mirrorId(`?mirror=${id}`), id);
-  assert.equal(mirrorUrl("/neonplan3d", id), `/neonplan3d?mirror=${id}`);
+  assert.equal(mirrorUrl("/maison3d", id), `/maison3d?mirror=${id}`);
 });
 
 test("messages from the 3D window are checked field by field", () => {

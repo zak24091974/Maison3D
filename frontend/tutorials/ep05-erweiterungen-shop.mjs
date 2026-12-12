@@ -84,7 +84,7 @@ const scene = async (query = "", cursor = true) => {
 /** Set the 3D camera, with an optional target point [x, y, z]. */
 const cam = (c) =>
   R.page.evaluate((c) => {
-    const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+    const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
     const viewer = Object.values(v).find((x) => x && x.floors && x.floorMap);
     const { target, ...rest } = c;
     if (target) viewer.controls.view.target.set(target[0], target[1], target[2]);
@@ -162,7 +162,7 @@ const rowButton = async (name, label, seconds = 0.5) => {
       };
       let hit = null;
       for (const el of walk(document)) {
-        if (!el.classList?.contains("fp3d-pack")) continue;
+        if (!el.classList?.contains("m3d-pack")) continue;
         if (el.querySelector("b")?.textContent.trim() !== name) continue;
         const btn = [...el.querySelectorAll("button")].find((b) => b.textContent.trim() === label);
         const r = btn?.getBoundingClientRect();
@@ -204,7 +204,7 @@ const poufPoint = async () => {
 /** The Extensions element (to clear a stale import message of the preview's install call). */
 const clearPackMsg = () =>
   R.page.evaluate(() => {
-    const x = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-extensions");
+    const x = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-extensions");
     if (x) x._packMsg = null;
   });
 
@@ -218,18 +218,18 @@ const shopScene = async () => {
     const p = window.fp3dPanel;
     const h = p.hass;
     const orig = h.callWS;
-    await orig({ type: "neonplan3d/license/remove" });
-    await orig({ type: "neonplan3d/packs/remove", pack_id: "demo.pro" });
+    await orig({ type: "maison3d/license/remove" });
+    await orig({ type: "maison3d/packs/remove", pack_id: "demo.pro" });
     let weather = null;
     h.callWS = async (m) => {
-      if (m.type === "neonplan3d/packs/install" && m.pack_id === "mastershort.pro_weather") {
+      if (m.type === "maison3d/packs/install" && m.pack_id === "mastershort.pro_weather") {
         const payload = { format: "fp3dpack", version: 1, id: "demo.pro_weather", name: "Wetter draußen", publisher: "Demo", licensee: "Demo Kunde", features: ["weather"], items: [] };
-        await orig({ type: "neonplan3d/packs/import", pack: JSON.stringify({ payload, signature: "demo" }) });
+        await orig({ type: "maison3d/packs/import", pack: JSON.stringify({ payload, signature: "demo" }) });
         weather = 1;
         return { id: payload.id, name: payload.name, publisher: "Demo", licensee: "Demo Kunde", release: 1, items: 0 };
       }
       const r = await orig(m);
-      if (m.type.startsWith("neonplan3d/license/") && r) {
+      if (m.type.startsWith("maison3d/license/") && r) {
         return {
           ...r,
           offers: (r.offers ?? []).filter((o) => o.id !== "pro_weather").map((o) => ({ ...o, price: null })),
@@ -345,7 +345,7 @@ await pointAt("Pro-Erweiterungen", 0.5, { tags: "H3" });
 await R.hold(0.6);
 await pointAt("Möbel-Packs", 0.5, { tags: "H3" });
 await sayOver("Ohne Lizenzschlüssel fragt NeonPlan 3D den Shop übrigens nie – es geht nichts ins Internet.");
-await R.moveTo("input.fp3d-shop-key", 0.6);
+await R.moveTo("input.m3d-shop-key", 0.6);
 await sayOver("Sechs Pro-Erweiterungen gibt es im Moment: Kamera-Cockpit, Wetter draußen, Bildschirme live, Energie Pro, Klang und Kino und Auto Pro.");
 await scrollPage("Pro-Erweiterungen", 160, 0.8);
 for (const [name, nth] of [
@@ -379,7 +379,7 @@ await R.move(960, 560, 0.01);
 await sayOver("Jetzt verbinde ich den Shop. Mit dem ersten Kauf bekommst du einen Lizenzschlüssel – er steht in der Bestell-Mail und im Kundenkonto.");
 await pointAt("Shop-Verbindung", 0.6, { tags: "H3" });
 await R.hold(0.8);
-await R.moveTo("input.fp3d-shop-key", 0.6);
+await R.moveTo("input.m3d-shop-key", 0.6);
 await sayOver("Darüber steht die „Installations-Kennung“: ein anonymer Fingerabdruck dieser Installation. „Kopieren“ legt sie in die Zwischenablage.");
 await pointAt("Installations-Kennung", 0.5, { tags: "SPAN" });
 await R.hold(0.8);
@@ -387,13 +387,13 @@ await pointAt("3f9c2a7b1e4d8c05", 0.4, { tags: "CODE" });
 await R.hold(0.6);
 await R.moveTo({ text: "Kopieren", exact: true }, 0.4);
 await sayOver("Den Schlüssel trägst du in das Feld ein. Ich nehme einen erfundenen Demo-Schlüssel – und vertippe mich absichtlich.");
-await R.clickOn("input.fp3d-shop-key", 0.5);
+await R.clickOn("input.m3d-shop-key", 0.5);
 await R.type("NP-DEMO-1234", 0.07);
 await R.key("Enter");
 await sayOver("Ist er unvollständig oder falsch, sagt die Seite das gleich. Er sieht immer so aus: NP und viermal vier Zeichen.");
 await pointAt("Diesen Schlüssel kennt der Shop nicht.", 0.5, { exact: false, tags: "P" });
 await sayOver("Also vervollständigen und auf „Aktivieren“ – Enter geht auch.");
-await R.clickOn("input.fp3d-shop-key", 0.4);
+await R.clickOn("input.m3d-shop-key", 0.4);
 await R.key("End");
 await R.type("-ABCD-7K2M", 0.07);
 await R.clickOn({ text: "Aktivieren", exact: true }, 0.5);
@@ -575,7 +575,7 @@ await sayOver("Installierte Packs und Pro-Erweiterungen werden nämlich lokal ge
 await R.move(1160, 420, 1.2);
 await sayOver("Ein Schlüssel gilt für bis zu drei Installationen gleichzeitig. Ziehst du auf neue Hardware um, verbindest du einfach die neue – die älteste fällt heraus.");
 await scrollPage("Shop-Verbindung", 300, 0.8);
-await R.moveTo("input.fp3d-shop-key", 0.6);
+await R.moveTo("input.m3d-shop-key", 0.6);
 await sayOver("Bis zu fünf neue Verbindungen sind pro Jahr möglich. Meldet die Seite, dass das Limit erreicht ist, melde dich bei uns.");
 await pointAt("Installations-Kennung", 0.5, { tags: "SPAN" });
 await sayOver("Ist der Shop gerade ausgelastet, wartest du eine Minute und drückst noch mal „Aktivieren“.");

@@ -9,7 +9,7 @@
  * day for updates and new purchases. A key can be bound to a few installations (a move to new
  * hardware is fine, handing it around is not).
  *
- * REST API (used by the integration, custom_components/neonplan3d/license.py):
+ * REST API (used by the integration, custom_components/maison3d/license.py):
  *   POST /wp-json/neonplan/v1/catalog  {key, instance}        -> {licensee, packs: [{id, name, release, url}],
  *                                                                 offers: [{id, name, teaser, image, url, kind, price, new}],
  *                                                                 loyalty: {code, percent} | null}

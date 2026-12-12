@@ -1,4 +1,4 @@
-// Copies custom_components/neonplan3d to a Home Assistant config folder (e.g. a Samba share).
+// Copies custom_components/maison3d to a Home Assistant config folder (e.g. a Samba share).
 // The target comes from NEONPLAN_DEPLOY_TARGET or deploy.local.json ({"target": "..."}), which is
 // not committed. Files in the target that no longer exist here are removed.
 
@@ -6,16 +6,16 @@ import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from 
 import { basename, join, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const source = join(root, "custom_components", "neonplan3d");
+const source = join(root, "custom_components", "maison3d");
 const localConfig = join(root, "deploy.local.json");
 const target = process.env.NEONPLAN_DEPLOY_TARGET ?? (existsSync(localConfig) ? JSON.parse(readFileSync(localConfig, "utf8")).target : null);
 
 if (!target) {
-  console.error('No target. Set NEONPLAN_DEPLOY_TARGET or create deploy.local.json with {"target": "<ha config>/custom_components/neonplan3d"}.');
+  console.error('No target. Set NEONPLAN_DEPLOY_TARGET or create deploy.local.json with {"target": "<ha config>/custom_components/maison3d"}.');
   process.exit(1);
 }
-if (basename(target) !== "neonplan3d") {
-  console.error(`Refusing to deploy: the target folder must be named neonplan3d (got ${target}).`);
+if (basename(target) !== "maison3d") {
+  console.error(`Refusing to deploy: the target folder must be named maison3d (got ${target}).`);
   process.exit(1);
 }
 

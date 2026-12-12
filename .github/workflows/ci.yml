@@ -26,8 +26,8 @@ jobs:
       - name: Committed bundles are up to date
         # (also new or deleted files: the 3D bundle's split-off chunks carry a hash in their name)
         run: |
-          git diff --exit-code -- ../custom_components/neonplan3d/frontend
-          git status --porcelain -- ../custom_components/neonplan3d/frontend | tee /dev/stderr | (! grep -q .)
+          git diff --exit-code -- ../custom_components/maison3d/frontend
+          git status --porcelain -- ../custom_components/maison3d/frontend | tee /dev/stderr | (! grep -q .)
 
   python:
     runs-on: ubuntu-latest
@@ -39,7 +39,7 @@ jobs:
       - run: pip install -r requirements_test.txt ruff mypy
       - run: ruff check custom_components tests
       - run: ruff format --check custom_components tests
-      - run: mypy custom_components/neonplan3d
+      - run: mypy custom_components/maison3d
       - run: pytest -q
 
   # The job above gets the newest test harness that still runs on Python 3.13 (an older Home Assistant). Current

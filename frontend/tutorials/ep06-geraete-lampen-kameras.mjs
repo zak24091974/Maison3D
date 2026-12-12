@@ -109,7 +109,7 @@ const quiet = async (target, wait = 400) => {
  * last button is cut off at the window's edge. For the video the panel gets 360 px (a style in the recording only).
  */
 const widenSide = () =>
-  R.editor(`if (!e.renderRoot.getElementById("tut-wide")) { const s = document.createElement("style"); s.id = "tut-wide"; s.textContent = ".fp3d-editor { grid-template-columns: 1fr 360px !important; }"; e.renderRoot.appendChild(s); }`);
+  R.editor(`if (!e.renderRoot.getElementById("tut-wide")) { const s = document.createElement("style"); s.id = "tut-wide"; s.textContent = ".m3d-editor { grid-template-columns: 1fr 360px !important; }"; e.renderRoot.appendChild(s); }`);
 const editorOpen = async (record = false) => {
   if (record) await R.clickOn({ text: "Editor", exact: true }, 0.5);
   else await quiet({ text: "Editor", exact: true }, 300);
@@ -150,11 +150,11 @@ const tapItem = async (pick, seconds = 0.5) => {
 /** A button in the device row named `name` of the side panel: "Platzieren", "Entfernen", "☆", "👁", "Aa" … */
 const rowBox = (name, label) =>
   R.editor(
-    `const rows = [...e.renderRoot.querySelectorAll(".fp3d-dev-row")];
-     const own = (r) => { const sp = r.querySelector(".fp3d-dev-name span"); if (!sp) return ""; const c = sp.cloneNode(true); c.querySelector("small")?.remove(); return c.textContent.trim(); };
+    `const rows = [...e.renderRoot.querySelectorAll(".m3d-dev-row")];
+     const own = (r) => { const sp = r.querySelector(".m3d-dev-name span"); if (!sp) return ""; const c = sp.cloneNode(true); c.querySelector("small")?.remove(); return c.textContent.trim(); };
      const row = rows.find((r) => own(r) === ${JSON.stringify(name)} && r.getBoundingClientRect().width > 0);
      if (!row) return null;
-     const el = ${JSON.stringify(label)} === "name" ? row.querySelector(".fp3d-dev-name span") : [...row.querySelectorAll("button")].find((b) => b.textContent.trim() === ${JSON.stringify(label)});
+     const el = ${JSON.stringify(label)} === "name" ? row.querySelector(".m3d-dev-name span") : [...row.querySelectorAll("button")].find((b) => b.textContent.trim() === ${JSON.stringify(label)});
      if (!el) return null; const r = el.getBoundingClientRect();
      return { x: r.left + Math.min(r.width / 2, 70), y: r.top + r.height / 2 };`,
   );
@@ -276,7 +276,7 @@ const service = (domain, name, data) => R.page.evaluate((d, s, data) => window.f
 const cam = (floorId, x, z, c) =>
   R.page.evaluate(
     (floorId, x, z, c) => {
-      const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+      const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
       const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
       const fv = viewer.floorMap.get(floorId);
       const t = fv.group.position.clone().set(x, c.y ?? 0, z);
@@ -304,7 +304,7 @@ const glide = async (floorId, x, z, a, b, seconds) => {
 const point3d = (floorId, x, y, z) =>
   R.page.evaluate(
     (floorId, x, y, z) => {
-      const v = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-view3d");
+      const v = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-view3d");
       const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
       const fv = viewer.floorMap.get(floorId);
       const p = fv.group.position.clone().set(x, y, z);
@@ -563,7 +563,7 @@ if (PART === "a") {
   await sayOver("Tippst du ein Gerät im Plan an, öffnet sich rechts sein Formular. Oben stehen Art und Name, daneben „Fixieren“ gegen versehentliches Verschieben.");
   await tapDevice("sensor.wohnzimmer_temperatur", 0.6);
   await R.hold(0.4);
-  await R.moveTo(".fp3d-dev-title", 0.5);
+  await R.moveTo(".m3d-dev-title", 0.5);
   await R.hold(0.5);
   await R.moveTo({ text: "Fixieren" }, 0.5);
   await sayOver("„X“ und „Y“ setzen den Platz genau. „Höhe des Symbols“ bestimmt, wie hoch der Pin in 3D schwebt – „Höhe automatisch“ setzt sie zurück.");
@@ -636,7 +636,7 @@ if (PART === "a") {
   await cam("eg", 8.4, 1.6, { theta: -0.25, phi: 0.82, radius: 6.5 });
   await R.sleep(800);
   await R.frame(0.1, 100);
-  await R.moveTo('.fp3d-dev[data-entity="switch.kaffeemaschine"]', 0.7);
+  await R.moveTo('.m3d-dev[data-entity="switch.kaffeemaschine"]', 0.7);
   await sayOver("Oben rechts wählst du, welche Symbole die 3D-Ansicht zeigt: „Keine“, „Wichtige“ oder „Alle“.");
   await R.moveTo({ text: "Wichtige", exact: true }, 0.7);
   await R.hold(0.5);
@@ -650,7 +650,7 @@ if (PART === "a") {
   await R.clickOn({ text: "Wichtige", exact: true }, 0.5);
   await sayOver("Tippe ich die Kaffeemaschine an, kommt jetzt erst die Rückfrage. Erst mit „OK“ schaltet sie.");
   await muteDialogs(true);
-  await R.clickOn('.fp3d-dev[data-entity="switch.kaffeemaschine"]', 0.7);
+  await R.clickOn('.m3d-dev[data-entity="switch.kaffeemaschine"]', 0.7);
   await fakeConfirm("Kaffeemaschine wirklich schalten?");
   await R.hold(1.0);
   await clickFakeOk();
@@ -658,7 +658,7 @@ if (PART === "a") {
   await service("switch", "turn_off", { entity_id: "switch.kaffeemaschine" });
   await R.hold(0.5);
   await sayOver("Lange drücken öffnet bei Schaltern und Lampen das Schnellmenü. Wie du Lampen in 3D bedienst, zeigt Teil 2.");
-  await R.moveTo('.fp3d-dev[data-entity="switch.kaffeemaschine"]', 0.5);
+  await R.moveTo('.m3d-dev[data-entity="switch.kaffeemaschine"]', 0.5);
   await longPress(0.8);
   await R.hold(1.2);
 
@@ -714,8 +714,8 @@ if (PART === "b") {
   const pane = (floorId, x, z, c) =>
     R.page.evaluate(
       (floorId, x, z, c) => {
-        const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
-        const v = e.renderRoot.querySelector("fp3d-view3d");
+        const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
+        const v = e.renderRoot.querySelector("m3d-view3d");
         const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
         const fv = viewer.floorMap.get(floorId);
         const t = fv.group.position.clone().set(x, c.y ?? 0, z);
@@ -732,8 +732,8 @@ if (PART === "b") {
     );
   const paneCentre = () =>
     R.page.evaluate(() => {
-      const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
-      const r = e.renderRoot.querySelector("fp3d-view3d").getBoundingClientRect();
+      const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
+      const r = e.renderRoot.querySelector("m3d-view3d").getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     });
 
@@ -1009,7 +1009,7 @@ if (PART === "b") {
   await R.hold(0.4);
   await sayOver("Der Griff an der Spitze des Kegels dreht die Kamera und setzt zugleich die Reichweite.");
   {
-    const hnd = await R.editor(`const el = e.renderRoot.querySelector('[data-aim] .fp3d-hit'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
+    const hnd = await R.editor(`const el = e.renderRoot.querySelector('[data-aim] .m3d-hit'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 };`);
     await R.move(hnd.x, hnd.y, 0.6);
     const a = await R.planPoint(4.2, 3.4);
     await R.drag(a.x, a.y, 1.0);

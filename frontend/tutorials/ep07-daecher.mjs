@@ -404,7 +404,7 @@ const dragPlan = async (x0, z0, x1, z1, seconds = 1) => {
 /** Drag a corner handle of the selected section to a plan point. */
 const dragCorner = async (kx, kz, x, z, seconds = 1) => {
   const id = await R.editor(`return e._roofId;`);
-  const a = await edEl(`[data-roof-corner="${id}:${kx}:${kz}"] .fp3d-hit`);
+  const a = await edEl(`[data-roof-corner="${id}:${kx}:${kz}"] .m3d-hit`);
   if (!a) throw new Error("no corner handle");
   const b = await R.planPoint(x, z);
   await R.move(a.x, a.y, 0.5);
@@ -413,7 +413,7 @@ const dragCorner = async (kx, kz, x, z, seconds = 1) => {
 /** Scroll the side panel back to its top. */
 const sideTop = async (seconds = 0.4) => {
   await h.side(0.3);
-  const top = await R.editor(`const s = e.renderRoot.querySelector("aside.fp3d-side:not(.fp3d-side-strip)"); return s ? s.scrollTop : 0;`);
+  const top = await R.editor(`const s = e.renderRoot.querySelector("aside.m3d-side:not(.m3d-side-strip)"); return s ? s.scrollTop : 0;`);
   if (!top) return;
   const n = Math.max(1, Math.round(seconds * 25));
   let done = 0;
@@ -429,7 +429,7 @@ const sideTop = async (seconds = 0.4) => {
 };
 /** A point in the 3D half (for pointing at the roof): plan x, height y, plan z. */
 const panePoint = (x, y, z) =>
-  R.editor(`const v = e.renderRoot.querySelector("fp3d-view3d"); const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
+  R.editor(`const v = e.renderRoot.querySelector("m3d-view3d"); const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
     const fv = viewer.floorMap.get("eg"); const p = fv.group.position.clone().set(${x}, ${y}, ${z}); fv.group.localToWorld(p);
     p.project(viewer.camera); const c = (v.renderRoot ?? v.shadowRoot).querySelector("canvas").getBoundingClientRect();
     return { x: c.left + ((p.x + 1) / 2) * c.width, y: c.top + ((1 - p.y) / 2) * c.height };`);

@@ -1,4 +1,4 @@
-// The import page (neonplan3d.mastershort.de/import/): a file from another program in, a NeonPlan plan out. Everything
+// The import page (maison3d.mastershort.de/import/): a file from another program in, a NeonPlan plan out. Everything
 // runs in the browser – the file never leaves the computer.
 
 import type { Building, Floor, Vec2 } from "../model.ts";
@@ -182,7 +182,7 @@ const state: State = { name: null, bytes: null, cache: {}, read: null, result: n
  * downloaded. Only an event name goes out – no file, no names, no cookie – and only from the published page.
  */
 function count(event: "open" | "read" | "fail" | "download", detail?: string): void {
-  if (location.hostname !== "neonplan3d.mastershort.de") return;
+  if (location.hostname !== "maison3d.mastershort.de") return;
   try {
     navigator.sendBeacon?.("https://api.mastershort.de/stats/v1/hit", JSON.stringify({ page: "import", event, detail: detail ? detail.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16) : undefined }));
   } catch {
@@ -400,7 +400,7 @@ function download(): void {
   const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `neonplan3d-import-${base}.json`;
+  a.download = `maison3d-import-${base}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

@@ -17,7 +17,7 @@ const DAY = 86_400_000;
 /** The note before the end shows from this long before it (the fifth of seven days). */
 export const TRIAL_ENDING_MS = 2 * DAY;
 /** The one-time notes already shown in this browser (`ending@<until>`, `ended@<until>`). */
-export const TRIAL_NOTES_KEY = "neonplan3d.trialNotes";
+export const TRIAL_NOTES_KEY = "maison3d.trialNotes";
 
 /** Whole days left, rounded up ("3 days" until the last hour of the third); 0 when it is over or has no end. */
 export function trialDaysLeft(until: string | null | undefined, now: number): number {

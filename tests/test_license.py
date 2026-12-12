@@ -16,10 +16,10 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMockResponse
 
-from custom_components.neonplan3d import license as lic
-from custom_components.neonplan3d import packs
-from custom_components.neonplan3d.const import DOMAIN
-from custom_components.neonplan3d.storage import FloorplanData
+from custom_components.maison3d import license as lic
+from custom_components.maison3d import packs
+from custom_components.maison3d.const import DOMAIN
+from custom_components.maison3d.storage import FloorplanData
 
 PAYLOAD = {
     "format": "fp3dpack",
@@ -111,11 +111,11 @@ async def test_activate_install_and_update(hass: HomeAssistant, hass_ws_client, 
         f"{lic.SHOP_API}/pack", text=_sign(private, keys, {**PAYLOAD, "instance": fp, "licensee": "Anna"})
     )
 
-    await client.send_json_auto_id({"type": "neonplan3d/license/get"})
+    await client.send_json_auto_id({"type": "maison3d/license/get"})
     before = (await client.receive_json())["result"]
     assert before["instance"] == fp and not before["active"] and before["packs"] == []
 
-    await client.send_json_auto_id({"type": "neonplan3d/license/activate", "key": "np-abcd-efgh-2345-6789"})
+    await client.send_json_auto_id({"type": "maison3d/license/activate", "key": "np-abcd-efgh-2345-6789"})
     result = await client.receive_json()
     assert result["success"], result
     status = result["result"]
@@ -141,7 +141,7 @@ async def test_activate_install_and_update(hass: HomeAssistant, hass_ws_client, 
     }
     assert isinstance(sent["version"], str) and sent["version"]
 
-    await client.send_json_auto_id({"type": "neonplan3d/packs/install", "pack_id": "shop.living"})
+    await client.send_json_auto_id({"type": "maison3d/packs/install", "pack_id": "shop.living"})
     result = await client.receive_json()
     assert result["success"], result
     assert result["result"]["licensee"] == "Anna" and result["result"]["release"] == 1
@@ -183,7 +183,7 @@ async def test_activate_install_and_update(hass: HomeAssistant, hass_ws_client, 
     hass.data[DOMAIN].license["checked_at"] = 0
     await lic.async_refresh_quietly(hass, hass.data[DOMAIN])
     assert hass.data[DOMAIN].packs[0]["release"] == 2
-    await client.send_json_auto_id({"type": "neonplan3d/license/get"})
+    await client.send_json_auto_id({"type": "maison3d/license/get"})
     status = (await client.receive_json())["result"]
     assert status["packs"][0]["installed"] == 2 and status["error"] is None
     assert [o["id"] for o in status["offers"]] == ["kino", "fun_pets", "pass", "pro_kitchen"]
@@ -215,7 +215,7 @@ async def test_activate_install_and_update(hass: HomeAssistant, hass_ws_client, 
         return AiohttpClientMockResponse(method, url, status=status, text=text)
 
     aioclient_mock.post(f"{lic.SHOP_API}/catalog", side_effect=throttled)
-    await client.send_json_auto_id({"type": "neonplan3d/license/refresh"})
+    await client.send_json_auto_id({"type": "maison3d/license/refresh"})
     result = await client.receive_json()
     assert result["success"] and result["result"]["licensee"] == "Anna"
     assert aioclient_mock.call_count == 2
@@ -224,12 +224,12 @@ async def test_activate_install_and_update(hass: HomeAssistant, hass_ws_client, 
     aioclient_mock.clear_requests()
     refusal = {"code": "ms_np_activation_limit", "message": "no"}
     aioclient_mock.post(f"{lic.SHOP_API}/catalog", status=403, json=refusal)
-    await client.send_json_auto_id({"type": "neonplan3d/license/activate", "key": "NP-ABCD-EFGH-2345-6789"})
+    await client.send_json_auto_id({"type": "maison3d/license/activate", "key": "NP-ABCD-EFGH-2345-6789"})
     result = await client.receive_json()
     assert not result["success"] and result["error"]["code"] == "activation_limit"
 
     # forgetting the key keeps the packs and drops offers and code
-    await client.send_json_auto_id({"type": "neonplan3d/license/remove"})
+    await client.send_json_auto_id({"type": "maison3d/license/remove"})
     status = (await client.receive_json())["result"]
     assert not status["active"] and len(hass.data[DOMAIN].packs) == 1
     assert status["offers"] == [] and status["loyalty"] is None and status["supporter"] is None
@@ -255,7 +255,7 @@ async def test_a_pack_that_newly_belongs_to_the_customer_is_announced_once(
     )
     living = {"id": "shop.living", "name": "Wohnzimmer", "release": 1, "url": "https://shop/x"}
     aioclient_mock.post(f"{lic.SHOP_API}/catalog", json={"licensee": "Anna", "packs": [living]})
-    await client.send_json_auto_id({"type": "neonplan3d/license/activate", "key": "NP-ABCD-EFGH-2345-6789"})
+    await client.send_json_auto_id({"type": "maison3d/license/activate", "key": "NP-ABCD-EFGH-2345-6789"})
     assert (await client.receive_json())["success"]
     # the first catalog of a key: no notice (the customer is on the extensions page)
     assert notices == []
@@ -266,7 +266,7 @@ async def test_a_pack_that_newly_belongs_to_the_customer_is_announced_once(
     aioclient_mock.post(f"{lic.SHOP_API}/catalog", json={"licensee": "Anna", "packs": [living, gift]})
     await lic.async_refresh(hass, hass.data[DOMAIN])
     await lic.async_refresh(hass, hass.data[DOMAIN])
-    assert [n[0] for n in notices] == ["neonplan3d_pack_mastershort.fun_halloween"]
+    assert [n[0] for n in notices] == ["maison3d_pack_mastershort.fun_halloween"]
 
     # installed: the notice goes
     fp = await lic.async_instance_fingerprint(hass)
@@ -277,7 +277,7 @@ async def test_a_pack_that_newly_belongs_to_the_customer_is_announced_once(
         ),
     )
     await lic.async_install(hass, hass.data[DOMAIN], gift["id"])
-    assert "neonplan3d_pack_mastershort.fun_halloween" in dismissed
+    assert "maison3d_pack_mastershort.fun_halloween" in dismissed
 
     # four taster packs at once: one notice for all of them, gone once one is installed
     samples = [
@@ -288,7 +288,7 @@ async def test_a_pack_that_newly_belongs_to_the_customer_is_announced_once(
     aioclient_mock.clear_requests()
     aioclient_mock.post(f"{lic.SHOP_API}/catalog", json={"licensee": "Anna", "packs": [living, gift, *samples]})
     await lic.async_refresh(hass, hass.data[DOMAIN], install_updates=False)
-    assert notices == [("neonplan3d_packs_new", "NeonPlan 3D: 4 new packs are ready")]
+    assert notices == [("maison3d_packs_new", "NeonPlan 3D: 4 new packs are ready")]
 
 
 async def test_a_pack_bound_elsewhere_is_refused_on_import(hass: HomeAssistant, hass_ws_client, monkeypatch) -> None:
@@ -298,7 +298,7 @@ async def test_a_pack_bound_elsewhere_is_refused_on_import(hass: HomeAssistant, 
     client = await hass_ws_client(hass)
     await client.send_json_auto_id(
         {
-            "type": "neonplan3d/packs/import",
+            "type": "maison3d/packs/import",
             "pack": _sign(private, keys, {**PAYLOAD, "instance": packs.fingerprint("x")}),
         }
     )
@@ -422,7 +422,7 @@ async def test_a_bought_pack_is_never_swapped_for_a_trial_file(
     entry = {"id": "mastershort.pro_timetravel", "name": "Zeitreise", "release": 5, "url": "https://shop/tt"}
     entry["trial"] = True
     aioclient_mock.post(f"{lic.SHOP_API}/catalog", json={"licensee": "Anna", "packs": [entry], "trial": running})
-    await client.send_json_auto_id({"type": "neonplan3d/license/activate", "key": "NP-ABCD-EFGH-2345-6789"})
+    await client.send_json_auto_id({"type": "maison3d/license/activate", "key": "NP-ABCD-EFGH-2345-6789"})
     assert (await client.receive_json())["success"]
     aioclient_mock.clear_requests()
     aioclient_mock.post(f"{lic.SHOP_API}/catalog", json={"licensee": "Anna", "packs": [entry], "trial": running})
@@ -460,7 +460,7 @@ async def test_the_free_trial_installs_its_packs_and_they_end(
     # a free account: the trial may start
     offer = {"available": True, "active": False, "until": None, "used": False, "days": 7}
     aioclient_mock.post(f"{lic.SHOP_API}/catalog", json={"licensee": "Anna", "packs": [], "trial": offer})
-    await client.send_json_auto_id({"type": "neonplan3d/license/activate", "key": "NP-ABCD-EFGH-2345-6789"})
+    await client.send_json_auto_id({"type": "maison3d/license/activate", "key": "NP-ABCD-EFGH-2345-6789"})
     status = (await client.receive_json())["result"]
     assert status["trial"] == {**offer, "had": None}
 
@@ -484,7 +484,7 @@ async def test_the_free_trial_installs_its_packs_and_they_end(
         f"{lic.SHOP_API}/catalog", json={"licensee": "Anna", "packs": [{**entry, "trial": True}], "trial": running}
     )
     aioclient_mock.post(f"{lic.SHOP_API}/pack", text=_sign(private, keys, heat))
-    await client.send_json_auto_id({"type": "neonplan3d/license/trial_start"})
+    await client.send_json_auto_id({"type": "maison3d/license/trial_start"})
     result = await client.receive_json()
     assert result["success"], result
     status = result["result"]
@@ -499,13 +499,13 @@ async def test_the_free_trial_installs_its_packs_and_they_end(
     # a second start: the shop's code comes through
     aioclient_mock.clear_requests()
     aioclient_mock.post(f"{lic.SHOP_API}/trial/start", status=403, json={"code": "ms_np_trial_used", "message": "used"})
-    await client.send_json_auto_id({"type": "neonplan3d/license/trial_start"})
+    await client.send_json_auto_id({"type": "maison3d/license/trial_start"})
     result = await client.receive_json()
     assert not result["success"] and result["error"]["code"] == "trial_used"
 
     # a preview pack (a kit in the trial) keeps its flag in the list every screen loads
     await data.async_add_pack({**PAYLOAD, "id": "mastershort.pro_stairs", "preview": True, "valid_until": until})
-    await client.send_json_auto_id({"type": "neonplan3d/packs/list"})
+    await client.send_json_auto_id({"type": "maison3d/packs/list"})
     listed = {p["id"]: p for p in (await client.receive_json())["result"]["packs"]}
     assert listed["mastershort.pro_stairs"]["preview"] is True and "preview" not in listed["mastershort.pro_heat"]
     await data.async_remove_pack("mastershort.pro_stairs")
@@ -522,7 +522,7 @@ async def test_the_free_trial_installs_its_packs_and_they_end(
     revision = data.revision
     ended = {**PAYLOAD, "id": "mastershort.pro_sound", "valid_until": "2020-01-01T00:00:00Z"}
     await data.async_add_pack(ended)
-    await client.send_json_auto_id({"type": "neonplan3d/packs/list"})
+    await client.send_json_auto_id({"type": "maison3d/packs/list"})
     listed = (await client.receive_json())["result"]["packs"]
     assert [p["id"] for p in listed] == ["mastershort.pro_heat"]
     await hass.async_block_till_done()
@@ -530,7 +530,7 @@ async def test_the_free_trial_installs_its_packs_and_they_end(
 
     # ... on license/get and on the shop check as well
     await data.async_add_pack(ended)
-    await client.send_json_auto_id({"type": "neonplan3d/license/get"})
+    await client.send_json_auto_id({"type": "maison3d/license/get"})
     assert (await client.receive_json())["success"]
     assert [p["id"] for p in data.packs] == ["mastershort.pro_heat"]
     await data.async_add_pack(ended)

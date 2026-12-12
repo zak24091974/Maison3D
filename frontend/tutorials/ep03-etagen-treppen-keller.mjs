@@ -161,7 +161,7 @@ const noDialog = () => R.page.evaluate(() => document.getElementById("tut-dialog
 /** The two inputs of „Etage verschieben" (X and Y; the app names the second one Z). */
 const shiftField = (axis) => R.clickOn(`input[aria-label="${axis}"]`, 0.5);
 /** Centre of the editor's 3D pane, for drags that turn its camera. */
-const paneBox = () => R.locate(".fp3d-editor-3d");
+const paneBox = () => R.locate(".m3d-editor-3d");
 /** Up to the floor form: select tool, then "Zurück zu …" until nothing is selected. */
 const toFloor = async () => {
   await R.clickOn({ text: "Auswählen", exact: true }, 0.45);
@@ -175,8 +175,8 @@ const toFloor = async () => {
 const panePoint = (floorId, x, y, z) =>
   R.page.evaluate(
     (floorId, x, y, z) => {
-      const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
-      const v = e.renderRoot.querySelector("fp3d-view3d");
+      const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
+      const v = e.renderRoot.querySelector("m3d-view3d");
       const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
       const fv = viewer.floorMap.get(floorId);
       const p = fv.group.position.clone().set(x, y, z);
@@ -194,8 +194,8 @@ const panePoint = (floorId, x, y, z) =>
 const setPane = (floorId, x, z, cam, main = false) =>
   R.page.evaluate(
     (floorId, x, z, cam, main) => {
-      const panel = document.querySelector("neonplan3d-panel").shadowRoot;
-      const v = main ? panel.querySelector("fp3d-view3d") : panel.querySelector("fp3d-editor").renderRoot.querySelector("fp3d-view3d");
+      const panel = document.querySelector("maison3d-panel").shadowRoot;
+      const v = main ? panel.querySelector("m3d-view3d") : panel.querySelector("m3d-editor").renderRoot.querySelector("m3d-view3d");
       const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
       const fv = viewer.floorMap.get(floorId);
       const t = fv.group.position.clone().set(x, 0, z);
@@ -214,8 +214,8 @@ const setPane = (floorId, x, z, cam, main = false) =>
 /** Glide the editor's 3D pane camera from its current view to another (theta, phi, radius). */
 const panePaneView = () =>
   R.page.evaluate(() => {
-    const e = document.querySelector("neonplan3d-panel").shadowRoot.querySelector("fp3d-editor");
-    const v = e.renderRoot.querySelector("fp3d-view3d");
+    const e = document.querySelector("maison3d-panel").shadowRoot.querySelector("m3d-editor");
+    const v = e.renderRoot.querySelector("m3d-view3d");
     const viewer = Object.values(v).find((o) => o && o.floors && o.floorMap);
     const { theta, phi, radius } = viewer.controls.view;
     return { theta, phi, radius };
@@ -381,7 +381,7 @@ if (PART === "a") {
   await R.hold(0.6);
   await R.click();
   await sayOver("Unten steht, was passiert ist: zwei Stellen geschlossen, und der Abstand wird zur Innenwand – zwölf Zentimeter.");
-  await R.moveTo("p.fp3d-notice", 0.5).catch(() => R.move(1700, 760, 0.5));
+  await R.moveTo("p.m3d-notice", 0.5).catch(() => R.move(1700, 760, 0.5));
   await R.hold(0.6);
 
   // ---------------------------------------------------------------- shift and turn
@@ -454,7 +454,7 @@ if (PART === "a") {
   await R.hold(1.6);
   await sayOver("Mit der Leiste dazwischen stellst du die Breite ein.");
   {
-    const h = await R.locate(".fp3d-split-handle");
+    const h = await R.locate(".m3d-split-handle");
     await R.move(h.x, h.y, 0.5);
     await R.drag(h.x - 160, h.y, 0.8);
   }
@@ -546,7 +546,7 @@ if (PART === "a") {
   await tapPlan(2, 5.5, 0.6);
   await sayOver("dann oben „Möbel“: Neue Möbel landen in der Mitte des Raums. Im Suchfeld tippe ich „Treppe“.");
   await R.clickOn({ text: "Möbel", exact: true }, 0.5);
-  await R.clickOn("input.fp3d-search", 0.5);
+  await R.clickOn("input.m3d-search", 0.5);
   await R.type("Treppe", 0.07);
   await R.hold(0.6);
   await sayOver("Unter „Arbeiten & Sonstiges“ steht die „Treppe“. Ein Klick – und sie steht im Flur.");
@@ -652,7 +652,7 @@ if (PART === "a") {
   await chapter("Treppenformen aus dem Pack");
   await sayOver("Mehr Treppenformen bringt die Erweiterung „Treppen & Geländer“: gerade, freitragend, L, U, Wendel, Raumspar- und Außentreppe, Podest und Geländer.");
   await R.clickOn({ text: "Möbel", exact: true }, 0.5);
-  await R.clickOn("input.fp3d-search", 0.5);
+  await R.clickOn("input.m3d-search", 0.5);
   await typeOver("Treppen");
   await R.hold(1);
   await sayOver("Zum Anschauen stelle ich eine L-Treppe ins Wohnzimmer. Wohin sie abbiegt, drehst du mit „Drehung“ – und „Spiegeln“ lässt sie zur anderen Seite abbiegen.");
