@@ -1646,14 +1646,17 @@ export const FURNITURE_TYPES = [
   // Maison 3D
   "hob",
   "wood_stove",
+  "sofa_kivik",
+  "besta",
+  "oven_column",
 ] as const;
 
 /** Furniture library sections (the editor lists them in this order). */
 export const FURNITURE_GROUPS: Record<string, FurnitureType[]> = {
   lights: ["lamp_ceiling", "lamp_downlight", "lamp_spot", "lamp_panel", "lamp_pendant", "lamp_fan", "lamp_floor", "lamp_uplight", "lamp_table", "lamp_wall", "led_strip", "lamp_bollard", "lamp_garden"],
-  living: ["sofa", "sofa_l", "sofa_u", "armchair", "stool", "coffee_table", "tv_board", "tv_wall", "sideboard", "shelf", "plant", "rug", "neon_sign", "wood_stove"],
+  living: ["sofa", "sofa_l", "sofa_u", "armchair", "stool", "coffee_table", "tv_board", "tv_wall", "sideboard", "shelf", "plant", "rug", "neon_sign", "wood_stove", "sofa_kivik", "besta"],
   dining: ["table", "table_round", "chair", "bench", "corner_bench", "bar_stool"],
-  kitchen: ["kitchen", "kitchen_wall", "kitchen_tall", "island", "worktop", "sink", "stove", "hob", "dishwasher", "fridge"],
+  kitchen: ["kitchen", "kitchen_wall", "kitchen_tall", "island", "worktop", "sink", "stove", "hob", "oven_column", "dishwasher", "fridge"],
   sleeping: ["bed", "bunk_bed", "nightstand", "wardrobe", "dresser"],
   bath: ["bathtub", "shower", "wc", "washbasin", "washer", "dryer"],
   work: ["desk", "worktop", "office_chair", "tall_cabinet", "coat_rack", "radiator", "ac_unit", "stairs", "stairs_u", "robot_vacuum"],
@@ -1918,6 +1921,7 @@ export const ELECTRIC_FURNITURE = new Set<string>([
   "neon_sign",
   "hob",
   "wood_stove",
+  "oven_column",
   "desk",
   "fridge",
   "fridge_smart",
@@ -1969,6 +1973,9 @@ export const FURNITURE_SIZE: Record<FurnitureType, [number, number, number]> = {
   stove: [0.6, 0.62, 0.92],
   hob: [0.8, 0.62, 0.92],
   wood_stove: [0.5, 0.45, 2.4],
+  sofa_kivik: [3.87, 2.57, 0.83],
+  besta: [3.0, 0.42, 1.92],
+  oven_column: [0.6, 0.58, 2.1],
   sink: [0.9, 0.62, 0.92],
   bathtub: [1.7, 0.75, 0.58],
   shower: [0.9, 0.9, 2.0],
@@ -2387,9 +2394,9 @@ export function hobGlass(w: number, d: number): { w: number; d: number } {
 }
 
 /**
- * Maison 3D: the zones of an 80 cm induction hob like the Siemens EH875MP17F – a flex zone in two halves on the
- * left, a large zone in the middle, a small one behind and a medium one in front on the right – in the order
- * they light up by the power drawn (the large one first, the flex zone last).
+ * Maison 3D: the zones of an 80 cm induction hob like the Siemens EH875MP17F – three round zones (a large one in
+ * the middle, a medium one in front and a small one behind on the right) and a flex zone of four sections on the
+ * left – in the order they light up by the power drawn (the large one first, the flex zone last).
  */
 export function hobZones(w: number, d: number): HobZone[] {
   const g = hobGlass(w, d);
@@ -2400,8 +2407,11 @@ export function hobZones(w: number, d: number): HobZone[] {
     { shape: "round", x: 0.0 * sx, z: 0.02 * sz, r: 0.12 * s },
     { shape: "round", x: 0.255 * sx, z: 0.115 * sz, r: 0.09 * s },
     { shape: "round", x: 0.255 * sx, z: -0.12 * sz, r: 0.07 * s },
-    { shape: "rect", x: -0.245 * sx, z: 0.11 * sz, w: 0.2 * sx, d: 0.2 * sz },
-    { shape: "rect", x: -0.245 * sx, z: -0.11 * sz, w: 0.2 * sx, d: 0.2 * sz },
+    // the flex zone: four sections front to back, lit front first
+    { shape: "rect", x: -0.245 * sx, z: 0.165 * sz, w: 0.2 * sx, d: 0.1 * sz },
+    { shape: "rect", x: -0.245 * sx, z: 0.055 * sz, w: 0.2 * sx, d: 0.1 * sz },
+    { shape: "rect", x: -0.245 * sx, z: -0.055 * sz, w: 0.2 * sx, d: 0.1 * sz },
+    { shape: "rect", x: -0.245 * sx, z: -0.165 * sz, w: 0.2 * sx, d: 0.1 * sz },
   ];
 }
 
@@ -2409,3 +2419,16 @@ export function hobZones(w: number, d: number): HobZone[] {
 export function woodStoveBody(h: number): number {
   return Math.min(1.05, h);
 }
+
+/**
+ * Maison 3D: the models a type comes in (the furniture's `variant`, "" = the stock one) and the size each brings
+ * when picked – the item keeps its own size for a model without one.
+ */
+export const M3D_VARIANTS: Partial<Record<string, { value: string; size?: [number, number, number] }[]>> = {
+  sofa_kivik: [{ value: "", size: [3.87, 2.57, 0.83] }, { value: "no_chaise", size: [3.15, 2.57, 0.83] }],
+  besta: [{ value: "", size: [3.0, 0.42, 1.92] }, { value: "tall_left", size: [3.0, 0.42, 1.92] }, { value: "low", size: [2.4, 0.42, 0.48] }],
+  oven_column: [{ value: "", size: [0.6, 0.58, 2.1] }, { value: "micro", size: [0.6, 0.58, 2.1] }, { value: "under", size: [0.6, 0.6, 0.92] }],
+  wood_stove: [{ value: "", size: [0.5, 0.45, 2.4] }, { value: "aduro15", size: [0.78, 0.37, 2.45] }],
+  radiator: [{ value: "", size: [1, 0.1, 0.6] }, { value: "san_marco", size: [0.78, 0.1, 0.58] }, { value: "panel", size: [0.7, 0.08, 0.5] }],
+  ac_unit: [{ value: "", size: [0.85, 0.22, 0.3] }, { value: "airton", size: [0.8, 0.2, 0.29] }],
+};

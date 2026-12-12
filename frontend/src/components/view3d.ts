@@ -3302,6 +3302,9 @@ export class Fp3dView3d extends LitElement {
           // Maison 3D: an induction hob lights as many zones as its watts say (one per power step)
           const lit = hobLitZones(link.power ? power : null, st, running);
           if (lit > 0) screens.set(f.id, { color: [1, 0.05, 0.01], level: 1, faces: [{ part: "hobzones", color: [1, 0.05, 0.01], level: 1, index: lit }] });
+        } else if (f.type === "oven_column") {
+          // Maison 3D: the oven's window glows while it bakes
+          if (running || cooktopLevel(st, running) >= 1) screens.set(f.id, { color: [1, 0.48, 0.12], level: 0.85, plain: true });
         } else if (f.type === "wood_stove") {
           // Maison 3D: the fire glows behind the stove's door
           const fire = stoveFire(st, link.power ? power : null);

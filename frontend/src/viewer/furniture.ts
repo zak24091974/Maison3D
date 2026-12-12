@@ -6,6 +6,7 @@
 import { Color } from "three";
 import type { Furniture, Vec2 } from "../model.ts";
 import { builtinBase, gangsOf, stairsULayout, POOL_VALVE_Y, hobGlass, hobZones, woodStoveBody } from "../model.ts";
+import { kivik, besta, ovenColumn, ovenSpot, aduroHanging, aduroGlass, radiatorModel, airtonUnit, type MPalette } from "./maison-furniture.ts";
 import { adventCandles, isRobotVacuum, mountBase, packItem, packMotion, packMovingPart, packRobotCentre, packRobotPart, packScreen, packSpinAxis, type PackItem, type PackMotion, type PackPart } from "../packs.ts";
 import { fitParts } from "../pack-scale.ts";
 import { hasLiveParts, liveKey, type PartBind } from "../live-parts.ts";
@@ -1040,6 +1041,24 @@ function woodStove(b: Builder, w: number, d: number, h: number): void {
   if (h > body + 0.1) b.cyl(0, -d * 0.1, 0.075, body, h, steel, steelTop, 16, EDGE_FAINT);
 }
 
+/** Maison 3D: the palette roles for the models of maison-furniture.ts (a front finish only when one is set). */
+function mpal(): MPalette {
+  return {
+    fabric: C.fabric,
+    fabricTop: C.fabricTop,
+    cushion: C.cushion,
+    wood: C.wood,
+    white: C.white,
+    whiteTop: C.whiteTop,
+    front: finish && "front" in finish ? C.front : null,
+    metal: C.metal,
+    dark: C.dark,
+    edge: EDGE_FURN,
+    faint: EDGE_FAINT,
+    glow: EDGE_GLOW,
+  };
+}
+
 function sink(b: Builder, w: number, d: number, h: number): void {
   cabinet(b, w, d - 0.02, h - 0.04, Math.max(1, Math.round(w / 0.45)), h - 0.2);
   const bw = Math.min(0.5, w - 0.2);
@@ -1671,7 +1690,13 @@ function builtInScreen(f: Furniture, w: number, d: number, h: number, floor?: Fl
   }
   // glowing fronts of appliances that run and of a radiator that heats
   if (f.type === "radiator") return { x0: -w / 2 + 0.02, x1: w / 2 - 0.02, y0: RADIATOR_Y + 0.02, y1: RADIATOR_Y + h - 0.02, z: d / 2 + 0.004 };
-  // Maison 3D: a stove's fire glows behind its glass door
+  // Maison 3D: a stove's fire glows behind its glass door, an oven's window while it bakes
+  if (f.type === "wood_stove" && f.variant === "aduro15") return aduroGlass(w, d);
+  if (f.type === "oven_column" && f.variant !== "micro") {
+    const o = ovenSpot(h, f.variant ?? null);
+    const hw = Math.min(0.595, w) / 2;
+    return { x0: -hw + 0.06, x1: hw - 0.06, y0: o.y0 + 0.06, y1: o.y1 - 0.18, z: d / 2 + 0.014 };
+  }
   if (f.type === "wood_stove") {
     const body = woodStoveBody(h);
     return { x0: -w / 2 + 0.07, x1: w / 2 - 0.07, y0: 0.3, y1: body - 0.12, z: d / 2 + 0.018 };
@@ -1890,6 +1915,10 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
       hob(b, w, d, h);
       break;
     case "wood_stove":
+      if (f.variant === "aduro15") {
+        aduroHanging(b, w, d, h, mpal());
+        return; // on the wall
+      }
       woodStove(b, w, d, h);
       break;
     case "sink":
@@ -2011,11 +2040,23 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
       b.box(-w * 0.2, w * 0.2, h * 0.5, h * 0.62, -d / 2 + d * 0.3, -d / 2 + d * 0.31, C.accent);
       return;
     case "radiator":
-      radiator(b, w, d, h);
+      if (f.variant === "san_marco" || f.variant === "panel") radiatorModel(b, w, d, h, RADIATOR_Y, f.variant, mpal());
+      else radiator(b, w, d, h);
       return; // on the wall, no shadow on the floor
     case "ac_unit":
-      acUnit(b, w, d, h);
+      if (f.variant === "airton") airtonUnit(b, w, d, h, AC_Y, mpal());
+      else acUnit(b, w, d, h);
       return;
+    // Maison 3D
+    case "sofa_kivik":
+      kivik(b, w, d, h, f.variant ?? null, mpal());
+      break;
+    case "besta":
+      besta(b, w, d, h, f.variant ?? null, mpal());
+      break;
+    case "oven_column":
+      ovenColumn(b, w, d, h, f.variant ?? null, mpal());
+      break;
     case "inverter":
       inverter(b, w, d, h, f.variant ?? null);
       return;

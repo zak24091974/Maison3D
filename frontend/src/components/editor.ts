@@ -153,6 +153,7 @@ import {
   type Room,
   type Vec2,
   type Surroundings,
+  M3D_VARIANTS,
   DOOR_FACES,
   glazingBars,
   type DoorFace,
@@ -11080,7 +11081,7 @@ export class Fp3dEditor extends LitElement {
       return svg`<g data-furniture=${f.id} class=${`m3d-furn${sel || member ? " m3d-furn-sel" : ""}${lit ? " m3d-furn-lit" : ""}${f.show_if?.entity && !furnitureShown(this.hass, f) ? " m3d-furn-away" : ""}${(ENERGY_DEVICES as readonly string[]).includes(f.type) ? " m3d-energy-item" : ""}`}>
         <g transform="translate(${cx} ${cy}) rotate(${f.rotation}) scale(${f.mirror ? -k : k} ${k})">
           <rect class="m3d-furn-body" x=${-f.w / 2} y=${-f.d / 2} width=${f.w} height=${f.d} />
-          <g class="m3d-furn-sym">${furnitureSymbol(f.type, f.w, f.d)}</g>
+          <g class="m3d-furn-sym">${furnitureSymbol(f.type, f.w, f.d, f.variant ?? null)}</g>
           <line class="m3d-furn-front" x1=${-f.w / 2} y1=${f.d / 2} x2=${f.w / 2} y2=${f.d / 2} />
         </g>
         ${big ? svg`<text x=${cx} y=${cy + 4}>${furnitureName(this.hass, f.type)}</text>` : nothing}
@@ -12591,6 +12592,24 @@ export class Fp3dEditor extends LitElement {
                 ${(f.type === "inverter" ? (["", "slim", "hybrid"] as const) : (["", "wall", "cube"] as const)).map(
                   (v) => html`<option value=${v} ?selected=${(f.variant ?? "") === v}>${this.t(`${f.type === "inverter" ? "inverter" : "battery"}_${v || "std"}` as I18nKey)}</option>`,
                 )}
+              </select></label
+            >
+          </div>`
+        : nothing}
+      ${M3D_VARIANTS[f.type]
+        ? html`<div class="m3d-form">
+            <label class="m3d-field m3d-wide"
+              >${this.t("furn_model")}
+              <select
+                ?disabled=${!admin}
+                @change=${(e: Event) => {
+                  // Maison 3D: a model brings its own size
+                  const v = (e.target as HTMLSelectElement).value;
+                  const m = M3D_VARIANTS[f.type]?.find((x) => x.value === v);
+                  this.updateFurniture({ variant: v || null, ...(m?.size ? { w: m.size[0], d: m.size[1], h: m.size[2] } : {}) });
+                }}
+              >
+                ${M3D_VARIANTS[f.type]!.map((v) => html`<option value=${v.value} ?selected=${(f.variant ?? "") === v.value}>${this.t(`m3d_var_${f.type}_${v.value || "std"}` as I18nKey)}</option>`)}
               </select></label
             >
           </div>`

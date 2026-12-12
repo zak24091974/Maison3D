@@ -10,6 +10,7 @@ type Part = SVGTemplateResult;
 const rect = (x0: number, z0: number, x1: number, z1: number, cls = "") => svg`<rect class=${cls} x=${Math.min(x0, x1)} y=${Math.min(z0, z1)} width=${Math.abs(x1 - x0)} height=${Math.abs(z1 - z0)} />`;
 const line = (x0: number, z0: number, x1: number, z1: number, cls = "") => svg`<line class=${cls} x1=${x0} y1=${z0} x2=${x1} y2=${z1} />`;
 const circle = (x: number, z: number, r: number, cls = "") => svg`<circle class=${cls} cx=${x} cy=${z} r=${r} />`;
+const poly = (pts: [number, number][], cls = "") => svg`<polygon class=${cls} points=${pts.map((p) => `${p[0]},${p[1]}`).join(" ")} />`;
 const ellipse = (x: number, z: number, rx: number, rz: number, cls = "") => svg`<ellipse class=${cls} cx=${x} cy=${z} rx=${rx} ry=${rz} />`;
 
 /** Door or drawer divisions along the front edge. */
@@ -67,7 +68,7 @@ function cornerSeating(w: number, d: number, u: boolean): Part[] {
 }
 
 /** Symbol parts for a furniture type of size w × d (metres). */
-export function furnitureSymbol(type: string, w: number, d: number): Part[] | typeof nothing {
+export function furnitureSymbol(type: string, w: number, d: number, variant: string | null = null): Part[] | typeof nothing {
   switch (type) {
     case "sofa":
       return seating(w, d, Math.max(1, Math.round((w - 0.4) / 0.62)), true);
@@ -140,6 +141,26 @@ export function furnitureSymbol(type: string, w: number, d: number): Part[] | ty
       for (const z of hobZones(w, d)) out.push(z.shape === "round" ? circle(z.x, 0.02 + z.z, z.r!) : rect(z.x - z.w! / 2, 0.02 + z.z - z.d! / 2, z.x + z.w! / 2, 0.02 + z.z + z.d! / 2));
       return out;
     }
+    case "sofa_kivik": {
+      // Maison 3D: the L of the KIVIK with its chaise longue
+      const dep = Math.min(0.95, d * 0.42, w * 0.3);
+      const chaise = variant !== "no_chaise";
+      const cw = chaise ? Math.min(1.12, w * 0.3) : 0.24;
+      const cd = chaise ? Math.min(1.63, d * 0.66) : dep;
+      return [
+        poly([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, -d / 2 + cd], [w / 2 - cw, -d / 2 + cd], [w / 2 - cw, -d / 2 + dep], [-w / 2 + dep, -d / 2 + dep], [-w / 2 + dep, d / 2], [-w / 2, d / 2]]),
+        rect(-w / 2, -d / 2, w / 2, -d / 2 + 0.22, "m3d-sym-fill"),
+        rect(-w / 2, -d / 2, -w / 2 + 0.22, d / 2, "m3d-sym-fill"),
+      ];
+    }
+    case "besta": {
+      const tall = variant === "low" ? 0 : Math.min(0.6, w / 2);
+      const out: Part[] = [rect(-w / 2, -d / 2, w / 2, d / 2)];
+      if (tall) out.push(variant === "tall_left" ? rect(-w / 2, -d / 2, -w / 2 + tall, d / 2, "m3d-sym-fill") : rect(w / 2 - tall, -d / 2, w / 2, d / 2, "m3d-sym-fill"));
+      return out;
+    }
+    case "oven_column":
+      return [rect(-w / 2, -d / 2, w / 2, d / 2), rect(-w / 2 + 0.05, d / 2 - 0.06, w / 2 - 0.05, d / 2, "m3d-sym-strong")];
     case "wood_stove":
       // Maison 3D: the body, its door at the front and the flue pipe
       return [rect(-w / 2 + 0.07, d / 2 - 0.03, w / 2 - 0.07, d / 2, "m3d-sym-fill"), circle(0, -d * 0.1, 0.075, "m3d-sym-strong")];
