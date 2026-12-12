@@ -42,9 +42,9 @@ from .const import (
 from .diagnostics_report import DiagnosticsReporter
 from .license import REFRESH_INTERVAL, async_refresh_quietly, first_check_delay
 from .locate.service import DATA_LOCATE, LocateService
+from .models import ModelFileView, ModelsApiView
 from .storage import FloorplanData
 from .voice import async_remove_sentences, async_setup_voice, async_unload_voice
-from .models import ModelFileView, ModelsApiView
 from .websocket import async_register_commands
 
 _LOGGER = logging.getLogger(__name__)

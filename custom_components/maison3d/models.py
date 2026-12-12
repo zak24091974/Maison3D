@@ -1,11 +1,11 @@
-"""Maison 3D: own 3D models (GLB files) – uploaded from the editor, kept in config/www/maison3d/, served at
+"""Maison 3D: own 3D models (GLB files) - uploaded from the editor, kept in config/www/maison3d/, served at
 /maison3d_models/<name>. Files copied there by hand show up too (also under /local/maison3d/ once www exists)."""
 
 from __future__ import annotations
 
-import re
 from http import HTTPStatus
 from pathlib import Path
+import re
 
 from aiohttp import web
 from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistantView
