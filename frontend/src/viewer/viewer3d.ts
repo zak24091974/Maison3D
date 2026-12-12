@@ -7192,7 +7192,7 @@ function makeGroundTexture(): CanvasTexture {
 }
 
 export { furnitureFront, furniturePreview, type FrontPicture, type PreviewItem } from "./preview.ts";
-export { modelSize } from "./models3d.ts";
+export { modelSize, checkModel } from "./models3d.ts";
 // the pictures above know a plan's own items only when told (the editor's wall view)
 export { setPlanItems };
 

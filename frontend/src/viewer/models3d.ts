@@ -16,6 +16,8 @@ export interface ModelData {
 const MAX_TRIS = 120_000;
 
 const cache = new Map<string, ModelData | "loading" | "failed">();
+/** Why a model failed, and when (a failed one is tried again after a while). */
+const failures = new Map<string, { at: number; why: string }>();
 const waiting = new Map<string, Promise<ModelData | null>>();
 const listeners = new Set<() => void>();
 
@@ -29,8 +31,20 @@ export function onModelReady(fn: () => void): () => void {
 export function modelData(url: string | null | undefined): ModelData | null {
   if (!url) return null;
   const v = cache.get(url);
-  if (v === undefined) void loadModel(url);
+  if (v === undefined || (v === "failed" && Date.now() - (failures.get(url)?.at ?? 0) > 20_000)) void loadModel(url);
   return typeof v === "object" ? v : null;
+}
+
+/** Why a model could not be loaded (null when it did or is still loading). */
+export function modelError(url: string | null | undefined): string | null {
+  return url && cache.get(url) === "failed" ? (failures.get(url)?.why ?? "?") : null;
+}
+
+/** Loads a model now (again, even after a failure) and tells whether it worked, with the reason when not. */
+export async function checkModel(url: string): Promise<{ ok: boolean; why?: string; tris?: number; size?: [number, number, number] }> {
+  if (cache.get(url) === "failed") cache.delete(url);
+  const m = await loadModel(url);
+  return m ? { ok: true, tris: m.tris, size: [m.size[0], m.size[2], m.size[1]] } : { ok: false, why: failures.get(url)?.why ?? "?" };
 }
 
 export function modelState(url: string | null | undefined): "none" | "loading" | "ready" | "failed" {
@@ -48,7 +62,7 @@ export async function modelSize(url: string): Promise<[number, number, number] |
 function loadModel(url: string): Promise<ModelData | null> {
   const v = cache.get(url);
   if (typeof v === "object") return Promise.resolve(v);
-  if (v === "failed") return Promise.resolve(null);
+  if (v === "failed" && Date.now() - (failures.get(url)?.at ?? 0) < 20_000) return Promise.resolve(null);
   const running = waiting.get(url);
   if (running) return running;
   cache.set(url, "loading");
@@ -63,6 +77,7 @@ function loadModel(url: string): Promise<ModelData | null> {
     .catch((err: unknown) => {
       console.warn("[Maison 3D] model could not be loaded:", url, err);
       cache.set(url, "failed");
+      failures.set(url, { at: Date.now(), why: err instanceof Error ? err.message : String(err) });
       return null;
     })
     .finally(() => {

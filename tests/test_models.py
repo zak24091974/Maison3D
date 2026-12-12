@@ -8,7 +8,12 @@ from custom_components.maison3d.models import safe_name
 
 from .test_init import _setup
 
-GLB = b"glTF" + b"\x02\x00\x00\x00" + b"\x00" * 64
+
+def _glb(size: int) -> bytes:
+    return b"glTF" + (2).to_bytes(4, "little") + size.to_bytes(4, "little") + b"\x00" * (size - 12)
+
+
+GLB = _glb(76)
 
 
 def test_safe_name() -> None:
@@ -25,7 +30,7 @@ async def test_upload_list_and_serve(hass: HomeAssistant, hass_client, tmp_path)
     res = await client.post("/api/maison3d/models?name=kivik.glb", data=GLB)
     assert res.status == 200
     out = await res.json()
-    assert out["url"] == "/maison3d_models/kivik.glb"
+    assert out["url"].startswith("/maison3d_models/kivik.glb?v=")
     assert (tmp_path / "www" / "maison3d" / "kivik.glb").read_bytes() == GLB
     listed = await (await client.get("/api/maison3d/models")).json()
     assert [m["name"] for m in listed] == ["kivik.glb"]
@@ -36,3 +41,15 @@ async def test_upload_list_and_serve(hass: HomeAssistant, hass_client, tmp_path)
     # not a GLB, a bad name
     assert (await client.post("/api/maison3d/models?name=x.glb", data=b"hello")).status == 400
     assert (await client.post("/api/maison3d/models?name=...", data=GLB)).status == 400
+
+
+async def test_big_upload_arrives_whole(hass: HomeAssistant, hass_client, tmp_path) -> None:
+    """A model of some megabytes comes in many chunks: all of them are kept, a cut file is refused."""
+    await _setup(hass)
+    hass.config.config_dir = str(tmp_path)
+    client = await hass_client()
+    big = _glb(3 * 1024 * 1024 + 5)
+    res = await client.post("/api/maison3d/models?name=besta.glb", data=big)
+    assert res.status == 200
+    assert (tmp_path / "www" / "maison3d" / "besta.glb").read_bytes() == big
+    assert (await client.post("/api/maison3d/models?name=cut.glb", data=big[:100_000])).status == 400

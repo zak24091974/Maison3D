@@ -6,6 +6,7 @@ from __future__ import annotations
 from http import HTTPStatus
 from pathlib import Path
 import re
+import time
 
 from aiohttp import web
 from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistantView
@@ -66,13 +67,23 @@ class ModelsApiView(HomeAssistantView):
         name = safe_name(request.query.get("name", ""))
         if name is None:
             return self.json_message("bad file name", HTTPStatus.BAD_REQUEST)
-        data = await request.content.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            return self.json_message("file too large (15 MB at most)", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+        # read the whole body: StreamReader.read(n) stops at the first chunk, which cut big models short
+        chunks: list[bytes] = []
+        total = 0
+        async for chunk in request.content.iter_chunked(1 << 16):
+            total += len(chunk)
+            if total > MAX_BYTES:
+                return self.json_message("file too large (15 MB at most)", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
+            chunks.append(chunk)
+        data = b"".join(chunks)
         if data[:4] != b"glTF":
             return self.json_message("not a GLB file", HTTPStatus.BAD_REQUEST)
+        if len(data) >= 12 and int.from_bytes(data[8:12], "little") != len(data):
+            return self.json_message("incomplete GLB file", HTTPStatus.BAD_REQUEST)
         await hass.async_add_executor_job(_write, models_dir(hass), name, data)
-        return self.json({"name": name, "url": f"{MODELS_URL}/{name}", "size": len(data)})
+        # a new address per upload, so a browser that knew the old file loads the new one
+        stamp = int(time.time())
+        return self.json({"name": name, "url": f"{MODELS_URL}/{name}?v={stamp}", "size": len(data)})
 
 
 class ModelFileView(HomeAssistantView):

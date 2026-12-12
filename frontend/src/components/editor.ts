@@ -14938,8 +14938,13 @@ export class Fp3dEditor extends LitElement {
       void this.loadModels();
       if (this._furnitureId === f.id) this.updateFurniture({ model: out.url });
       const mod = await load3d();
-      const size = await mod.modelSize(out.url);
-      if (size && this._furnitureId === f.id) this.updateFurniture({ w: Math.round(size[0] * 100) / 100, d: Math.round(size[1] * 100) / 100, h: Math.round(size[2] * 100) / 100 });
+      const check = await mod.checkModel(out.url);
+      if (!check.ok) this.m3dUploadMsg = `⚠ ${out.name} : ${check.why}`;
+      else {
+        this.m3dUploadMsg = `✅ ${out.name} · ${check.tris} triangles`;
+        const size = check.size!;
+        if (this._furnitureId === f.id) this.updateFurniture({ w: Math.round(size[0] * 100) / 100, d: Math.round(size[1] * 100) / 100, h: Math.round(size[2] * 100) / 100 });
+      }
     } catch (e) {
       this.m3dUploadMsg = `⚠ ${(e as Error).message}`;
     }
@@ -14986,12 +14991,15 @@ export class Fp3dEditor extends LitElement {
       <button
         class="m3d-btn"
         ?disabled=${!admin || !f.model}
-        @click=${async (e: Event) => {
-          const btn = e.currentTarget as HTMLButtonElement;
+        @click=${async () => {
+          if (!f.model) return;
           const mod = await load3d();
-          const size = f.model ? await mod.modelSize(f.model) : null;
-          if (size) this.updateFurniture({ w: Math.round(size[0] * 100) / 100, d: Math.round(size[1] * 100) / 100, h: Math.round(size[2] * 100) / 100 });
-          else btn.textContent = "⚠ " + this.t("m3d_model_failed");
+          const check = await mod.checkModel(f.model);
+          if (check.ok && check.size) {
+            this.m3dUploadMsg = `✅ ${check.tris} triangles`;
+            this.updateFurniture({ w: Math.round(check.size[0] * 100) / 100, d: Math.round(check.size[1] * 100) / 100, h: Math.round(check.size[2] * 100) / 100 });
+          } else this.m3dUploadMsg = `⚠ ${this.t("m3d_model_failed")} : ${check.why}`;
+          this.requestUpdate();
         }}
       >
         📐 ${this.t("m3d_model_size")}
