@@ -249,7 +249,7 @@
  "mat_carpet": "地毯",
  "mat_stone": "石材",
  "mat_concrete": "混凝土",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "你的家，3D 霓虹呈現。",
  "stats": "{calls} 次繪製呼叫 · {tris} 個三角形",
  "stats_fps": "{fps} fps（最慢幀 {ms} ms）",

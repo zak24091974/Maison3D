@@ -26,7 +26,7 @@
         localStorage.setItem("maison3d.flows", params.has("flows") ? "1" : "0");
       } catch {}
       // the demo always opens in Neon, whatever style a visitor picked last time (?style=<id> opens another one)
-      const DEMO_STYLES = ["neon", "blueprint", "day", "focus", "synth", "cozy", "evening", "winter", "model", "pastel", "warm"];
+      const DEMO_STYLES = ["neon", "blueprint", "day", "focus", "synth", "cozy", "evening", "winter", "model", "pastel", "warm", "origami", "origami_dark"];
       try {
         const wanted = params.get("style");
         localStorage.setItem("maison3d.theme", DEMO_STYLES.includes(wanted) ? wanted : "neon");
@@ -62,6 +62,12 @@
         updates: params.has("shop") ? [{ id: "mastershort.kitchen", name: "Küche", release: 2, added: 10, at: Date.now() / 1000 - 600 }] : [],
       };
       let building = params.has("empty") ? { version: 1, floors: [], settings: { wall_exterior: 0.24, wall_interior: 0.12, grid: 0.05 } } : DEMO_BUILDING;
+      // Maison 3D: ?house=<url of a plan or backup file> shows that plan instead of the demo, ?extra=<url> adds states
+      if (params.get("house")) {
+        const file = await (await fetch(params.get("house"))).json();
+        building = file.building ?? file;
+      }
+      const extraStates = params.get("extra") ? await (await fetch(params.get("extra"))).json() : {};
       // add-ons not out yet (Pool Pro) only on a local preview or with ?pool: the public demo shows neither the pool's
       // technical room (pump, sand filter, valves, heat pump) nor its pipes (#1063)
       // ?public shows a local preview exactly like the online demo (for pictures of the manual)
@@ -150,7 +156,7 @@
         devices: {},
         // an invented spot in Germany: the time travel computes the sun from it
         config: { latitude: 52.52, longitude: 13.405 },
-        states: structuredClone(DEMO_STATES),
+        states: { ...structuredClone(DEMO_STATES), ...extraStates },
         connection: {
           async subscribeMessage(cb, msg) {
             listeners.set(cb, msg);

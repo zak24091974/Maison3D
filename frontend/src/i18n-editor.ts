@@ -1180,6 +1180,7 @@ export const deEditor = {
   diag_deleted: "Gelöscht. Das Senden ist aus; schaltest du es wieder ein, gibt es eine neue Kennung.",
   diag_delete_failed: "Der NeonPlan-Server war nicht erreichbar. Bitte später noch einmal versuchen.",
   diag_unavailable: "Diese Einstellung gibt es nach einem Neustart von Home Assistant.",
+  climate_pm25: "Feinstaub (PM2.5)",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2360,6 +2361,7 @@ const enEditor: Record<EditorKey, string> = {
   diag_deleted: "Deleted. Sending is off; if you switch it on again, you get a new id.",
   diag_delete_failed: "The NeonPlan server could not be reached. Please try again later.",
   diag_unavailable: "This setting is available after a restart of Home Assistant.",
+  climate_pm25: "Fine particles (PM2.5)",
 };
 
 addTexts(deEditor, enEditor);

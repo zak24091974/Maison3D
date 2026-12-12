@@ -33,6 +33,9 @@ import { carState, type CarState, heatSensorOn, roomClimateValue,
   runButton,
   climateModeGlow,
   cooktopLevel,
+  hobLitZones,
+  pilotWireGlow,
+  stoveFire,
   onlyColor,
   fixedGlowColor,
   colorCapable,
@@ -3049,10 +3052,12 @@ export class Fp3dView3d extends LitElement {
           const t = roomClimateValue(hass, floor, room, "temperature");
           const h = roomClimateValue(hass, floor, room, "humidity");
           const c = roomClimateValue(hass, floor, room, "co2");
+          const pm = roomClimateValue(hass, floor, room, "pm25");
           const parts = [
             t !== null ? `${formatNumber(hass, fromCelsius(hass, t), 1)} ${tempUnit(hass)}` : null,
             h !== null ? `${formatNumber(hass, h, 0)} %` : null,
             c !== null ? `${formatNumber(hass, c, 0)} ppm` : null,
+            pm !== null ? `PM2.5 ${formatNumber(hass, pm, 0)} µg/m³` : null,
           ].filter((x): x is string => !!x);
           if (parts.length) info.set(room.id, parts.join(" · "));
         }
@@ -3274,7 +3279,12 @@ export class Fp3dView3d extends LitElement {
           }
           if (faces.length) screens.set(`${f.id}:vehicle`, { color: faces[0].color, level: faces[0].level, faces });
         }
-        if (f.type === "radiator" && ((st && kindOf(st.entity_id) === "climate") || f.heat_sensor)) {
+        const pilot = f.type === "radiator" ? pilotWireGlow(st) : undefined;
+        if (pilot !== undefined) {
+          // Maison 3D: a radiator on a pilot wire glows in its mode – comfort red, eco amber, frost guard blue, off dark
+          if (pilot) screens.set(f.id, { color: pilot.color, level: pilot.level });
+          else if (glows.has(f.id)) screens.delete(f.id);
+        } else if (f.type === "radiator" && ((st && kindOf(st.entity_id) === "climate") || f.heat_sensor)) {
           // glows while it heats; brighter the further the room is below its target. A thermostat that does not tell
           // (Tuya's valves report a "work state" sensor instead) is asked through the radiator's own sensor (D637)
           const a = st && kindOf(st.entity_id) === "climate" ? st.attributes : null;
@@ -3288,6 +3298,14 @@ export class Fp3dView3d extends LitElement {
           if (glow) screens.set(f.id, glow);
         } else if (applianceKind && running) {
           screens.set(f.id, runGlow(applianceKind));
+        } else if (f.type === "hob") {
+          // Maison 3D: an induction hob lights as many zones as its watts say (one per power step)
+          const lit = hobLitZones(link.power ? power : null, st, running);
+          if (lit > 0) screens.set(f.id, { color: [1, 0.05, 0.01], level: 1, faces: [{ part: "hobzones", color: [1, 0.05, 0.01], level: 1, index: lit }] });
+        } else if (f.type === "wood_stove") {
+          // Maison 3D: the fire glows behind the stove's door
+          const fire = stoveFire(st, link.power ? power : null);
+          if (fire > 0) screens.set(f.id, { color: [1, 0.32, 0.04], level: fire, plain: true });
         } else if (f.type === "stove" || isPackCooktop(f.type)) {
           // the burners glow while it cooks (or draws power), faintly while it is ready
           const level = cooktopLevel(st, running);

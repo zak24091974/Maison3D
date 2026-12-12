@@ -100,6 +100,10 @@ export function themeIndex(theme: Theme): number {
 /** The neon look's accent (lines, cyan surfaces): the stock cyan, or a colour of the user's choice. */
 export const accentUniform = { value: new Vector3(0.22, 0.88, 1) };
 export const accentOnUniform = { value: 0 };
+/** Maison 3D: the state colours (shut, open) keep their colour in every look; set by the opening colours module. */
+export const m3dClosedUniform = { value: new Vector3(0.117, 0.305, 0.162) };
+export const m3dOpenUniform = { value: new Vector3(0.604, 0.089, 0.058) };
+export const m3dOnUniform = { value: 1 };
 
 /** Look index of the styles (a palette or natural materials with their realism): driven by `styleUniforms`. */
 export const STYLE_LOOK = 3;
@@ -178,6 +182,9 @@ uniform float uStHue;
 uniform float uStLift;
 uniform float uStContrast;
 uniform int uStSignal;
+uniform vec3 uM3dClosed;
+uniform vec3 uM3dOpen;
+uniform int uM3dOn;
 uniform int uStNatural;
 uniform float uStSun;
 uniform float uStAO;
@@ -229,10 +236,19 @@ float fp3dStyleFloor(vec3 c, vec3 n) {
   }
   return mix(1.0, k, fade);
 }
+// Maison 3D: a surface in one of the state colours (shaded lighter or darker) keeps it in every look
+bool fp3dStateColour(vec3 c, float mx) {
+  if (uM3dOn == 0 || mx < 0.03) return false;
+  vec3 n = c / mx;
+  vec3 a = uM3dClosed / max(max(uM3dClosed.r, uM3dClosed.g), max(uM3dClosed.b, 0.001));
+  vec3 b = uM3dOpen / max(max(uM3dOpen.r, uM3dOpen.g), max(uM3dOpen.b, 0.001));
+  return distance(n, a) < 0.06 || distance(n, b) < 0.06;
+}
 vec3 fp3dThemedAs(vec3 c, bool line, bool accent, int look) {
   float mx = max(c.r, max(c.g, c.b));
   float mn = min(c.r, min(c.g, c.b));
   float sat = mx > 0.0 ? (mx - mn) / mx : 0.0;
+  bool fp3dState = !line && fp3dStateColour(c, mx);
   if (look == ${STYLE_LOOK}) {
     if (line) return uStLine * clamp(mx * 1.4, 0.55, 1.0);
     // lit lamps, screens, open windows keep their colour – but not the green of plants, which only looks like one
@@ -253,10 +269,10 @@ vec3 fp3dThemedAs(vec3 c, bool line, bool accent, int look) {
       #endif
       cc *= fp3dStyleLight(n) * fp3dStyleFloor(cc, n);
       // evening: the house dims warm, lit lamps and screens keep their glow
-      if (uStDim > 0.0 && !signal) cc *= mix(vec3(1.0), vec3(0.62, 0.52, 0.42), uStDim) * (1.0 - 0.75 * uStDim);
+      if (uStDim > 0.0 && !signal && !fp3dState) cc *= mix(vec3(1.0), vec3(0.62, 0.52, 0.42), uStDim) * (1.0 - 0.75 * uStDim);
       return cc;
     }
-    if (uStSignal == 1 && signal) return c;
+    if (uStSignal == 1 && (signal || fp3dState)) return c;
     float ll = dot(c, vec3(0.299, 0.587, 0.114));
     vec3 g = mix(uStDark, uStLight, clamp(uStLift + ll * uStContrast, 0.0, 1.0));
     return mix(g, g * (c / max(mx, 0.001)), uStHue) * fp3dStyleLight(n);
@@ -267,7 +283,7 @@ vec3 fp3dThemedAs(vec3 c, bool line, bool accent, int look) {
     return c;
   }
   // signal colours keep their colour
-  if (!line && mx > 0.45 && sat > 0.45) return c;
+  if (!line && ((mx > 0.45 && sat > 0.45) || fp3dState)) return c;
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   if (look == 1) {
     // blueprint: white lines on shades of blue
@@ -296,6 +312,9 @@ export function themed<T extends Material>(material: T, uniform: ThemeUniform, l
     shader.uniforms.uTheme = uniform;
     shader.uniforms.uAccent = accentUniform;
     shader.uniforms.uAccentOn = accentOnUniform;
+    shader.uniforms.uM3dClosed = m3dClosedUniform;
+    shader.uniforms.uM3dOpen = m3dOpenUniform;
+    shader.uniforms.uM3dOn = m3dOnUniform;
     Object.assign(shader.uniforms, uniform.style ?? styleUniforms);
     shader.uniforms.uFloorY = floorLevelUniform(material);
     shader.uniforms.uMorph = uniform.morph ?? NO_MORPH;

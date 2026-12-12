@@ -298,7 +298,7 @@ export function unassignedEntities(hass: HomeAssistant): string[] {
 }
 
 /** Device classes of the room climate values. */
-export const CLIMATE_CLASSES = { temperature: "temperature", humidity: "humidity", co2: "carbon_dioxide" } as const;
+export const CLIMATE_CLASSES = { temperature: "temperature", humidity: "humidity", co2: "carbon_dioxide", pm25: "pm25" } as const;
 export type ClimateKey = keyof typeof CLIMATE_CLASSES;
 
 /** Device domains that show a device is no room sensor (a heat pump, a 3D printer, a TV …). */
@@ -1626,4 +1626,58 @@ export function runButton(hass: HomeAssistant, from: HTMLElement, b: { action: s
   } else if (b.action === "fire_dom_event") {
     from.dispatchEvent(new CustomEvent("ll-custom", { detail: b.data ?? {}, bubbles: true, composed: true }));
   }
+}
+
+/**
+ * Maison 3D: how many zones of an induction hob glow, from the watts it draws – one per step of its power
+ * (2.5 / 4 / 5.2 / 6.3 kW, the steps of an 80 cm hob on a 7.4 kW supply) – or, without a power sensor, one while
+ * its entity says it cooks. `steps` may carry an own list of steps in W.
+ */
+export function hobLitZones(watts: number | null, st: HassEntity | undefined, running: boolean, steps: readonly number[] = [2500, 4000, 5200, 6300]): number {
+  if (watts !== null && Number.isFinite(watts)) {
+    if (watts < 60) return 0;
+    let n = 1;
+    for (const step of steps) if (watts > step) n++;
+    return Math.min(5, n);
+  }
+  return cooktopLevel(st, running) >= 1 ? 1 : 0;
+}
+
+/**
+ * Maison 3D: how bright the fire of a wood or pellet stove burns (0 = out): a climate that heats, a switch or
+ * binary sensor that is on, a temperature sensor (flue or body) above 45 °C – brighter the hotter – or the watts of
+ * a pellet stove's plug.
+ */
+export function stoveFire(st: HassEntity | undefined, watts: number | null): number {
+  if (watts !== null && watts > 30) return 1;
+  if (!st || isUnavailable(st)) return 0;
+  const id = st.entity_id;
+  if (id.startsWith("climate.")) return st.attributes.hvac_action === "heating" ? 1 : st.state === "off" ? 0 : 0.35;
+  if (id.startsWith("sensor.") || id.startsWith("number.") || id.startsWith("input_number.")) {
+    const t = Number(st.state);
+    if (!Number.isFinite(t) || t < 45) return 0;
+    return Math.min(1, 0.4 + (t - 45) / 150);
+  }
+  return ["on", "heat", "heating", "burning", "running", "active"].includes(String(st.state).toLowerCase()) ? 1 : 0;
+}
+
+/** Maison 3D: the modes of a pilot wire ("fil pilote") and how a radiator glows in them – null when it is off. */
+export function pilotWireGlow(st: HassEntity | undefined): { color: [number, number, number]; level: number; mode: string } | null | undefined {
+  if (!st) return undefined;
+  const id = st.entity_id;
+  const isSelect = id.startsWith("select.") || id.startsWith("input_select.");
+  const raw = isSelect ? st.state : id.startsWith("climate.") && st.attributes.hvac_action == null ? st.attributes.preset_mode : undefined;
+  if (typeof raw !== "string" || !raw) return undefined;
+  const m = raw
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\s_]+/g, "-");
+  if (isUnavailable(st)) return null;
+  if (/^(off|arret|stop|delestage|none|aucun)$/.test(m)) return null;
+  if (/^(comfort|confort)(-?-?[12])?$/.test(m) || m === "boost" || m === "heat") return { color: [1, 0.32, 0.12], level: /[12]$/.test(m) ? 0.75 : 1, mode: m };
+  if (/^(eco|economy|economique|night|nuit)$/.test(m)) return { color: [1, 0.62, 0.2], level: 0.55, mode: m };
+  if (/^(frost|hors-gel|horsgel|frost-protection|antifreeze|anti-gel|away|absent)$/.test(m)) return { color: [0.45, 0.75, 1], level: 0.45, mode: m };
+  // a select with other words: not a pilot wire
+  return isSelect ? undefined : undefined;
 }

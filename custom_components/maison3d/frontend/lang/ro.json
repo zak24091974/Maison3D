@@ -249,7 +249,7 @@
  "mat_carpet": "Mochetă",
  "mat_stone": "Piatră",
  "mat_concrete": "Beton",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Casa ta în 3D (neon).",
  "stats": "{calls} apeluri de desenare · {tris} triunghiuri",
  "stats_fps": "{fps} fps (cel mai lent cadru {ms} ms)",

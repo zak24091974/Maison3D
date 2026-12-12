@@ -1,3 +1,25 @@
+# Maison 3D
+
+Fork personnel de [NeonPlan 3D](https://github.com/Mastershort/neonplan3d) (licence MIT, © MasterShort), renommé pour
+s'installer à côté de l'original : intégration `maison3d`, carte `custom:maison3d-card`, panneau `/maison3d`.
+Au premier démarrage, Maison 3D copie une fois le plan d'un NeonPlan 3D installé (sans le déplacer).
+
+Ajouts de Maison 3D :
+
+- couleurs d'état : portes, fenêtres et volets avec capteur verts fermés, rouges ouverts (dans tous les styles) ;
+- styles Origami clair et sombre ; opacité réglable des étages (en dessous, et au-dessus en fantôme) ;
+- menuiseries : couleur du cadre et du vantail, petits bois (verticaux / horizontaux), modèles de porte ;
+- meubles : plaque à induction (zones allumées selon la puissance), poêle (feu selon température, interrupteur ou watts) ;
+- radiateurs sur fil pilote (`select` : confort rouge, éco ambre, hors-gel bleu), carte de chaleur PM2.5,
+  consommation des prises connectées.
+
+Installation : HACS → Dépôts personnalisés → `https://github.com/zak24091974/maison3d` (Intégration).
+Mise à jour depuis NeonPlan : partir de la nouvelle version, lancer `tools/maison3d-rename.sh`, puis réappliquer les commits « Maison 3D ».
+
+Les packs et fonctions payantes restent ceux de NeonPlan 3D (boutique de l'auteur) ; Maison 3D n'y touche pas.
+
+---
+
 <div align="center">
 
 # NeonPlan 3D

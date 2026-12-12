@@ -249,7 +249,7 @@
  "mat_carpet": "Alcatifa",
  "mat_stone": "Pedra",
  "mat_concrete": "Betão",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "A sua casa em 3D (néon).",
  "stats": "{calls} draw calls · {tris} triângulos",
  "stats_fps": "{fps} fps (frame mais lento {ms} ms)",

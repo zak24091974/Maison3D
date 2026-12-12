@@ -5,7 +5,7 @@
 
 import { Color } from "three";
 import type { Furniture, Vec2 } from "../model.ts";
-import { builtinBase, gangsOf, stairsULayout, POOL_VALVE_Y } from "../model.ts";
+import { builtinBase, gangsOf, stairsULayout, POOL_VALVE_Y, hobGlass, hobZones, woodStoveBody } from "../model.ts";
 import { adventCandles, isRobotVacuum, mountBase, packItem, packMotion, packMovingPart, packRobotCentre, packRobotPart, packScreen, packSpinAxis, type PackItem, type PackMotion, type PackPart } from "../packs.ts";
 import { fitParts } from "../pack-scale.ts";
 import { hasLiveParts, liveKey, type PartBind } from "../live-parts.ts";
@@ -984,6 +984,62 @@ function stove(b: Builder, w: number, d: number, h: number): void {
   }
 }
 
+/** Maison 3D: an induction hob in its base cabinet – black glass flush in the worktop, its zones drawn on the glass. */
+function hob(b: Builder, w: number, d: number, h: number): void {
+  cabinet(b, w, d - 0.02, h - 0.04, Math.max(1, Math.round(w / 0.6)), null, true);
+  b.box(-w / 2, w / 2, h - 0.04, h, -d / 2, d / 2, C.whiteTop, C.whiteTop, EDGE_FURN);
+  const g = hobGlass(w, d);
+  const gz = 0.02;
+  b.box(-g.w / 2, g.w / 2, h, h + 0.006, gz - g.d / 2, gz + g.d / 2, 0x101114, 0x15171b, EDGE_FAINT);
+  const y = h + 0.0065;
+  for (const z of hobZones(w, d)) {
+    if (z.shape === "round") {
+      const n = 22;
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * Math.PI * 2;
+        const a1 = ((i + 1) / n) * Math.PI * 2;
+        b.seg(z.x + Math.cos(a0) * z.r!, y, gz + z.z + Math.sin(a0) * z.r!, z.x + Math.cos(a1) * z.r!, y, gz + z.z + Math.sin(a1) * z.r!, EDGE_FAINT);
+      }
+    } else {
+      const x0 = z.x - z.w! / 2;
+      const x1 = z.x + z.w! / 2;
+      const z0 = gz + z.z - z.d! / 2;
+      const z1 = gz + z.z + z.d! / 2;
+      b.seg(x0, y, z0, x1, y, z0, EDGE_FAINT);
+      b.seg(x1, y, z0, x1, y, z1, EDGE_FAINT);
+      b.seg(x1, y, z1, x0, y, z1, EDGE_FAINT);
+      b.seg(x0, y, z1, x0, y, z0, EDGE_FAINT);
+    }
+  }
+  // the touch strip along the front edge
+  b.seg(-g.w * 0.3, y, gz + g.d / 2 - 0.035, g.w * 0.3, y, gz + g.d / 2 - 0.035, EDGE_GLOW);
+}
+
+/**
+ * Maison 3D: a wood or pellet stove – a dark steel body on short feet, a glass door in front (it glows while the
+ * fire burns, screenRect), a top plate and the flue pipe up to the item's height.
+ */
+function woodStove(b: Builder, w: number, d: number, h: number): void {
+  const body = woodStoveBody(h);
+  const steel = 0x2b2d31;
+  const steelTop = 0x3a3d42;
+  const feet = 0.08;
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(x * (w / 2 - 0.05) - 0.02, x * (w / 2 - 0.05) + 0.02, 0, feet, z * (d / 2 - 0.05) - 0.02, z * (d / 2 - 0.05) + 0.02, steel);
+  b.box(-w / 2, w / 2, feet, body - 0.03, -d / 2, d / 2, steel, steelTop, EDGE_FURN);
+  b.box(-w / 2 - 0.01, w / 2 + 0.01, body - 0.03, body, -d / 2 - 0.01, d / 2 + 0.01, steelTop, steelTop, EDGE_FURN);
+  // the door: a frame round a dark glass
+  const gx = w / 2 - 0.07;
+  const gy0 = feet + 0.22;
+  const gy1 = body - 0.12;
+  b.box(-gx - 0.03, gx + 0.03, gy0 - 0.03, gy1 + 0.03, d / 2, d / 2 + 0.012, 0x1d1f22, 0x1d1f22);
+  b.box(-gx, gx, gy0, gy1, d / 2 + 0.012, d / 2 + 0.016, 0x0a0a0b, 0x0a0a0b);
+  // the handle and the ash drawer below the door
+  b.box(gx - 0.02, gx + 0.01, (gy0 + gy1) / 2 - 0.08, (gy0 + gy1) / 2 + 0.08, d / 2 + 0.016, d / 2 + 0.04, C.metal);
+  b.box(-gx, gx, feet + 0.04, gy0 - 0.06, d / 2, d / 2 + 0.008, steelTop, steelTop, EDGE_FAINT);
+  // flue pipe, from the top plate up
+  if (h > body + 0.1) b.cyl(0, -d * 0.1, 0.075, body, h, steel, steelTop, 16, EDGE_FAINT);
+}
+
 function sink(b: Builder, w: number, d: number, h: number): void {
   cabinet(b, w, d - 0.02, h - 0.04, Math.max(1, Math.round(w / 0.45)), h - 0.2);
   const bw = Math.min(0.5, w - 0.2);
@@ -1615,6 +1671,11 @@ function builtInScreen(f: Furniture, w: number, d: number, h: number, floor?: Fl
   }
   // glowing fronts of appliances that run and of a radiator that heats
   if (f.type === "radiator") return { x0: -w / 2 + 0.02, x1: w / 2 - 0.02, y0: RADIATOR_Y + 0.02, y1: RADIATOR_Y + h - 0.02, z: d / 2 + 0.004 };
+  // Maison 3D: a stove's fire glows behind its glass door
+  if (f.type === "wood_stove") {
+    const body = woodStoveBody(h);
+    return { x0: -w / 2 + 0.07, x1: w / 2 - 0.07, y0: 0.3, y1: body - 0.12, z: d / 2 + 0.018 };
+  }
   // an air conditioner glows at its air outlet in the colour of its mode
   if (f.type === "ac_unit") return { x0: -w / 2 + 0.05, x1: w / 2 - 0.05, y0: AC_Y + 0.015, y1: AC_Y + 0.06, z: d / 2 - 0.015 };
   if (f.type === "washer" || f.type === "dryer") {
@@ -1824,6 +1885,12 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
       return;
     case "stove":
       stove(b, w, d, h);
+      break;
+    case "hob":
+      hob(b, w, d, h);
+      break;
+    case "wood_stove":
+      woodStove(b, w, d, h);
       break;
     case "sink":
       sink(b, w, d, h);

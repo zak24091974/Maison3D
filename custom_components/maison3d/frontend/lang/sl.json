@@ -249,7 +249,7 @@
  "mat_carpet": "Tepih",
  "mat_stone": "Kamen",
  "mat_concrete": "Beton",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Tvoj dom v 3D (neon).",
  "stats": "Klici risanja: {calls} · trikotniki: {tris}",
  "stats_fps": "{fps} fps (najpočasnejša sličica {ms} ms)",

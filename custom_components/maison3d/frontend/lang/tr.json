@@ -292,7 +292,7 @@
  "mat_carpet": "Halı",
  "mat_stone": "Taş",
  "mat_concrete": "Beton",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Evin 3D'de (neon).",
  "stats": "{calls} çizim çağrısı · {tris} üçgen",
  "stats_fps": "{fps} fps (en yavaş kare {ms} ms)",

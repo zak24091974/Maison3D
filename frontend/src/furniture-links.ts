@@ -57,8 +57,14 @@ export function furnitureEntityFilter(hass: HomeAssistant, f: Pick<Furniture, "t
           : packMotion(f.type) === "curtain"
             ? // a motorised curtain: its motor's cover (or a switch that drives it, #511)
               /^(cover|switch|input_boolean)\./.test(id)
-            : f.type === "radiator" || f.type === "ac_unit"
+            : f.type === "radiator"
+              ? // Maison 3D: a radiator on a pilot wire ("fil pilote") follows its select of modes too
+                /^(climate|select|input_select)\./.test(id)
+              : f.type === "ac_unit"
               ? id.startsWith("climate.")
+              : f.type === "wood_stove"
+              ? // Maison 3D: a stove by its thermostat, a switch, or a temperature sensor on its flue
+                /^(climate|switch|input_boolean|binary_sensor|sensor)\./.test(id)
               : isRobotVacuum(f.type)
                 ? id.startsWith("vacuum.")
                 : // or a status sensor (a 3D printer's print status: running, idle, finish …)

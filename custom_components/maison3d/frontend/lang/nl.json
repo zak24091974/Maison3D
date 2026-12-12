@@ -249,7 +249,7 @@
  "mat_carpet": "Tapijt",
  "mat_stone": "Steen",
  "mat_concrete": "Beton",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Je huis in 3D (neon).",
  "stats": "{calls} draw calls · {tris} driehoeken",
  "stats_fps": "{fps} fps (traagste beeld {ms} ms)",

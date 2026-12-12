@@ -249,7 +249,7 @@
  "mat_carpet": "Moqueta",
  "mat_stone": "Piedra",
  "mat_concrete": "Hormigón",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Tu casa en 3D (neón).",
  "stats": "{calls} llamadas de dibujo · {tris} triángulos",
  "stats_fps": "{fps} fps (fotograma más lento {ms} ms)",

@@ -4,11 +4,12 @@
 // so all windows of a floor stay three draw calls: frames, glass and blinds.
 
 import { Color, type BufferGeometry } from "three";
-import { sidelightLayout, isFrontDoor, openingStyle } from "../model.ts";
+import { sidelightLayout, isFrontDoor, openingStyle, glazingBars } from "../model.ts";
 import type { OpeningInfo } from "./build.ts";
 import type { Opening } from "../model.ts";
 import { ALWAYS, GeoBuffer, shade } from "./geo.ts";
-import { palette } from "./palette.ts";
+import { palette, hexColor } from "./palette.ts";
+import { stateTint, maisonColours } from "./maison.ts";
 
 /** Colours of the parts: neon, or natural materials while a homely style is on. */
 const OP = palette({ FRAME: 0x1f3052, FRAME_TOP: 0x2a4270, SASH: 0x22375f, SILL: 0x1c2a47, BLIND_BOX: 0x16223a, LEAF: 0x1c2c4d, LEAF_TOP: 0x27406b, LEAF_FRONT: 0x111a30, LEAF_FRONT_TOP: 0x1c2a47, HANDLE: 0x5b7cff, HANDLE_TOP: 0x8aa2ff, GLASS: shade(0x37e0ff, 0.08) }, { FRAME: 0xf3f3f1, FRAME_TOP: 0xfbfbfa, SASH: 0xeeeeec, SILL: 0xe3dfd7, BLIND_BOX: 0xdedbd5, LEAF: 0xf3f1ec, LEAF_TOP: 0xfbfaf7, LEAF_FRONT: 0x464b53, LEAF_FRONT_TOP: 0x585e67, HANDLE: 0x9da3ab, HANDLE_TOP: 0xbcc2c9, GLASS: new Color(0xb9d6e6) });
@@ -47,6 +48,20 @@ const TILT_ANGLE = 0.2;
 const TOP_HUNG_ANGLE = 0.45;
 
 type Tf = (x: number, n: number, y: number) => number[];
+
+/** Maison 3D: glazing bars over a pane (x0 … x1, y0 … y1) in the plane n – v vertical and h horizontal, evenly spaced. */
+function glazing(buf: GeoBuffer, tf: Tf, x0: number, x1: number, n: number, y0: number, y1: number, v: number, h: number, c: Color, top: Color, cut: number, bucket: number): void {
+  if (!v && !h) return;
+  const b = 0.012;
+  for (let k = 1; k <= v; k++) {
+    const x = x0 + ((x1 - x0) * k) / (v + 1);
+    splitBox(buf, tf, x - b, x + b, n - b, n + b, y0, y1, c, top, cut, bucket);
+  }
+  for (let k = 1; k <= h; k++) {
+    const y = y0 + ((y1 - y0) * k) / (h + 1);
+    splitBox(buf, tf, x0, x1, n - b, n + b, y - b, y + b, c, top, cut, bucket);
+  }
+}
 
 /** Box in local coordinates (x along the opening, n towards the room, y up), all six faces. */
 function box(buf: GeoBuffer, tf: Tf, x0: number, x1: number, n0: number, n1: number, y0: number, y1: number, side: Color, top: Color, fold: number): void {
@@ -245,8 +260,8 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
   const frames = new GeoBuffer();
   const glass = new GeoBuffer();
   const blinds = new GeoBuffer(true);
-  const frameC = new Color(OP.FRAME);
-  const frameTop = new Color(OP.FRAME_TOP);
+  const baseFrameC = new Color(OP.FRAME);
+  const baseFrameTop = new Color(OP.FRAME_TOP);
   const frameTris: OpeningParts["frameTris"] = [];
   const glassTris: OpeningParts["glassTris"] = [];
   const blindTris: OpeningParts["blindTris"] = [];
@@ -255,6 +270,12 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
     const gStart = glass.count;
     const bStart = blinds.count;
     const st = states.get(info.opening.id) ?? CLOSED;
+    // Maison 3D: an own colour of the frame and sashes (black steel of a workshop glass wall …), glazing bars
+    const ownFrame = hexColor(info.opening.frame_color);
+    const frameC = ownFrame !== null ? new Color(ownFrame) : baseFrameC;
+    const frameTop = ownFrame !== null ? shade(ownFrame, 1.25) : baseFrameTop;
+    const sashOwn = ownFrame !== null ? new Color(ownFrame) : new Color(OP.SASH);
+    const gbars = glazingBars(info.opening);
     const W = info.width;
     const { sill: S, top: T, bucket } = info;
     // local frame: x from the opening start along the wall, n from the wall axis towards the room
@@ -268,9 +289,9 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
       // door frame (Zarge) around the opening, covering the reveal on both faces; an open garage door glows warm
       const n0 = -info.faceOut - 0.012;
       const n1 = info.faceRoom + 0.012;
-      const garageOpen = info.opening.type === "garage" && (markClosed ? !!st.sensed && (st.cover ?? 1) >= 0.95 : (st.cover ?? 1) < 0.95);
-      const frameC = garageOpen ? shade(OPEN_WARM, 0.8) : new Color(OP.FRAME);
-      const frameTop = garageOpen ? shade(OPEN_WARM, 1) : new Color(OP.FRAME_TOP);
+      const garageTint = info.opening.type === "garage" ? stateTint((st.cover ?? 1) < 0.95, !!st.sensed, markClosed, OPEN_WARM) : null;
+      const frameC = garageTint !== null ? shade(garageTint, 0.8) : ownFrame !== null ? new Color(ownFrame) : new Color(OP.FRAME);
+      const frameTop = garageTint !== null ? shade(garageTint, 1) : ownFrame !== null ? shade(ownFrame, 1.25) : new Color(OP.FRAME_TOP);
       splitBox(frames, tf, -0.045, 0.02, n0, n1, 0, T + 0.045, frameC, frameTop, cut, bucket);
       splitBox(frames, tf, W - 0.02, W + 0.045, n0, n1, 0, T + 0.045, frameC, frameTop, cut, bucket);
       splitBox(frames, tf, 0.02, W - 0.02, n0, n1, T - 0.02, T + 0.045, frameC, frameTop, cut, bucket);
@@ -331,9 +352,12 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         };
         // an open leaf leaves its wall: keep it visible when the wall folds away
         const leafBucket = open > 0.05 ? ALWAYS : bucket;
-        const warm = markClosed ? !!st.sensed && open < 0.05 : open > 0.9;
-        const leafC = warm ? shade(OPEN_WARM, 0.7) : new Color(front ? OP.LEAF_FRONT : OP.LEAF);
-        const leafTop = warm ? shade(OPEN_WARM, 0.9) : new Color(front ? OP.LEAF_FRONT_TOP : OP.LEAF_TOP);
+        // Maison 3D: green while a sensor says shut, red while open; an own leaf colour otherwise
+        const ajar = maisonColours().on ? !!st.sensed && open > 0.05 : markClosed ? open >= 0.05 : open > 0.9;
+        const tint = stateTint(ajar, !!st.sensed, markClosed, OPEN_WARM);
+        const ownLeaf = hexColor(info.opening.leaf_color);
+        const leafC = tint !== null ? shade(tint, 0.7) : ownLeaf !== null ? new Color(ownLeaf) : new Color(front ? OP.LEAF_FRONT : OP.LEAF);
+        const leafTop = tint !== null ? shade(tint, 0.9) : ownLeaf !== null ? shade(ownLeaf, 1.15) : new Color(front ? OP.LEAF_FRONT_TOP : OP.LEAF_TOP);
         if (style === "glass") {
           // a glass door: slim stiles and rails around a pane
           splitBox(frames, leafTf, 0, 0.05, -thick, 0, 0.01, T - 0.01, leafC, leafTop, cut, leafBucket);
@@ -341,8 +365,9 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
           splitBox(frames, leafTf, 0.05, lw - 0.05, -thick, 0, 0.01, 0.12, leafC, leafTop, cut, leafBucket);
           splitBox(frames, leafTf, 0.05, lw - 0.05, -thick, 0, T - 0.08, T - 0.01, leafC, leafTop, cut, leafBucket);
           panel(glass, leafTf, 0.05, lw - 0.05, -thick / 2, 0.12, T - 0.08, OP.GLASS, cut, leafBucket);
+          glazing(frames, leafTf, 0.05, lw - 0.05, -thick / 2, 0.12, T - 0.08, gbars.v, gbars.h, leafC, leafTop, cut, leafBucket);
         } else {
-          splitBox(frames, leafTf, 0, lw, -thick, 0, 0.01, T - 0.01, leafC, leafTop, cut, leafBucket);
+          doorFace(frames, glass, leafTf, lw, thick, T, info.opening.door_face ?? null, gbars, leafC, leafTop, cut, leafBucket);
         }
         // the pane on both faces of the solid leaf: from outside the leaf hid it (#712)
         for (const n of [0.001, -thick - 0.001]) {
@@ -392,9 +417,10 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
       const sy1 = T - fw;
       const halfW = (W - 2 * fw) / 2 + 0.03;
       const open = Math.min(1, Math.max(st.open, st.tilt * 0.12));
-      const alert = markClosed ? !!st.sensed && open < 0.02 : open > 0.02;
-      const sashC = alert ? shade(OPEN_WARM, 0.75) : new Color(OP.SASH);
-      const sashTop = alert ? shade(OPEN_WARM, 0.95) : frameTop;
+      const tintS = stateTint(open > 0.02, !!st.sensed, markClosed, OPEN_WARM);
+      const alert = tintS !== null && (open > 0.02 || !maisonColours().on);
+      const sashC = tintS !== null ? shade(tintS, 0.75) : sashOwn;
+      const sashTop = tintS !== null ? shade(tintS, 0.95) : frameTop;
       const sw = 0.06;
       const pane = (x0: number, n0: number, shift: number, c: Color, top: Color, glassC: Color) => {
         const ptf: Tf = (x, n, y) => tf(x + shift, n, y);
@@ -405,13 +431,14 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         splitBox(frames, ptf, x0 + sw, x1 - sw, n0, n0 + 0.04, sy0, sy0 + sw, c, top, cut, b);
         splitBox(frames, ptf, x0 + sw, x1 - sw, n0, n0 + 0.04, sy1 - sw, sy1, c, top, cut, b);
         panel(glass, ptf, x0 + sw, x1 - sw, n0 + 0.02, sy0 + sw, sy1 - sw, glassC, cut, b);
+        glazing(frames, ptf, x0 + sw, x1 - sw, n0 + 0.02, sy0 + sw, sy1 - sw, gbars.v, gbars.h, c, top, cut, b);
       };
       const fixedAt = info.hingeAtStart ? fw : W - fw - halfW;
       const movingAt = info.hingeAtStart ? W - fw - halfW : fw;
       const run = open * (halfW - 0.08) * (info.hingeAtStart ? -1 : 1);
       // the fixed pane on the outer track, the sliding one on the inner track (towards the room)
-      pane(fixedAt, mid - fd + 0.005, 0, new Color(OP.SASH), frameTop, OP.GLASS);
-      pane(movingAt, mid + 0.005, run, sashC, sashTop, alert ? shade(OPEN_WARM, 0.16) : OP.GLASS);
+      pane(fixedAt, mid - fd + 0.005, 0, sashOwn, frameTop, OP.GLASS);
+      pane(movingAt, mid + 0.005, run, sashC, sashTop, alert && tintS !== null ? shade(tintS, 0.16) : OP.GLASS);
       // a pull handle on the sliding pane's free edge
       const hx = info.hingeAtStart ? movingAt + 0.025 : movingAt + halfW - 0.035;
       const hy = Math.min(1.05, (S + T) / 2);
@@ -435,6 +462,7 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         const x0 = fw + k * pane + (k ? 0.02 : 0);
         const x1 = fw + (k + 1) * pane - (k < n - 1 ? 0.02 : 0);
         panel(glass, tf, x0, x1, mid, S + 0.03, T - fw, OP.GLASS, cut, bucket);
+        glazing(frames, tf, x0, x1, mid, S + 0.03, T - fw, gbars.v, gbars.h, frameC, frameTop, cut, bucket);
       }
     } else {
       const fw = 0.06;
@@ -462,9 +490,10 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         : [{ atStart: info.hingeAtStart, x0: fw, x1: W - fw, open: st.open, tilt: st.tilt }];
       for (const sash of sashes) {
         const ajar = sash.open > 0.02 || sash.tilt > 0.02;
-        const alert = markClosed ? !!st.sensed && !ajar : ajar;
-        const sashC = alert ? shade(OPEN_WARM, 0.75) : new Color(OP.SASH);
-        const sashTop = alert ? shade(OPEN_WARM, 0.95) : frameTop;
+        const tintW = stateTint(ajar, !!st.sensed, markClosed, OPEN_WARM);
+        const alert = tintW !== null && (ajar || !maisonColours().on);
+        const sashC = tintW !== null ? shade(tintW, 0.75) : sashOwn;
+        const sashTop = tintW !== null ? shade(tintW, 0.95) : frameTop;
         const sx0 = sash.x0;
         const sx1 = sash.x1;
         const sashW = sx1 - sx0;
@@ -496,16 +525,11 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         splitBox(frames, sashTf, sashW - sw, sashW, n0, n1, sy0, sy1, sashC, sashTop, cut, sashBucket);
         splitBox(frames, sashTf, sw, sashW - sw, n0, n1, sy0, sy0 + sw, sashC, sashTop, cut, sashBucket);
         splitBox(frames, sashTf, sw, sashW - sw, n0, n1, sy1 - sw, sy1, sashC, sashTop, cut, sashBucket);
-        panel(glass, sashTf, sw, sashW - sw, (n0 + n1) / 2, sy0 + sw, sy1 - sw, alert ? shade(OPEN_WARM, 0.16) : OP.GLASS, cut, sashBucket);
+        panel(glass, sashTf, sw, sashW - sw, (n0 + n1) / 2, sy0 + sw, sy1 - sw, alert && tintW !== null ? shade(tintW, 0.16) : OP.GLASS, cut, sashBucket);
         // a terrace door with an unlocked smart lock: the main sash's free edge glows like a door leaf's (#682)
         if (st.unlocked && sash.atStart === info.hingeAtStart) splitBox(frames, sashTf, sashW - 0.022, sashW + 0.004, n0 - 0.006, n1 + 0.006, sy0 + 0.02, sy1 - 0.02, shade(UNLOCKED, 0.85), shade(UNLOCKED, 1), cut, sashBucket);
-        if (openingStyle(info.opening, info.exterior) === "bars") {
-          // glazing bars: a cross over the pane
-          const ym = (sy0 + sy1) / 2;
-          const nm = (n0 + n1) / 2;
-          splitBox(frames, sashTf, sw, sashW - sw, nm - 0.012, nm + 0.012, ym - 0.012, ym + 0.012, sashC, sashTop, cut, sashBucket);
-          splitBox(frames, sashTf, sashW / 2 - 0.012, sashW / 2 + 0.012, nm - 0.012, nm + 0.012, sy0 + sw, sy1 - sw, sashC, sashTop, cut, sashBucket);
-        }
+        // glazing bars ("petits bois"): a cross for the "bars" style, or the counts set (Maison 3D)
+        glazing(frames, sashTf, sw, sashW - sw, (n0 + n1) / 2, sy0 + sw, sy1 - sw, gbars.v, gbars.h, sashC, sashTop, cut, sashBucket);
       }
     }
     // blind on the outside: box above the opening, slats down to the closed fraction. A garage door's closed
@@ -518,22 +542,26 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
       const face = info.faceRoom;
       splitBox(frames, tf, -0.04, W + 0.04, face, face + 0.07, T, T + 0.09, new Color(OP.BLIND_BOX), frameTop, cut, bucket);
       const closed = Math.min(1, Math.max(0, st.cover));
+      const cloth = blindColour(closed, !!st.sensed);
       if (closed > 0.01) {
         const bottom = T - closed * (T - S);
-        if (typeof st.slats === "number" && st.slats > 0.04) slatStrips(blinds, tf, 0, W, face + 0.04, bottom, T, st.slats, new Color(0xffffff), cut, bucket, -1);
-        else panel(blinds, tf, -0.02, W + 0.02, face + 0.03, bottom, T, new Color(0xffffff), cut, bucket);
+        if (typeof st.slats === "number" && st.slats > 0.04) slatStrips(blinds, tf, 0, W, face + 0.04, bottom, T, st.slats, cloth, cut, bucket, -1);
+        else panel(blinds, tf, -0.02, W + 0.02, face + 0.03, bottom, T, cloth, cut, bucket);
         splitBox(frames, tf, -0.02, W + 0.02, face + 0.02, face + 0.045, bottom, bottom + 0.025, new Color(OP.BLIND_BOX), frameTop, cut, bucket);
       }
     } else if (st.cover !== null) {
       const out = -info.faceOut;
       const boxTop = T + 0.2;
-      splitBox(frames, tf, -0.05, W + 0.05, out - 0.15, out, T, boxTop, new Color(OP.BLIND_BOX), frameTop, cut, bucket);
       const closed = Math.min(1, Math.max(0, st.cover));
+      // Maison 3D: the box of a shutter that is up shows red, a shut one green (blindColour)
+      const boxTint = maisonColours().on && st.sensed && closed < 0.95 ? shade(maisonColours().open, 0.85) : new Color(OP.BLIND_BOX);
+      splitBox(frames, tf, -0.05, W + 0.05, out - 0.15, out, T, boxTop, boxTint, frameTop, cut, bucket);
+      const cloth = blindColour(closed, !!st.sensed);
       if (closed > 0.01) {
         const bottom = T - closed * (T - S);
         // a venetian blind shows its slats while they stand open; shut it looks like the roller shutter
-        if (typeof st.slats === "number" && st.slats > 0.04) slatStrips(blinds, tf, 0, W, out - 0.07, bottom, T, st.slats, new Color(0xffffff), cut, bucket);
-        else panel(blinds, tf, 0, W, out - 0.07, bottom, T, new Color(0xffffff), cut, bucket, 0.045);
+        if (typeof st.slats === "number" && st.slats > 0.04) slatStrips(blinds, tf, 0, W, out - 0.07, bottom, T, st.slats, cloth, cut, bucket);
+        else panel(blinds, tf, 0, W, out - 0.07, bottom, T, cloth, cut, bucket, 0.045);
       }
     }
     frameTris.push({ id: info.opening.id, start: fStart, end: frames.count });
@@ -541,4 +569,65 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
     blindTris.push({ id: info.opening.id, start: bStart, end: blinds.count });
   }
   return { frames: frames.geometry(), glass: glass.geometry(), blinds: blinds.geometry(), frameTris, glassTris, blindTris };
+}
+
+/** Maison 3D: a blind's cloth – green once shut (with a sensor), white otherwise (its box shows red while it is not shut). */
+function blindColour(closed: number, sensed: boolean): Color {
+  const m = maisonColours();
+  if (!m.on || !sensed) return new Color(0xffffff);
+  return closed >= 0.95 ? shade(m.closed, 1.15) : new Color(0xffffff);
+}
+
+/**
+ * Maison 3D: a door leaf with its face – flat, raised panels (2 or 4), horizontal grooves, a glazed upper half or a
+ * glazed strip. The leaf spans u 0 … lw, n -thick … 0, y 0.01 … T - 0.01 in its own frame; details stand proud on both faces.
+ */
+function doorFace(frames: GeoBuffer, glass: GeoBuffer, tf: Tf, lw: number, thick: number, T: number, face: string | null, bars: { v: number; h: number }, c: Color, top: Color, cut: number, bucket: number): void {
+  const y0 = 0.01;
+  const y1 = T - 0.01;
+  const proud = 0.008;
+  const relief = (u0: number, u1: number, a: number, b: number, k = 0.88) => {
+    const rc = new Color(c).multiplyScalar(k);
+    splitBox(frames, tf, u0, u1, 0, proud, a, b, rc, top, cut, bucket);
+    splitBox(frames, tf, u0, u1, -thick - proud, -thick, a, b, rc, top, cut, bucket);
+  };
+  const glazed = (u0: number, u1: number, a: number, b: number) => {
+    // stiles and rails around the opening, the pane in the middle of the leaf, bars over it
+    splitBox(frames, tf, 0, u0, -thick, 0, y0, y1, c, top, cut, bucket);
+    splitBox(frames, tf, u1, lw, -thick, 0, y0, y1, c, top, cut, bucket);
+    splitBox(frames, tf, u0, u1, -thick, 0, y0, a, c, top, cut, bucket);
+    splitBox(frames, tf, u0, u1, -thick, 0, b, y1, c, top, cut, bucket);
+    panel(glass, tf, u0, u1, -thick / 2, a, b, new Color(OP.GLASS), cut, bucket);
+    glazing(frames, tf, u0, u1, -thick / 2, a, b, bars.v, bars.h, c, top, cut, bucket);
+  };
+  const m = Math.min(0.12, lw * 0.15);
+  switch (face) {
+    case "half_glass":
+      glazed(m, lw - m, T * 0.5, y1 - m);
+      relief(m + 0.04, lw - m - 0.04, 0.2, T * 0.5 - 0.12);
+      return;
+    case "glass_strip": {
+      const u0 = lw * 0.62;
+      glazed(u0, Math.min(lw - 0.08, u0 + 0.14), 0.25, y1 - 0.25);
+      return;
+    }
+    default:
+      splitBox(frames, tf, 0, lw, -thick, 0, y0, y1, c, top, cut, bucket);
+  }
+  if (face === "panels") {
+    relief(m, lw - m, T * 0.52, y1 - m);
+    relief(m, lw - m, m + 0.05, T * 0.52 - 0.1);
+  } else if (face === "panels4") {
+    const um = lw / 2;
+    for (const [u0, u1] of [[m, um - 0.04], [um + 0.04, lw - m]]) {
+      relief(u0, u1, T * 0.52, y1 - m);
+      relief(u0, u1, m + 0.05, T * 0.52 - 0.1);
+    }
+  } else if (face === "grooves") {
+    const dark = new Color(c).multiplyScalar(0.6);
+    for (let y = 0.3; y < y1 - 0.15; y += 0.3) {
+      splitBox(frames, tf, 0.06, lw - 0.06, 0, 0.003, y - 0.006, y + 0.006, dark, dark, cut, bucket);
+      splitBox(frames, tf, 0.06, lw - 0.06, -thick - 0.003, -thick, y - 0.006, y + 0.006, dark, dark, cut, bucket);
+    }
+  }
 }

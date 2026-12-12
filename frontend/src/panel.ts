@@ -300,7 +300,7 @@ export class Floorplan3dPanel extends LitElement {
     const pinSize = prefs.get("pinSize");
     this._pinSize = pinSize === "small" || pinSize === "large" ? pinSize : "normal";
     const heat = prefs.get("heat");
-    this._heat = heat === "temperature" || heat === "humidity" || heat === "co2" || heat === "values" ? heat : "none";
+    this._heat = heat === "temperature" || heat === "humidity" || heat === "co2" || heat === "pm25" || heat === "values" ? heat : "none";
     const theme = prefs.get("theme");
     this._theme = isStyleChoice(theme) ? theme : "neon";
     this._zoomStyle = prefs.get("zoom_style") ?? "";
@@ -1697,7 +1697,7 @@ export class Floorplan3dPanel extends LitElement {
               </div>`
             : nothing}
           <div class="m3d-seg" role="group" aria-label=${this.t("heatmap")}>
-            ${(["none", "temperature", "humidity", "co2", "values"] as HeatMode[]).map(
+            ${(["none", "temperature", "humidity", "co2", "pm25", "values"] as HeatMode[]).map(
               (m) =>
                 html`<button
                   aria-pressed=${this._heat === m}

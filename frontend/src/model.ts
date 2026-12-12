@@ -13,6 +13,8 @@ export interface RoomClimate {
   temperature?: string | null;
   humidity?: string | null;
   co2?: string | null;
+  /** Maison 3D: fine particles (PM2.5). */
+  pm25?: string | null;
 }
 
 /** A wall height on a room edge, or one per part of a split edge. */
@@ -162,6 +164,15 @@ export interface Opening {
   well_depth?: number | null;
   /** Highlight in 3D while open (null, default) or while closed (a WC or a child's room door). */
   mark?: "closed" | null;
+  /** Maison 3D: colour of the frame and sashes ("#rrggbb", null = the style's own), e.g. black for a workshop glass wall. */
+  frame_color?: string | null;
+  /** Maison 3D: colour of a door leaf ("#rrggbb", null = the style's own). */
+  leaf_color?: string | null;
+  /** Maison 3D: glazing bars per pane – vertical and horizontal bars (null = none; the "bars" style alone = 1 × 1). */
+  bars_v?: number | null;
+  bars_h?: number | null;
+  /** Maison 3D: the face of a door leaf – flat (null), raised panels, horizontal grooves, glazed upper part, or glazed in full height strips. */
+  door_face?: DoorFace | null;
   /**
    * Windows: the window board inside and the sill outside. "auto" (default): both from a sill height of
    * 0.3 m, none for a window that sits directly on another opening of the same wall (a transom light, a
@@ -760,6 +771,15 @@ export interface BuildingSettings extends StylePlan {
   facade_color?: string | null;
   /** The roof in the homely styles ("#rrggbb", null = slate grey). */
   roof_color?: string | null;
+  /** Maison 3D: doors, windows and blinds with a sensor green while shut, red while open (null = on). */
+  state_colors?: boolean | null;
+  /** Maison 3D: own colours for open and shut ("#rrggbb", null = the Origami red and green). */
+  state_color_open?: string | null;
+  state_color_closed?: string | null;
+  /** Maison 3D: how solid the floors below the one shown stay (0.05 … 1, null = 0.22 as in NeonPlan). */
+  below_opacity?: number | null;
+  /** Maison 3D: the floors above the one shown stay as a ghost of this opacity instead of flying away (null/0 = they fly away). */
+  above_opacity?: number | null;
   /** Own styles: built-in ones adjusted and named (listed with the others everywhere). */
   styles_custom?: CustomStyle[] | null;
   /** The background behind the 3D house (null: the look's own sky): a colour, a gradient or a picture. */
@@ -1623,14 +1643,17 @@ export const FURNITURE_TYPES = [
   "wifi_ap",
   "water_heater",
   "neon_sign",
+  // Maison 3D
+  "hob",
+  "wood_stove",
 ] as const;
 
 /** Furniture library sections (the editor lists them in this order). */
 export const FURNITURE_GROUPS: Record<string, FurnitureType[]> = {
   lights: ["lamp_ceiling", "lamp_downlight", "lamp_spot", "lamp_panel", "lamp_pendant", "lamp_fan", "lamp_floor", "lamp_uplight", "lamp_table", "lamp_wall", "led_strip", "lamp_bollard", "lamp_garden"],
-  living: ["sofa", "sofa_l", "sofa_u", "armchair", "stool", "coffee_table", "tv_board", "tv_wall", "sideboard", "shelf", "plant", "rug", "neon_sign"],
+  living: ["sofa", "sofa_l", "sofa_u", "armchair", "stool", "coffee_table", "tv_board", "tv_wall", "sideboard", "shelf", "plant", "rug", "neon_sign", "wood_stove"],
   dining: ["table", "table_round", "chair", "bench", "corner_bench", "bar_stool"],
-  kitchen: ["kitchen", "kitchen_wall", "kitchen_tall", "island", "worktop", "sink", "stove", "dishwasher", "fridge"],
+  kitchen: ["kitchen", "kitchen_wall", "kitchen_tall", "island", "worktop", "sink", "stove", "hob", "dishwasher", "fridge"],
   sleeping: ["bed", "bunk_bed", "nightstand", "wardrobe", "dresser"],
   bath: ["bathtub", "shower", "wc", "washbasin", "washer", "dryer"],
   work: ["desk", "worktop", "office_chair", "tall_cabinet", "coat_rack", "radiator", "ac_unit", "stairs", "stairs_u", "robot_vacuum"],
@@ -1893,6 +1916,8 @@ export const ELECTRIC_FURNITURE = new Set<string>([
   "tv_board",
   "tv_wall",
   "neon_sign",
+  "hob",
+  "wood_stove",
   "desk",
   "fridge",
   "fridge_smart",
@@ -1942,6 +1967,8 @@ export const FURNITURE_SIZE: Record<FurnitureType, [number, number, number]> = {
   fridge_smart: [0.91, 0.73, 1.78],
   stairwell: [1.0, 2.6, 0.02],
   stove: [0.6, 0.62, 0.92],
+  hob: [0.8, 0.62, 0.92],
+  wood_stove: [0.5, 0.45, 2.4],
   sink: [0.9, 0.62, 0.92],
   bathtub: [1.7, 0.75, 0.58],
   shower: [0.9, 0.9, 2.0],
@@ -2019,6 +2046,16 @@ export const DOOR_STYLES = ["interior", "front", "front_glass", "sidelight", "si
 /** "slide": a lift-and-slide door or sliding window – one pane fixed, the other slides in front of it (#397, #361). */
 export const WINDOW_STYLES = ["standard", "bars", "glass_wall", "slide"] as const;
 export type OpeningStyle = (typeof DOOR_STYLES)[number] | (typeof WINDOW_STYLES)[number];
+/** Maison 3D: faces of a door leaf. */
+export const DOOR_FACES = ["flat", "panels", "panels4", "grooves", "half_glass", "glass_strip"] as const;
+export type DoorFace = (typeof DOOR_FACES)[number];
+
+/** Maison 3D: glazing bars of an opening – the counts set, or one of each for the "bars" style (clamped to 0 … 8). */
+export function glazingBars(o: Pick<Opening, "style" | "bars_v" | "bars_h">): { v: number; h: number } {
+  const clamp = (n: number | null | undefined) => Math.max(0, Math.min(8, Math.round(Number(n) || 0)));
+  if (o.bars_v == null && o.bars_h == null) return o.style === "bars" ? { v: 1, h: 1 } : { v: 0, h: 0 };
+  return { v: clamp(o.bars_v), h: clamp(o.bars_h) };
+}
 
 /** The style an opening is drawn with: its own, or the automatic one for its wall. */
 export function openingStyle(o: Pick<Opening, "type" | "style">, exterior: boolean): OpeningStyle {
@@ -2330,4 +2367,45 @@ export function syncCameraLooks(next: Building, base: Building): void {
       return true;
     });
   }
+}
+
+/** Maison 3D: one cooking zone of an induction hob, in metres from the hob's middle (front at +z). */
+export interface HobZone {
+  shape: "round" | "rect";
+  x: number;
+  z: number;
+  /** Round zones. */
+  r?: number;
+  /** Rectangular zones (a flex zone's halves). */
+  w?: number;
+  d?: number;
+}
+
+/** The glass of an induction hob on its cabinet: at most 80 × 52 cm, the rest is worktop. */
+export function hobGlass(w: number, d: number): { w: number; d: number } {
+  return { w: Math.max(0.2, Math.min(w - 0.02, 0.8)), d: Math.max(0.2, Math.min(d - 0.06, 0.52)) };
+}
+
+/**
+ * Maison 3D: the zones of an 80 cm induction hob like the Siemens EH875MP17F – a flex zone in two halves on the
+ * left, a large zone in the middle, a small one behind and a medium one in front on the right – in the order
+ * they light up by the power drawn (the large one first, the flex zone last).
+ */
+export function hobZones(w: number, d: number): HobZone[] {
+  const g = hobGlass(w, d);
+  const sx = g.w / 0.8;
+  const sz = g.d / 0.52;
+  const s = Math.min(sx, sz);
+  return [
+    { shape: "round", x: 0.0 * sx, z: 0.02 * sz, r: 0.12 * s },
+    { shape: "round", x: 0.255 * sx, z: 0.115 * sz, r: 0.09 * s },
+    { shape: "round", x: 0.255 * sx, z: -0.12 * sz, r: 0.07 * s },
+    { shape: "rect", x: -0.245 * sx, z: 0.11 * sz, w: 0.2 * sx, d: 0.2 * sz },
+    { shape: "rect", x: -0.245 * sx, z: -0.11 * sz, w: 0.2 * sx, d: 0.2 * sz },
+  ];
+}
+
+/** Maison 3D: a wood or pellet stove – the height of its body (the flue pipe goes on up to the item's height). */
+export function woodStoveBody(h: number): number {
+  return Math.min(1.05, h);
 }

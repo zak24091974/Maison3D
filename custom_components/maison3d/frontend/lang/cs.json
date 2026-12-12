@@ -249,7 +249,7 @@
  "mat_carpet": "Koberec",
  "mat_stone": "Kámen",
  "mat_concrete": "Beton",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Tvůj domov ve 3D (neon).",
  "stats": "{calls} volání vykreslení · {tris} trojúhelníků",
  "stats_fps": "{fps} fps (nejpomalejší snímek {ms} ms)",

@@ -5,6 +5,8 @@
 // flight into it). Each floor is a group with its own materials so its height and opacity can be
 // animated independently.
 
+import { hobZones } from "../model.ts";
+import { setMaisonColours } from "./maison.ts";
 import type { HassEntity } from "../types.ts";
 import { AdditiveBlending, CustomBlending, DstColorFactor, OneMinusDstColorFactor, NormalBlending, OneFactor, OneMinusSrcAlphaFactor, RingGeometry, Fog, CircleGeometry, Box3, CanvasTexture, ClampToEdgeWrapping, Color, BackSide, DoubleSide, FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MultiplyBlending, OrthographicCamera, PerspectiveCamera, Points, PointsMaterial, PlaneGeometry, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, type Texture, Float32BufferAttribute, Uint32BufferAttribute, DynamicDrawUsage, BufferGeometry as Geometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Material, BufferGeometry } from "three";
 import type { Building, Floor, Furniture, Room, StartView, Vec2 } from "../model.ts";
@@ -285,7 +287,7 @@ export interface ScreenState {
   /** Furniture with a state: glowing faces on top of the item instead of a screen – the whole top, or a half of it. */
   // (see also SoundSource below)
   // "gang": one rocker or socket of a wall switch or socket (`index` of `of`)
-  faces?: { part: "all" | "left" | "right" | "top" | "bottom" | "band" | "cabin" | "lights" | "burners" | "lid" | "beacon" | "gang" | "drum" | "apring" | "strata" | "plate"; color: [number, number, number]; level: number; index?: number; of?: number; accent?: boolean; top?: [number, number, number] }[];
+  faces?: { part: "all" | "left" | "right" | "top" | "bottom" | "band" | "cabin" | "lights" | "burners" | "lid" | "beacon" | "gang" | "drum" | "apring" | "strata" | "plate" | "hobzones"; color: [number, number, number]; level: number; index?: number; of?: number; accent?: boolean; top?: [number, number, number] }[];
 }
 
 /** Position of the sun (from sun.sun): degrees above the horizon and clockwise from north. */
@@ -351,6 +353,11 @@ const ROOF_GAP = 1.4;
 const ROOF_CLEAR = 0.3;
 /** Opacity of the floors below the selected one. */
 const BELOW_OPACITY = 0.22;
+/** Maison 3D: an opacity from the plan's settings (0.05 … 1; 0 = off), or the fallback. */
+function clampOpacity(v: number | null | undefined, fallback: number): number {
+  if (typeof v !== "number" || !Number.isFinite(v)) return fallback;
+  return v <= 0 ? 0 : Math.min(1, Math.max(0.05, v));
+}
 /** Time constant of the floor animation (ms); about 700 ms until settled. */
 /** The roof's opacity when fully shown (a touch of see-through); it then sits right on its walls. */
 const ROOF_OPACITY = 0.94;
@@ -3824,14 +3831,21 @@ export class FloorplanViewer {
       let to = 1;
       if (!sel) ty = this.explode ? fv.rank * EXPLODE_GAP : 0;
       else if (fv.rank > sel.rank) {
-        ty = 5 + fv.rank; // floors above fly away
-        to = 0;
+        // floors above fly away – or, in Maison 3D, may stay lifted a little as a ghost of the opacity set
+        const ghost = clampOpacity(this.building?.settings.above_opacity, 0);
+        if (ghost > 0 && this.floorStack !== "single") {
+          ty = 1.2 * (fv.rank - sel.rank);
+          to = ghost;
+        } else {
+          ty = 5 + fv.rank;
+          to = 0;
+        }
       } else if (fv.rank < sel.rank) {
-        // floors below: a dim reference, the house stacked up to this floor, or hidden
+        // floors below: a dim reference (its opacity set in Maison 3D), the house stacked up to this floor, or hidden
         if (this.floorStack === "stacked") ty = 0;
         else {
           ty = -0.4;
-          to = this.floorStack === "single" ? 0 : BELOW_OPACITY;
+          to = this.floorStack === "single" ? 0 : clampOpacity(this.building?.settings.below_opacity, BELOW_OPACITY);
         }
       }
       fv.ty = ty;
@@ -4541,6 +4555,31 @@ export class FloorplanViewer {
             }
             continue;
           }
+          if (face.part === "hobzones") {
+            // Maison 3D: an induction hob – as many of its zones glow as its power says (index), in their order
+            const col = new Color(...face.color.map((v) => Math.min(1, v * (0.3 + 0.6 * face.level))) as [number, number, number]);
+            const y = base + h + 0.008;
+            const zones = hobZones(Math.abs(w), d).slice(0, Math.max(0, face.index ?? 0));
+            const sx = Math.sign(w) || 1;
+            for (const z of zones) {
+              const cz = 0.02 + z.z;
+              const cx = z.x * sx;
+              if (z.shape === "round") {
+                const n = 18;
+                for (let i = 0; i < n; i++) {
+                  const a0 = (i / n) * Math.PI * 2;
+                  const a1 = ((i + 1) / n) * Math.PI * 2;
+                  buf.tri(P(cx, y, cz), P(cx + Math.cos(a0) * z.r!, y, cz + Math.sin(a0) * z.r!), P(cx + Math.cos(a1) * z.r!, y, cz + Math.sin(a1) * z.r!), col);
+                }
+              } else {
+                const hx = z.w! / 2;
+                const hz = z.d! / 2;
+                buf.tri(P(cx - hx, y, cz - hz), P(cx + hx, y, cz - hz), P(cx + hx, y, cz + hz), col);
+                buf.tri(P(cx - hx, y, cz - hz), P(cx + hx, y, cz + hz), P(cx - hx, y, cz + hz), col);
+              }
+            }
+            continue;
+          }
           if (face.part === "plate") {
             // the top plate glows, with a thin rim round its top edge (#917): free of a fan or a grille in the middle
             const col = new Color(...face.color.map((v) => Math.min(1, v * (0.3 + 0.45 * face.level))) as [number, number, number]);
@@ -5009,6 +5048,7 @@ export class FloorplanViewer {
 
   private buildOpenings(fv: FloorView): void {
     this.usePalette();
+    setMaisonColours(this.building?.settings);
     const parts = this.dual(() => buildOpeningParts(fv.geo.openings, fv.openings, Math.min(fv.floor.cut_height, fv.floor.height)));
     fv.frameTris = parts.frameTris;
     fv.glassTris = parts.glassTris;

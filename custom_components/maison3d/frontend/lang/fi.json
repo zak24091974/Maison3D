@@ -249,7 +249,7 @@
  "mat_carpet": "Kokolattiamatto",
  "mat_stone": "Kivi",
  "mat_concrete": "Betoni",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Kotisi 3D:nä (neon).",
  "stats": "{calls} piirtokutsua · {tris} kolmiota",
  "stats_fps": "{fps} fps (hitain kuva {ms} ms)",

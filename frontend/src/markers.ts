@@ -1,7 +1,7 @@
 // Turns placements and entity states into device markers for the 3D view, and formats short state
 // texts shared by markers and the room panel.
 
-import { defaultHeight, entityName, isActive, isUnavailable, kindOf, lightGlow, tempUnit } from "./devices.ts";
+import { defaultHeight, entityName, isActive, isUnavailable, kindOf, lightGlow, powerSensorOf, tempUnit } from "./devices.ts";
 import { formatNumber, translate, type I18nKey } from "./i18n.ts";
 import { iconSvg, mdiIcon } from "./icons.ts";
 import type { Building } from "./model.ts";
@@ -20,8 +20,16 @@ export function stateText(hass: HomeAssistant | undefined, st: HassEntity | unde
       if (st.state !== "on") return t(hass, "state_off");
       return typeof a.brightness === "number" ? `${Math.round((a.brightness / 255) * 100)} %` : t(hass, "state_on");
     case "switch":
-    case "fan":
-      return t(hass, st.state === "on" ? "state_on" : "state_off");
+    case "fan": {
+      // Maison 3D: a smart plug tells what it draws beside its state ("On · 120 W")
+      const onOff = t(hass, st.state === "on" ? "state_on" : "state_off");
+      const meter = hass ? powerSensorOf(hass, st.entity_id) : null;
+      const w = meter && meter !== st.entity_id ? Number(hass?.states[meter]?.state) : Number.NaN;
+      if (!Number.isFinite(w)) return onOff;
+      const kw = hass?.states[meter!]?.attributes.unit_of_measurement === "kW";
+      const watts = kw ? w * 1000 : w;
+      return `${onOff} · ${watts >= 1000 ? `${formatNumber(hass, watts / 1000, 1)} kW` : `${formatNumber(hass, watts, 0)} W`}`;
+    }
     case "cover":
       if (typeof a.current_position === "number" && st.state !== "opening" && st.state !== "closing") return `${a.current_position} %`;
       return translateState(hass, st.state);

@@ -117,6 +117,10 @@ export const STYLES: StyleDef[] = [
     bg: ["#f0e7d7", "#d9cbb3"],
     aliases: ["warm", "holz", "papier", "holz und papier", "wood", "paper"],
   },
+  // Maison 3D: the Origami colours of the dashboard cards – warm paper by day, warm charcoal by night. Natural
+  // materials underneath, so own colours (a black glass wall, a painted door, the rooms' walls) stay as chosen
+  { id: "origami", base: "day", group: "designed", ...NATURAL, cutDark: false, floors: 0.7, sun: 0.35, ao: 0.4, palette: null, bg: ["#F3F1ED", "#E5E1DB"], aliases: ["origami", "origami clair", "maison", "clair"] },
+  { id: "origami_dark", base: "neon", group: "designed", ...NATURAL, floors: 0.7, sun: 0.4, ao: 0.4, dim: 0.6, palette: null, bg: ["#161615", "#2D2C2A"], aliases: ["origami sombre", "origami dark", "maison nuit", "sombre"] },
 ];
 
 export const STYLE_IDS = STYLES.map((s) => s.id);

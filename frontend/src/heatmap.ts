@@ -4,7 +4,7 @@ import { roomClimateValue } from "./devices.ts";
 import type { Building } from "./model.ts";
 import type { HomeAssistant } from "./types.ts";
 
-export type HeatMode = "none" | "temperature" | "humidity" | "co2" | "values";
+export type HeatMode = "none" | "temperature" | "humidity" | "co2" | "pm25" | "values";
 
 /** The modes that colour the floors (the "values" mode writes the numbers at the room names instead). */
 export type HeatColorMode = Exclude<HeatMode, "none" | "values">;
@@ -41,6 +41,17 @@ export const HEAT_SCALES: Record<HeatColorMode, { deviceClass: string; unit: str
       [800, [1, 0.85, 0.3]],
       [1200, [1, 0.5, 0.2]],
       [1600, [1, 0.25, 0.25]],
+    ],
+  },
+  // Maison 3D: fine particles, by the WHO guideline (15 µg/m³ a day) and the French indices
+  pm25: {
+    deviceClass: "pm25",
+    unit: "µg/m³",
+    stops: [
+      [5, [0.3, 0.9, 0.5]],
+      [15, [1, 0.85, 0.3]],
+      [35, [1, 0.5, 0.2]],
+      [55, [1, 0.25, 0.25]],
     ],
   },
 };

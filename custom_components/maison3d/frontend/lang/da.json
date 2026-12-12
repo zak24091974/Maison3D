@@ -249,7 +249,7 @@
  "mat_carpet": "Tæppe",
  "mat_stone": "Sten",
  "mat_concrete": "Beton",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Dit hjem i 3D (neon).",
  "stats": "{calls} draw calls · {tris} trekanter",
  "stats_fps": "{fps} fps (langsomste frame {ms} ms)",

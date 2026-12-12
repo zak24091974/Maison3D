@@ -249,7 +249,7 @@
  "mat_carpet": "Heltäckningsmatta",
  "mat_stone": "Sten",
  "mat_concrete": "Betong",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Ditt hem i 3D (neon).",
  "stats": "{calls} draw calls · {tris} trianglar",
  "stats_fps": "{fps} fps (långsammaste bildruta {ms} ms)",

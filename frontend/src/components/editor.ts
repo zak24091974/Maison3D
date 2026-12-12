@@ -153,6 +153,9 @@ import {
   type Room,
   type Vec2,
   type Surroundings,
+  DOOR_FACES,
+  glazingBars,
+  type DoorFace,
   DOOR_STYLES,
   WINDOW_STYLES,
   SILL_BOARDS,
@@ -12088,6 +12091,43 @@ export class Fp3dEditor extends LitElement {
       : html`${width("sidelight_width", "sidelight_width_left")} ${width("sidelight_width2", "sidelight_width_right")}`;
   }
 
+  /** Maison 3D: the opening's own colours, its glazing bars and the face of a door leaf. */
+  private renderMaisonOpeningFields(o: Opening) {
+    if (o.type === "garage" || (o.type === "door" && o.style === "passage")) return nothing;
+    const admin = this.isAdmin;
+    const colour = (label: I18nKey, value: string | null | undefined, fallback: string, set: (v: string | null) => void) =>
+      html`<label class="m3d-field"
+          >${this.t(label)}<input type="color" ?disabled=${!admin} .value=${value ?? fallback} @change=${(e: Event) => set((e.target as HTMLInputElement).value)}
+        /></label>
+        ${value ? html`<button class="m3d-btn" ?disabled=${!admin} @click=${() => set(null)}>${this.t("color_reset")}</button>` : nothing}`;
+    const bars = glazingBars(o);
+    const glazed = o.type === "window" || ["glass", "front_glass"].includes(o.style ?? "") || ["half_glass", "glass_strip"].includes(o.door_face ?? "");
+    const count = (label: I18nKey, value: number, set: (v: number) => void) =>
+      html`<label class="m3d-field"
+        >${this.t(label)}
+        <select ?disabled=${!admin} @change=${(e: Event) => set(Number((e.target as HTMLSelectElement).value))}>
+          ${[0, 1, 2, 3, 4, 5, 6].map((n) => html`<option value=${n} ?selected=${n === value}>${n}</option>`)}
+        </select></label
+      >`;
+    const door = o.type === "door";
+    const solidDoor = door && !["glass", "sliding"].includes(o.style ?? "");
+    return html`<div class="m3d-form m3d-wide">
+      ${colour("m3d_frame_color", o.frame_color, "#2b2b2b", (v) => this.updateOpening({ frame_color: v }))}
+      ${door ? colour("m3d_leaf_color", o.leaf_color, "#f3f1ec", (v) => this.updateOpening({ leaf_color: v })) : nothing}
+      ${solidDoor
+        ? html`<label class="m3d-field m3d-wide"
+            >${this.t("m3d_door_face")}
+            <select ?disabled=${!admin} @change=${(e: Event) => this.updateOpening({ door_face: ((e.target as HTMLSelectElement).value || null) as DoorFace | null })}>
+              ${DOOR_FACES.map((f) => html`<option value=${f === "flat" ? "" : f} ?selected=${(o.door_face ?? "flat") === f}>${this.t(`m3d_face_${f}` as I18nKey)}</option>`)}
+            </select></label
+          >`
+        : nothing}
+      ${glazed
+        ? html`${count("m3d_bars_v", bars.v, (v) => this.updateOpening({ bars_v: v, bars_h: bars.h }))} ${count("m3d_bars_h", bars.h, (v) => this.updateOpening({ bars_v: bars.v, bars_h: v }))}`
+        : nothing}
+    </div>`;
+  }
+
   private renderStyleSelect(o: Opening) {
     const styles: readonly OpeningStyle[] = o.type === "door" ? DOOR_STYLES : WINDOW_STYLES;
     const auto = openingStyle({ type: o.type, style: null }, this.openingIsExterior(o));
@@ -12241,6 +12281,7 @@ export class Fp3dEditor extends LitElement {
             >`
           : nothing}
         ${this.renderSidelightFields(o)}
+        ${this.renderMaisonOpeningFields(o)}
         <label class="m3d-field m3d-wide" title=${this.t("opening_mark_hint")}
           >${this.t("opening_mark")}
           <select ?disabled=${!this.isAdmin} @change=${(e: Event) => this.updateOpening({ mark: (e.target as HTMLSelectElement).value === "closed" ? "closed" : null })}>
@@ -14432,7 +14473,7 @@ export class Fp3dEditor extends LitElement {
     return html`<details class="m3d-points" ?open=${chosen}>
       <summary>${this.t("climate")}</summary>
       <div class="m3d-form">
-        ${field("temperature", this.t("climate_temperature"))} ${field("humidity", this.t("climate_humidity"))} ${field("co2", this.t("climate_co2"))}
+        ${field("temperature", this.t("climate_temperature"))} ${field("humidity", this.t("climate_humidity"))} ${field("co2", this.t("climate_co2"))} ${field("pm25", this.t("climate_pm25"))}
       </div>
       <p class="m3d-sub">${this.t("climate_hint")}</p>
     </details>`;
@@ -14841,7 +14882,50 @@ export class Fp3dEditor extends LitElement {
           </label>
           ${st.roof_color ? html`<button class="m3d-btn" ?disabled=${!admin} @click=${() => this.setSettings({ roof_color: null })}>${this.t("color_reset")}</button>` : nothing}
         </div>
+        ${this.renderMaisonSettings()}
       </div>`;
+  }
+
+  /** Maison 3D: state colours of doors, windows and blinds, and how solid the other floors stay. */
+  private renderMaisonSettings() {
+    const st = this._doc.settings;
+    const admin = this.isAdmin;
+    const on = st.state_colors !== false;
+    const pct = (v: number) => `${Math.round(v * 100)} %`;
+    const slider = (label: I18nKey, value: number, min: number, set: (v: number) => void) =>
+      html`<label class="m3d-field m3d-wide"
+        >${this.t(label)} · ${value > 0 ? pct(value) : this.t("m3d_off")}<input
+          type="range"
+          min=${min}
+          max="1"
+          step="0.01"
+          ?disabled=${!admin}
+          .value=${String(value)}
+          @change=${(e: Event) => set(Number((e.target as HTMLInputElement).value))}
+      /></label>`;
+    return html`<details class="m3d-section" open>
+      <summary>🏠 ${this.t("m3d_section")}</summary>
+      <div class="m3d-form">
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${on} @change=${(e: Event) => this.setSettings({ state_colors: (e.target as HTMLInputElement).checked ? null : false })} />
+          ${this.t("m3d_state_colors")}</label
+        >
+        ${on
+          ? html`<label class="m3d-field"
+                >${this.t("m3d_color_closed")}<input type="color" ?disabled=${!admin} .value=${st.state_color_closed ?? "#5f9670"} @change=${(e: Event) => this.setSettings({ state_color_closed: (e.target as HTMLInputElement).value })}
+              /></label>
+              <label class="m3d-field"
+                >${this.t("m3d_color_open")}<input type="color" ?disabled=${!admin} .value=${st.state_color_open ?? "#cc5446"} @change=${(e: Event) => this.setSettings({ state_color_open: (e.target as HTMLInputElement).value })}
+              /></label>
+              ${st.state_color_open || st.state_color_closed
+                ? html`<button class="m3d-btn" ?disabled=${!admin} @click=${() => this.setSettings({ state_color_open: null, state_color_closed: null })}>${this.t("color_reset")}</button>`
+                : nothing}`
+          : nothing}
+        ${slider("m3d_below_opacity", st.below_opacity ?? 0.22, 0.05, (v) => this.setSettings({ below_opacity: v }))}
+        ${slider("m3d_above_opacity", st.above_opacity ?? 0, 0, (v) => this.setSettings({ above_opacity: v > 0.02 ? v : null }))}
+        <p class="m3d-sub">${this.t("m3d_opacity_hint")}</p>
+      </div>
+    </details>`;
   }
 
   /** An own style's settings: name, materials or palette, the realism switches, the background. */

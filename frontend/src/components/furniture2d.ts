@@ -3,7 +3,7 @@
 
 import { nothing, svg, type SVGTemplateResult } from "lit";
 import { packItem, type PackItem } from "../packs.ts";
-import { stairsULayout } from "../model.ts";
+import { stairsULayout, hobZones, hobGlass } from "../model.ts";
 
 type Part = SVGTemplateResult;
 
@@ -133,6 +133,16 @@ export function furnitureSymbol(type: string, w: number, d: number): Part[] | ty
       const r = Math.min(w, d) * 0.14;
       return [circle(-w * 0.22, -d * 0.2, r), circle(w * 0.22, -d * 0.2, r * 0.8), circle(-w * 0.22, d * 0.2, r * 0.8), circle(w * 0.22, d * 0.2, r)];
     }
+    case "hob": {
+      // Maison 3D: the glass and its zones
+      const g = hobGlass(w, d);
+      const out: Part[] = [rect(-g.w / 2, 0.02 - g.d / 2, g.w / 2, 0.02 + g.d / 2)];
+      for (const z of hobZones(w, d)) out.push(z.shape === "round" ? circle(z.x, 0.02 + z.z, z.r!) : rect(z.x - z.w! / 2, 0.02 + z.z - z.d! / 2, z.x + z.w! / 2, 0.02 + z.z + z.d! / 2));
+      return out;
+    }
+    case "wood_stove":
+      // Maison 3D: the body, its door at the front and the flue pipe
+      return [rect(-w / 2 + 0.07, d / 2 - 0.03, w / 2 - 0.07, d / 2, "m3d-sym-fill"), circle(0, -d * 0.1, 0.075, "m3d-sym-strong")];
     case "sink": {
       const bw = Math.min(0.5, w - 0.2);
       return [rect(-bw / 2, -d / 2 + 0.1, bw / 2, d / 2 - 0.08), circle(0, -d / 2 + 0.06, 0.025, "m3d-sym-fill")];

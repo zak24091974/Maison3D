@@ -527,7 +527,7 @@ export class Floorplan3dCard extends LitElement {
     const canGoBack =
       (!!this._roomId && c?.room_panel === false) || (!this.thumbs && this.canSwitch && !this._roomId && !!floorId && (b?.floors.length ?? 0) > 1);
     const shows = (x: CardControl) => c?.controls === true || (Array.isArray(c?.controls) && c.controls.includes(x));
-    const heats = (["temperature", "humidity", "co2"] as const).filter((m) => shows(m));
+    const heats = (["temperature", "humidity", "co2", "pm25"] as const).filter((m) => shows(m));
     const walls = this._walls ?? c?.walls ?? "auto";
     const heat = this._heat ?? c?.heatmap ?? "none";
     const explode = this._explode ?? c?.explode ?? true;

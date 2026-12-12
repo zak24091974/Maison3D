@@ -75,7 +75,7 @@ export interface CardConfig {
    */
   device_actions?: Record<string, DeviceActions>;
   /** Heatmap of the rooms: none | temperature | humidity | co2 | values (the numbers at the room names). */
-  heatmap?: "none" | "temperature" | "humidity" | "co2" | "values";
+  heatmap?: "none" | "temperature" | "humidity" | "co2" | "pm25" | "values";
   /**
    * The style: a style id (neon, blueprint, day, focus, synth, cozy, evening, winter, model, pastel, warm), "auto"
    * (Day while the sun is up, Neon at night) or "house" (the house's plan for day, evening and night).
@@ -174,7 +174,7 @@ export interface CardConfig {
   idle_orbit?: boolean;
 }
 
-export const CARD_CONTROLS = ["walls", "floors", "temperature", "humidity", "co2"] as const;
+export const CARD_CONTROLS = ["walls", "floors", "temperature", "humidity", "co2", "pm25"] as const;
 export type CardControl = (typeof CARD_CONTROLS)[number];
 
 /** The template a card names, if the plan has it. */

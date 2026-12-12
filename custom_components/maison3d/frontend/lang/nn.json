@@ -249,7 +249,7 @@
  "mat_carpet": "Teppe",
  "mat_stone": "Stein",
  "mat_concrete": "Betong",
- "card_name": "NeonPlan 3D",
+ "card_name": "Maison 3D",
  "card_description": "Heimen din i 3D (neon).",
  "stats": "{calls} draw calls · {tris} trekantar",
  "stats_fps": "{fps} fps (tregaste bilete {ms} ms)",
