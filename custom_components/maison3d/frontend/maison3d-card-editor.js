@@ -7,46 +7,67 @@ var I=globalThis,D=I.ShadowRoot&&(I.ShadyCSS===void 0||I.ShadyCSS.nativeShadow)&
         </optgroup>`:u}
     ${t.filter(r=>o.some(s=>s.group===r)).map(r=>l`<optgroup label=${i(`style_group_${r}`)}>
             ${o.filter(s=>s.group===r).map(s=>l`<option value=${s.id} ?selected=${e===s.id}>${s.name??i(`style_${s.id}`)}</option>`)}
-          </optgroup>`)}`}var y="main",Je=i=>i&&i!==y?{plan:i}:{};async function Ce(i,e){return i.callWS({type:"maison3d/building/get",...Je(e)})}async function Te(i){try{return await i.callWS({type:"maison3d/plans/list"})}catch{return{plans:[],trash:[],locate_plan:y}}}var Ze={type:"none",pitch:35,overhang:.4},St={wall_exterior:.24,wall_interior:.12,grid:.05,north:0,roof:{...Ze}};var Xe=new Set(["lamp_ceiling","lamp_fan","lamp_downlight","lamp_spot","lamp_panel","lamp_pendant","lamp_floor","lamp_uplight","lamp_table","lamp_wall","led_strip","lamp_bollard","lamp_garden"]);var Qe=new Set([...Xe,"radiator","ac_unit","awning","robot_vacuum","inverter","home_battery","wallbox","meter","pool_pump","pool_heat_pump","pool_dosing","tv_board","tv_wall","neon_sign","hob","wood_stove","oven_column","desk","fridge","fridge_smart","stove","kitchen_tall","dishwasher","washer","dryer","kitchen","island","sink"]);var P=["pool","room_bar"];function A(){try{let i=new URLSearchParams(location.search).get("fp3d_lab");return i==="1"?localStorage.setItem("maison3d.lab","1"):i==="0"&&localStorage.removeItem("maison3d.lab"),localStorage.getItem("maison3d.lab")==="1"}catch{return!1}}var H=["walls","floors","temperature","humidity","co2","pm25"];function se(i,e){let n=e?.trim(),t=i?.card_templates;return n?t?.find(o=>o.id===n)??t?.find(o=>o.aliases?.includes(n)):void 0}var B=["fill","height","fullscreen_button","plan"];var V=()=>globalThis.__fp3dI18n||(()=>{throw new Error("NeonPlan 3D: the editor needs the main bundle loaded first")})(),Bt=V().EXTRA_LANGUAGES;var ae=(...i)=>V().languageReady(...i),Oe=(...i)=>V().loadLanguage(...i);var ze=(...i)=>V().translate(...i);var Le={height:420,walls:"auto",explode:!0,roof_fade:!0,roof:!0,plain:!1,room_bar:!1,room_bar_favorites:!1,camera_wall:!1,quality:"auto",stats:!1,markers:"important",heatmap:"none",theme:"neon",energy:!0,room_panel:!0,fill:!1,controls:!1,fullscreen_button:!1,room_names:!0,surroundings:!0,floor_stack:"dim",alerts:!0,alert_jump:!1,director:!1,voice:!1,scenes:!0,motion_trail:!1,time_travel:!1,household_card:!0,weather:!0,idle_return:0,controls_hidden:!1,controls_hide_after:0,marker_names:!1,view_only:!1,central:!0,pets:!0,ghost:!0,night:"off",idle_orbit:!1,angle_lock:!1,keep_view:!1,controls_side:"left",walk:!0,time_travel_range:"24h",time_travel_speed:360},le=class extends b{static properties={hass:{attribute:!1},_config:{state:!0},_floors:{state:!0},_templates:{state:!0},_plans:{state:!0},_mapFloor:{state:!0},_showForm:{state:!0},building:{attribute:!1},embedded:{type:Boolean},_tab:{state:!0}};fetchedPlan=null;plansAsked=!1;loading=!1;constructor(){super(),this._config={type:"custom:maison3d-card"},this._floors=[],this._templates=[],this._plans=[],this._mapFloor=null,this._showForm=!1,this.building=null,this.embedded=!1,this._tab="for"}setConfig(e){this._config=e}willUpdate(){if(this.hass&&!ae(this.hass.language)&&Oe(this.hass.language).then(()=>this.requestUpdate()),this.building)this.takePlan(this.building);else if(this.hass&&!this.loading&&(!this._floors.length||this.fetchedPlan!==this.planOfCard)){let e=this.planOfCard;this.loading=!0,this.fetchedPlan=e,Ce(this.hass,e).then(n=>{this.loading=!1,this.takePlan(n.building)},()=>this.loading=!1)}this.hass&&!this.building&&!this.plansAsked&&(this.plansAsked=!0,Te(this.hass).then(e=>this._plans=e.plans))}plan=null;get planOfCard(){let e=this._config?.plan;return e&&e!=="site"?e:y}takePlan(e){e!==this.plan&&(this.plan=e,this._floors=e.floors.map(n=>({id:n.id,name:n.name,rooms:[...n.rooms.map(t=>({id:t.id,name:t.name??t.id,points:t.points,outdoor:!1})),...(n.outdoor??[]).filter(t=>t.area_id&&t.name).map(t=>({id:t.id,name:t.name??t.id,points:t.points,outdoor:!0}))]})),this._templates=(e.card_templates??[]).map(n=>({id:n.id,name:n.name})))}renderTemplate(){let e=this._config.template,n=se(this.plan,e),t=n?.id??e,o=this.hass?.user?.is_admin?l`<a class="more" href=${`/maison3d?settings=cards${this.planOfCard!==y?`&plan=${encodeURIComponent(this.planOfCard)}`:""}${n?`&template=${encodeURIComponent(n.id)}`:""}`} target="_blank" rel="noopener"
+          </optgroup>`)}`}var y="main",Je=i=>i&&i!==y?{plan:i}:{};async function Ce(i,e){return i.callWS({type:"maison3d/building/get",...Je(e)})}async function Te(i){try{return await i.callWS({type:"maison3d/plans/list"})}catch{return{plans:[],trash:[],locate_plan:y}}}var Ze={type:"none",pitch:35,overhang:.4},St={wall_exterior:.24,wall_interior:.12,grid:.05,north:0,roof:{...Ze}};var Xe=new Set(["lamp_ceiling","lamp_fan","lamp_downlight","lamp_spot","lamp_panel","lamp_pendant","lamp_floor","lamp_uplight","lamp_table","lamp_wall","led_strip","lamp_bollard","lamp_garden"]);var Qe=new Set([...Xe,"radiator","ac_unit","awning","robot_vacuum","inverter","home_battery","wallbox","meter","pool_pump","pool_heat_pump","pool_dosing","tv_board","tv_wall","neon_sign","hob","wood_stove","oven_column","desk","fridge","fridge_smart","stove","kitchen_tall","dishwasher","washer","dryer","kitchen","island","sink"]);var P=["pool","room_bar"];function A(){try{let i=new URLSearchParams(location.search).get("fp3d_lab");return i==="1"?localStorage.setItem("maison3d.lab","1"):i==="0"&&localStorage.removeItem("maison3d.lab"),localStorage.getItem("maison3d.lab")==="1"}catch{return!1}}var H=["walls","floors","temperature","humidity","co2","pm25"];function se(i,e){let n=e?.trim(),t=i?.card_templates;return n?t?.find(o=>o.id===n)??t?.find(o=>o.aliases?.includes(n)):void 0}var B=["fill","height","fullscreen_button","plan"];var V=()=>globalThis.__fp3dI18n||(()=>{throw new Error("NeonPlan 3D: the editor needs the main bundle loaded first")})(),Bt=V().EXTRA_LANGUAGES;var ae=(...i)=>V().languageReady(...i),Oe=(...i)=>V().loadLanguage(...i);var ze=(...i)=>V().translate(...i);var Le={height:420,walls:"auto",explode:!0,roof_fade:!0,roof:!0,plain:!1,room_bar:!1,room_bar_favorites:!1,camera_wall:!1,quality:"auto",stats:!1,markers:"important",heatmap:"none",theme:"neon",energy:!0,room_panel:!0,fill:!1,controls:!1,fullscreen_button:!1,room_names:!0,surroundings:!0,floor_stack:"dim",alerts:!0,alert_jump:!1,director:!1,voice:!1,scenes:!0,motion_trail:!1,time_travel:!1,household_card:!0,weather:!0,idle_return:0,controls_hidden:!1,controls_hide_after:0,marker_names:!1,view_only:!1,central:!0,pets:!0,ghost:!0,night:"off",idle_orbit:!1,angle_lock:!1,keep_view:!1,controls_side:"left",walk:!0,time_travel_range:"24h",time_travel_speed:360},le=class extends b{static properties={hass:{attribute:!1},_config:{state:!0},_floors:{state:!0},_templates:{state:!0},_plans:{state:!0},_mapFloor:{state:!0},_showForm:{state:!0},building:{attribute:!1},embedded:{type:Boolean},_tab:{state:!0}};fetchedPlan=null;plansAsked=!1;loading=!1;constructor(){super(),this._config={type:"custom:maison3d-card"},this._floors=[],this._templates=[],this._plans=[],this._mapFloor=null,this._showForm=!1,this.building=null,this.embedded=!1,this._tab="for"}setConfig(e){this._config=e}willUpdate(){if(this.hass&&!ae(this.hass.language)&&Oe(this.hass.language).then(()=>this.requestUpdate()),this.building)this.takePlan(this.building);else if(this.hass&&!this.loading&&(!this._floors.length||this.fetchedPlan!==this.planOfCard)){let e=this.planOfCard;this.loading=!0,this.fetchedPlan=e,Ce(this.hass,e).then(n=>{this.loading=!1,this.takePlan(n.building)},()=>this.loading=!1)}this.hass&&!this.building&&!this.plansAsked&&(this.plansAsked=!0,Te(this.hass).then(e=>this._plans=e.plans))}plan=null;get planOfCard(){let e=this._config?.plan;return e&&e!=="site"?e:y}takePlan(e){e!==this.plan&&(this.plan=e,this._floors=e.floors.map(n=>({id:n.id,name:n.name,rooms:[...n.rooms.map(t=>({id:t.id,name:t.name??t.id,points:t.points,outdoor:!1})),...(n.outdoor??[]).filter(t=>t.area_id&&t.name).map(t=>({id:t.id,name:t.name??t.id,points:t.points,outdoor:!0}))]})),this._templates=(e.card_templates??[]).map(n=>({id:n.id,name:n.name})))}renderTemplate(){let e=this._config.template,n=se(this.plan,e),t=n?.id??e,o=this.hass?.user?.is_admin?l`<a
+          class="more"
+          href=${`/maison3d?settings=cards${this.planOfCard!==y?`&plan=${encodeURIComponent(this.planOfCard)}`:""}${n?`&template=${encodeURIComponent(n.id)}`:""}`}
+          target="_blank"
+          rel="noopener"
           >${this.t(n?"card_template_open":"card_template_make")} ↗</a
         >`:u;return l`<h3>${this.t("card_template")}</h3>
       <label class="field wide">
-        <select @change=${r=>this.pickTemplate(r.target.value||void 0)}>
-          <option value="" ?selected=${!e}>${this.t("card_template_none")}</option>
+        <select
+          @change=${r=>this.pickTemplate(r.target.value||void 0)}
+        >
+          <option value="" ?selected=${!e}>
+            ${this.t("card_template_none")}
+          </option>
           ${this._templates.map(r=>l`<option value=${r.id} ?selected=${r.id===t}>${r.name}</option>`)}
           ${e&&!n?l`<option value=${e} selected>${e}</option>`:u}
         </select>
       </label>
-      <p class="hint">${this.t(e?"card_template_on":"card_template_hint")}</p>
+      <p class="hint">
+        ${this.t(e?"card_template_on":"card_template_hint")}
+      </p>
       ${e&&this.ownOptions().length?l`<div class="own">
-            ${this.t("card_template_own",{list:this.ownOptions().join(", ")})}
-            <button
-              class="more"
-              @click=${()=>this.emit({type:this._config.type,template:e,...Object.fromEntries(B.filter(r=>this._config[r]!==void 0).map(r=>[r,this._config[r]]))})}
-            >
-              ${this.t("card_template_own_clear")}
-            </button>
-          </div>`:u}
-      <div class="links">
-        ${o}
-
-      </div>`}ownOptions(){return Object.keys(this._config).filter(e=>e!=="type"&&e!=="template"&&!B.includes(e))}pickTemplate(e){this._showForm=!1;let n=Object.fromEntries(B.filter(t=>this._config[t]!==void 0).map(t=>[t,this._config[t]]));this.emit(e?{type:this._config.type,template:e,...n}:{type:this._config.type,...n})}emit(e){this._config=e,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:e},bubbles:!0,composed:!0}))}get templateOptions(){return this.embedded?{}:se(this.plan,this._config.template)?.config??{}}t(e,n){return ze(this.hass,e,n)}get value(){return{...Le,...this.templateOptions,...this._config}}set(e,n){let t={...this._config},o=this.templateOptions,r=e in o?o[e]:Le[e];n===void 0||n===""||r===n?delete t[e]:t[e]=n,this._config=t,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:t},bubbles:!0,composed:!0}))}select(e,n,t,o){return l`<label class="field"
+              ${this.t("card_template_own",{list:this.ownOptions().join(", ")})}
+              <button
+                class="more"
+                @click=${()=>this.emit({type:this._config.type,template:e,...Object.fromEntries(B.filter(r=>this._config[r]!==void 0).map(r=>[r,this._config[r]]))})}
+              >
+                ${this.t("card_template_own_clear")}
+              </button>
+            </div>`:u}
+      <div class="links">${o}</div>`}ownOptions(){return Object.keys(this._config).filter(e=>e!=="type"&&e!=="template"&&!B.includes(e))}pickTemplate(e){this._showForm=!1;let n=Object.fromEntries(B.filter(t=>this._config[t]!==void 0).map(t=>[t,this._config[t]]));this.emit(e?{type:this._config.type,template:e,...n}:{type:this._config.type,...n})}emit(e){this._config=e,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:e},bubbles:!0,composed:!0}))}get templateOptions(){return this.embedded?{}:se(this.plan,this._config.template)?.config??{}}t(e,n){return ze(this.hass,e,n)}get value(){return{...Le,...this.templateOptions,...this._config}}set(e,n){let t={...this._config},o=this.templateOptions,r=e in o?o[e]:Le[e];n===void 0||n===""||r===n?delete t[e]:t[e]=n,this._config=t,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:t},bubbles:!0,composed:!0}))}select(e,n,t,o){return l`<label class="field"
       >${this.t(n)}
-      <select @change=${r=>this.set(e,r.target.value)}>
+      <select
+        @change=${r=>this.set(e,r.target.value)}
+      >
         ${t.map(([r,s])=>l`<option value=${r} ?selected=${r===o}>${this.t(s)}</option>`)}
       </select>
     </label>`}styleSelect(e,n,t,o){return Ae((this.building??this.plan)?.settings.styles_custom),l`<label class="field"
       >${this.t(n)}
-      <select @change=${r=>this.set(e,r.target.value||void 0)}>
+      <select
+        @change=${r=>this.set(e,r.target.value||void 0)}
+      >
         ${Re(r=>this.t(r),t,o)}
       </select>
     </label>`}toggle(e,n,t){let o=this.value[e];return l`<label class="toggle">
-      <input type="checkbox" .checked=${o} @change=${r=>this.set(e,r.target.checked)} />
-      <span>${this.t(n)}${t?l`<small>${this.t(t)}</small>`:u}</span>
+      <input
+        type="checkbox"
+        .checked=${o}
+        @change=${r=>this.set(e,r.target.checked)}
+      />
+      <span
+        >${this.t(n)}${t?l`<small>${this.t(t)}</small>`:u}</span
+      >
     </label>`}renderStartRoom(){let e=this.value,n=e.floor?this._floors.filter(o=>o.id===e.floor):this._floors,t=n.flatMap(o=>o.rooms.map(r=>({id:r.id,name:n.length>1?`${o.name} \xB7 ${r.name}`:r.name})));return l`<label class="field wide"
       >${this.t("card_room")}
-      <select @change=${o=>this.set("room",o.target.value||void 0)}>
-        <option value="" ?selected=${!e.room}>${this.t("card_room_none")}</option>
+      <select
+        @change=${o=>this.set("room",o.target.value||void 0)}
+      >
+        <option value="" ?selected=${!e.room}>
+          ${this.t("card_room_none")}
+        </option>
         ${t.map(o=>l`<option value=${o.id} ?selected=${o.id===e.room}>${o.name}</option>`)}
         ${e.room&&!t.some(o=>o.id===e.room)?l`<option value=${e.room} selected>${e.room}</option>`:u}
       </select>
@@ -62,28 +83,47 @@ var I=globalThis,D=I.ShadowRoot&&(I.ShadyCSS===void 0||I.ShadyCSS.nativeShadow)&
       <span>${this.t("card_rooms")}</span>
       <small>${this.t("card_rooms_hint")}</small>
       ${this._floors.length>1?l`<div class="tabs">
-            ${this._floors.map(c=>l`<button type="button" aria-pressed=${c.id===o?.id} @click=${()=>this._mapFloor=c.id}>${c.name}</button>`)}
-          </div>`:u}
-      ${o?l`<svg class="map" viewBox=${p.join(" ")} role="group" aria-label=${this.t("card_rooms")}>
-            ${o.rooms.filter(c=>c.points.length>=3).map(c=>{let[h,g]=m(c.points),k=n.has(c.id);return Se`<g class=${`room ${k?"on":""} ${c.outdoor?"out":""}`} @click=${()=>t(c.id)}>
+              ${this._floors.map(c=>l`<button type="button" aria-pressed=${c.id===o?.id} @click=${()=>this._mapFloor=c.id}>${c.name}</button>`)}
+            </div>`:u}
+      ${o?l`<svg
+              class="map"
+              viewBox=${p.join(" ")}
+              role="group"
+              aria-label=${this.t("card_rooms")}
+            >
+              ${o.rooms.filter(c=>c.points.length>=3).map(c=>{let[h,g]=m(c.points),k=n.has(c.id);return Se`<g class=${`room ${k?"on":""} ${c.outdoor?"out":""}`} @click=${()=>t(c.id)}>
                   <polygon points=${c.points.map(Fe=>Fe.join(",")).join(" ")}></polygon>
                   <text x=${h} y=${g} font-size=${Math.max(p[2],p[3])/32}>${c.name}</text>
                 </g>`})}
-          </svg>`:u}
+            </svg>`:u}
       <div class="checks">
         ${this._floors.flatMap(c=>c.rooms.map(h=>l`<label class="check"
-              ><input type="checkbox" .checked=${n.has(h.id)} @change=${()=>t(h.id)} />${this._floors.length>1?`${c.name} \xB7 `:""}${h.name}</label
-            >`))}
+                ><input
+                  type="checkbox"
+                  .checked=${n.has(h.id)}
+                  @change=${()=>t(h.id)}
+                />${this._floors.length>1?`${c.name} \xB7 `:""}${h.name}</label
+              >`))}
       </div>
       ${n.size?l`<label class="toggle">
-            <input type="checkbox" .checked=${e.rooms_lock===!1} @change=${c=>this.set("rooms_lock",c.target.checked?!1:void 0)} />
-            <span>${this.t("card_rooms_leave")}<small>${this.t("card_rooms_leave_hint")}</small></span>
-          </label>`:u}
+              <input
+                type="checkbox"
+                .checked=${e.rooms_lock===!1}
+                @change=${c=>this.set("rooms_lock",c.target.checked?!1:void 0)}
+              />
+              <span
+                >${this.t("card_rooms_leave")}<small
+                  >${this.t("card_rooms_leave_hint")}</small
+                ></span
+              >
+            </label>`:u}
     </div>`}renderTimeTravel(){let e=this.value,n=[[60,this.t("tt_speed",{s:"1 min"})],[360,this.t("tt_speed",{s:"10 s"})],[900,this.t("tt_speed",{s:"4 s"})],[3600,this.t("tt_speed",{s:"1 s"})],...e.time_travel_range==="7d"?[[14400,this.t("card_tt_speed_day")]]:[]];return l`<div class="grid">
       ${this.select("time_travel_range","card_tt_range",[["24h","card_tt_range_24h"],["7d","card_tt_range_7d"]],e.time_travel_range)}
       <label class="field"
         >${this.t("card_tt_speed")}
-        <select @change=${t=>this.set("time_travel_speed",Number(t.target.value))}>
+        <select
+          @change=${t=>this.set("time_travel_speed",Number(t.target.value))}
+        >
           ${n.map(([t,o])=>l`<option value=${t} ?selected=${t===e.time_travel_speed}>${o}</option>`)}
         </select>
       </label>
@@ -96,7 +136,13 @@ var I=globalThis,D=I.ShadowRoot&&(I.ShadyCSS===void 0||I.ShadyCSS.nativeShadow)&
         <span>${this.t(s)}<small>${this.t(a)}</small></span>
       </label>`;return l`<h3>${this.t("card_for")}</h3>
       <div class="purpose">
-        <button type="button" aria-pressed=${!n} @click=${()=>this.set("phone",void 0)}>🖥 ${this.t("card_for_large")}</button>
+        <button
+          type="button"
+          aria-pressed=${!n}
+          @click=${()=>this.set("phone",void 0)}
+        >
+          🖥 ${this.t("card_for_large")}
+        </button>
         <button
           type="button"
           aria-pressed=${n}
@@ -105,292 +151,484 @@ var I=globalThis,D=I.ShadowRoot&&(I.ShadyCSS===void 0||I.ShadyCSS.nativeShadow)&
           📱 ${this.t("card_for_phone")}
         </button>
       </div>
-      <p class="hint">${this.t(n?"card_for_phone_hint":"card_for_large_hint")}</p>
+      <p class="hint">
+        ${this.t(n?"card_for_phone_hint":"card_for_large_hint")}
+      </p>
       ${n?l`<h3>${this.t("card_section_phone")}</h3>
-            ${o("rooms","card_phone_rooms","card_phone_rooms_hint")} ${o("covers","card_phone_covers","card_phone_covers_hint")}
-            ${o("favorites","card_phone_favorites","card_phone_favorites_hint")}
-            ${[0,1].map(r=>this.renderPlace(r))}
-            <p class="hint">${this.t("card_phone_place_hint")}</p>
-            <label class="toggle">
-              <input type="checkbox" .checked=${e.phone_solo===!0} @change=${r=>this.set("phone_solo",r.target.checked||void 0)} />
-              <span>${this.t("nav_solo")}<small>${this.t("card_phone_solo_hint")}</small></span>
-            </label>
-            <label class="toggle">
-              <input type="checkbox" .checked=${e.phone_start==="now"} @change=${r=>this.set("phone_start",r.target.checked?"now":void 0)} />
-              <span>${this.t("card_phone_start_now")}<small>${this.t("card_phone_start_now_hint")}</small></span>
-            </label>`:u}`}renderPlace(e){let n=[...this._config.phone_places??this.templateOptions.phone_places??[]],t=n[e];if(e>0&&!n[e-1])return u;let o=s=>{s?n[e]=s:n.splice(e,1),this.set("phone_places",n.length?n:void 0)},r=Object.keys(this.hass?.states??{}).filter(s=>/^(scene|script)\./.test(s)).sort();return l`<div class="grid place">
+              ${o("rooms","card_phone_rooms","card_phone_rooms_hint")}
+              ${o("covers","card_phone_covers","card_phone_covers_hint")}
+              ${o("favorites","card_phone_favorites","card_phone_favorites_hint")}
+              ${[0,1].map(r=>this.renderPlace(r))}
+              <p class="hint">${this.t("card_phone_place_hint")}</p>
+              <label class="toggle">
+                <input
+                  type="checkbox"
+                  .checked=${e.phone_solo===!0}
+                  @change=${r=>this.set("phone_solo",r.target.checked||void 0)}
+                />
+                <span
+                  >${this.t("nav_solo")}<small
+                    >${this.t("card_phone_solo_hint")}</small
+                  ></span
+                >
+              </label>
+              <label class="toggle">
+                <input
+                  type="checkbox"
+                  .checked=${e.phone_start==="now"}
+                  @change=${r=>this.set("phone_start",r.target.checked?"now":void 0)}
+                />
+                <span
+                  >${this.t("card_phone_start_now")}<small
+                    >${this.t("card_phone_start_now_hint")}</small
+                  ></span
+                >
+              </label>`:u}`}renderPlace(e){let n=[...this._config.phone_places??this.templateOptions.phone_places??[]],t=n[e];if(e>0&&!n[e-1])return u;let o=s=>{s?n[e]=s:n.splice(e,1),this.set("phone_places",n.length?n:void 0)},r=Object.keys(this.hass?.states??{}).filter(s=>/^(scene|script)\./.test(s)).sort();return l`<div class="grid place">
       <label class="field"
         >${this.t("card_phone_place",{n:e+1})}
         <select
           @change=${s=>{let a=s.target.value;o(a?{kind:a,name:t?.name,icon:t?.icon,...a==="action"?{entity:r[0]}:a==="link"?{path:"/lovelace/0"}:{}}:null)}}
         >
-          <option value="" ?selected=${!t}>${this.t("card_phone_place_none")}</option>
+          <option value="" ?selected=${!t}>
+            ${this.t("card_phone_place_none")}
+          </option>
           ${["lights","climate","action","link"].map(s=>l`<option value=${s} ?selected=${t?.kind===s}>${this.t(`card_phone_place_${s}`)}</option>`)}
         </select>
       </label>
       ${t?l`<label class="field"
-              >${this.t("card_phone_place_name")}
-              <input type="text" maxlength="24" .value=${t.name??""} @change=${s=>o({...t,name:s.target.value.trim()||void 0})} />
-            </label>
-            <label class="field"
-              >${this.t("card_phone_place_icon")}
-              <input type="text" maxlength="4" placeholder="💡" .value=${t.icon??""} @change=${s=>o({...t,icon:s.target.value.trim()||void 0})} />
-            </label>
-            ${t.kind==="action"?l`<label class="field"
-                  >${this.t("card_phone_place_entity")}
-                  <select @change=${s=>o({...t,entity:s.target.value})}>
-                    ${t.entity&&!r.includes(t.entity)?l`<option value=${t.entity} selected>${t.entity}</option>`:u}
-                    ${r.map(s=>l`<option value=${s} ?selected=${s===t.entity}>${this.hass?.states[s]?.attributes.friendly_name??s}</option>`)}
-                  </select>
-                </label>`:t.kind==="link"?l`<label class="field"
-                    >${this.t("card_phone_place_path")}
-                    <input
-                      type="text"
-                      placeholder="/lovelace/energie"
-                      .value=${t.path??""}
-                      @change=${s=>{let a=s.target.value.trim();/^\/[^/]/.test(a)&&o({...t,path:a})}}
-                    />
-                  </label>`:u}`:u}
+                >${this.t("card_phone_place_name")}
+                <input
+                  type="text"
+                  maxlength="24"
+                  .value=${t.name??""}
+                  @change=${s=>o({...t,name:s.target.value.trim()||void 0})}
+                />
+              </label>
+              <label class="field"
+                >${this.t("card_phone_place_icon")}
+                <input
+                  type="text"
+                  maxlength="4"
+                  placeholder="💡"
+                  .value=${t.icon??""}
+                  @change=${s=>o({...t,icon:s.target.value.trim()||void 0})}
+                />
+              </label>
+              ${t.kind==="action"?l`<label class="field"
+                      >${this.t("card_phone_place_entity")}
+                      <select
+                        @change=${s=>o({...t,entity:s.target.value})}
+                      >
+                        ${t.entity&&!r.includes(t.entity)?l`<option value=${t.entity} selected>${t.entity}</option>`:u}
+                        ${r.map(s=>l`<option value=${s} ?selected=${s===t.entity}>${this.hass?.states[s]?.attributes.friendly_name??s}</option>`)}
+                      </select>
+                    </label>`:t.kind==="link"?l`<label class="field"
+                        >${this.t("card_phone_place_path")}
+                        <input
+                          type="text"
+                          placeholder="/lovelace/energie"
+                          .value=${t.path??""}
+                          @change=${s=>{let a=s.target.value.trim();/^\/[^/]/.test(a)&&o({...t,path:a})}}
+                        />
+                      </label>`:u}`:u}
     </div>`}renderThumbsToggle(){let e=!this._config.floor,n=this._config.floor_thumbs??e;return l`<label class="toggle">
       <input
         type="checkbox"
         .checked=${n}
         @change=${t=>{let o=t.target.checked,r={...this._config};o===e?delete r.floor_thumbs:r.floor_thumbs=o,this._config=r,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:r},bubbles:!0,composed:!0}))}}
       />
-      <span>${this.t("card_floor_thumbs")}<small>${this.t(this._config.floor?"card_floor_thumbs_hint_start":"card_floor_thumbs_hint")}</small></span>
+      <span
+        >${this.t("card_floor_thumbs")}<small
+          >${this.t(this._config.floor?"card_floor_thumbs_hint_start":"card_floor_thumbs_hint")}</small
+        ></span
+      >
     </label>`}renderControls(){let e=this._config.controls,n=!!e&&(e===!0||e.length>0),t=e===!0?[...H]:Array.isArray(e)?e:[],o=a=>this.set("controls",a.length===H.length?!0:a.length?a:void 0),r=this.value,s=[0,10,30,60,120];return l`<label class="toggle">
-        <input type="checkbox" .checked=${n} @change=${a=>this.set("controls",a.target.checked?!0:void 0)} />
-        <span>${this.t("card_controls")}<small>${this.t("card_controls_hint")}</small></span>
+        <input
+          type="checkbox"
+          .checked=${n}
+          @change=${a=>this.set("controls",a.target.checked?!0:void 0)}
+        />
+        <span
+          >${this.t("card_controls")}<small
+            >${this.t("card_controls_hint")}</small
+          ></span
+        >
       </label>
       <label class="toggle">
-        <input type="checkbox" .checked=${r.central} @change=${a=>this.set("central",a.target.checked?void 0:!1)} />
-        <span>${this.t("card_central")}<small>${this.t("card_central_hint")}</small></span>
+        <input
+          type="checkbox"
+          .checked=${r.central}
+          @change=${a=>this.set("central",a.target.checked?void 0:!1)}
+        />
+        <span
+          >${this.t("card_central")}<small
+            >${this.t("card_central_hint")}</small
+          ></span
+        >
       </label>
       ${!P.includes("fun_pets")||A()?l`<label class="toggle">
-            <input type="checkbox" .checked=${r.pets} @change=${a=>this.set("pets",a.target.checked?void 0:!1)} />
-            <span>${this.t("card_pets")}<small>${this.t("card_pets_hint")}</small></span>
-          </label>`:u}
+              <input
+                type="checkbox"
+                .checked=${r.pets}
+                @change=${a=>this.set("pets",a.target.checked?void 0:!1)}
+              />
+              <span
+                >${this.t("card_pets")}<small
+                  >${this.t("card_pets_hint")}</small
+                ></span
+              >
+            </label>`:u}
       ${!P.includes("fun_halloween")||A()?l`<label class="toggle">
-            <input type="checkbox" .checked=${r.ghost} @change=${a=>this.set("ghost",a.target.checked?void 0:!1)} />
-            <span>${this.t("card_ghost")}<small>${this.t("card_ghost_hint")}</small></span>
-          </label>`:u}
+              <input
+                type="checkbox"
+                .checked=${r.ghost}
+                @change=${a=>this.set("ghost",a.target.checked?void 0:!1)}
+              />
+              <span
+                >${this.t("card_ghost")}<small
+                  >${this.t("card_ghost_hint")}</small
+                ></span
+              >
+            </label>`:u}
       <label class="toggle">
-        <input type="checkbox" .checked=${r.marker_names} @change=${a=>this.set("marker_names",a.target.checked?!0:void 0)} />
-        <span>${this.t("card_marker_names")}<small>${this.t("card_marker_names_hint")}</small></span>
+        <input
+          type="checkbox"
+          .checked=${r.marker_names}
+          @change=${a=>this.set("marker_names",a.target.checked?!0:void 0)}
+        />
+        <span
+          >${this.t("card_marker_names")}<small
+            >${this.t("card_marker_names_hint")}</small
+          ></span
+        >
       </label>
       <label class="toggle">
-        <input type="checkbox" .checked=${r.view_only} @change=${a=>this.set("view_only",a.target.checked?!0:void 0)} />
-        <span>${this.t("card_view_only")}<small>${this.t("card_view_only_hint")}</small></span>
+        <input
+          type="checkbox"
+          .checked=${r.view_only}
+          @change=${a=>this.set("view_only",a.target.checked?!0:void 0)}
+        />
+        <span
+          >${this.t("card_view_only")}<small
+            >${this.t("card_view_only_hint")}</small
+          ></span
+        >
       </label>
       <label class="toggle">
-        <input type="checkbox" .checked=${r.controls_hidden} @change=${a=>this.set("controls_hidden",a.target.checked?!0:void 0)} />
-        <span>${this.t("card_controls_hidden")}<small>${this.t("card_controls_hidden_hint")}</small></span>
+        <input
+          type="checkbox"
+          .checked=${r.controls_hidden}
+          @change=${a=>this.set("controls_hidden",a.target.checked?!0:void 0)}
+        />
+        <span
+          >${this.t("card_controls_hidden")}<small
+            >${this.t("card_controls_hidden_hint")}</small
+          ></span
+        >
       </label>
       <label class="field"
         >${this.t("card_controls_hide_after")}
-        <select @change=${a=>this.set("controls_hide_after",Number(a.target.value)||void 0)}>
+        <select
+          @change=${a=>this.set("controls_hide_after",Number(a.target.value)||void 0)}
+        >
           ${s.map(a=>l`<option value=${a} ?selected=${r.controls_hide_after===a}>${a?this.t("card_hide_after_s",{n:a}):this.t("card_idle_off")}</option>`)}
         </select>
       </label>
       ${n?l`<div class="sub">
-            ${H.map(a=>l`<label class="chip">
-                <input
-                  type="checkbox"
-                  .checked=${t.includes(a)}
-                  @change=${d=>o(d.target.checked?H.filter(p=>p===a||t.includes(p)):t.filter(p=>p!==a))}
-                />
-                ${this.t(`card_control_${a}`)}
-              </label>`)}
-          </div>`:u}`}renderKiosk(){let e=this.value,n=e.night==="off"||e.night==="sun"?e.night:"time",t=[0,1,2,5,10];return l`<h3>${this.t("card_section_kiosk")}</h3>
+              ${H.map(a=>l`<label class="chip">
+                    <input
+                      type="checkbox"
+                      .checked=${t.includes(a)}
+                      @change=${d=>o(d.target.checked?H.filter(p=>p===a||t.includes(p)):t.filter(p=>p!==a))}
+                    />
+                    ${this.t(`card_control_${a}`)}
+                  </label>`)}
+            </div>`:u}`}renderKiosk(){let e=this.value,n=e.night==="off"||e.night==="sun"?e.night:"time",t=[0,1,2,5,10];return l`<h3>${this.t("card_section_kiosk")}</h3>
       <div class="grid">
         <label class="field"
           >${this.t("card_idle_return")}
-          <select @change=${o=>this.set("idle_return",Number(o.target.value)||void 0)}>
+          <select
+            @change=${o=>this.set("idle_return",Number(o.target.value)||void 0)}
+          >
             ${t.map(o=>l`<option value=${o*60} ?selected=${e.idle_return===o*60}>${o?this.t("card_idle_min",{n:o}):this.t("card_idle_off")}</option>`)}
           </select>
         </label>
         <label class="field"
           >${this.t("card_night")}
-          <select @change=${o=>this.set("night",{off:void 0,sun:"sun",time:"22:00-06:00"}[o.target.value])}>
-            <option value="off" ?selected=${n==="off"}>${this.t("card_night_off")}</option>
-            <option value="sun" ?selected=${n==="sun"}>${this.t("card_night_sun")}</option>
-            <option value="time" ?selected=${n==="time"}>${this.t("card_night_time")}</option>
+          <select
+            @change=${o=>this.set("night",{off:void 0,sun:"sun",time:"22:00-06:00"}[o.target.value])}
+          >
+            <option value="off" ?selected=${n==="off"}>
+              ${this.t("card_night_off")}
+            </option>
+            <option value="sun" ?selected=${n==="sun"}>
+              ${this.t("card_night_sun")}
+            </option>
+            <option value="time" ?selected=${n==="time"}>
+              ${this.t("card_night_time")}
+            </option>
           </select>
         </label>
         ${n==="time"?l`<label class="field wide"
-              >${this.t("card_night_range")}
-              <input
-                type="text"
-                pattern="\\d{1,2}:\\d{2}-\\d{1,2}:\\d{2}"
-                placeholder="22:00-06:00"
-                .value=${e.night}
-                @change=${o=>this.set("night",o.target.value.trim()||void 0)}
-              />
-            </label>`:u}
+                >${this.t("card_night_range")}
+                <input
+                  type="text"
+                  pattern="\\d{1,2}:\\d{2}-\\d{1,2}:\\d{2}"
+                  placeholder="22:00-06:00"
+                  .value=${e.night}
+                  @change=${o=>this.set("night",o.target.value.trim()||void 0)}
+                />
+              </label>`:u}
       </div>
       <p class="hint">${this.t("card_idle_hint")}</p>
       ${this.toggle("idle_orbit","card_idle_orbit","card_idle_orbit_hint")}
       <div class="grid">
         <label class="field wide"
           >${this.t("card_dashboard")}
-          <input type="text" placeholder="/lovelace/home" .value=${e.dashboard??""} @change=${o=>this.set("dashboard",o.target.value.trim()||void 0)} />
+          <input
+            type="text"
+            placeholder="/lovelace/home"
+            .value=${e.dashboard??""}
+            @change=${o=>this.set("dashboard",o.target.value.trim()||void 0)}
+          />
         </label>
         <label class="field wide"
           >${this.t("card_dashboard_label")}
-          <input type="text" .value=${e.dashboard_label??""} @change=${o=>this.set("dashboard_label",o.target.value.trim()||void 0)} />
+          <input
+            type="text"
+            .value=${e.dashboard_label??""}
+            @change=${o=>this.set("dashboard_label",o.target.value.trim()||void 0)}
+          />
         </label>
       </div>
       <p class="hint">${this.t("card_dashboard_hint")}</p>`}renderFeatures(){let e=this.value,n=Object.keys(this.hass?.states??{}).filter(t=>t.startsWith("weather.")).sort();return l`<h3>${this.t("card_section_features")}</h3>
-      ${this.toggle("alerts","card_alerts","card_alerts_hint")} ${this.toggle("alert_jump","card_alert_jump","card_alert_jump_hint")}
+      ${this.toggle("alerts","card_alerts","card_alerts_hint")}
+      ${this.toggle("alert_jump","card_alert_jump","card_alert_jump_hint")}
       ${this.toggle("director","card_director","card_director_hint")}
       ${this.toggle("voice","card_voice","card_voice_hint")}
       <div class="grid">
         <label class="field wide"
           >${this.t("screen_name")}
-          <input type="text" placeholder=${this.t("screen_name_placeholder")} .value=${e.screen??""} @change=${t=>this.set("screen",t.target.value.trim()||void 0)} />
+          <input
+            type="text"
+            placeholder=${this.t("screen_name_placeholder")}
+            .value=${e.screen??""}
+            @change=${t=>this.set("screen",t.target.value.trim()||void 0)}
+          />
         </label>
       </div>
       <p class="hint">${this.t("screen_name_hint")}</p>
       <div class="grid">
         <label class="field wide"
           >${this.t("card_voice_area")}
-          <select @change=${t=>this.set("voice_area",t.target.value||void 0)}>
-            <option value="" ?selected=${!e.voice_area}>${this.t("card_voice_area_none")}</option>
-            ${Object.values(this.hass?.areas??{}).sort((t,o)=>t.name.localeCompare(o.name)).map(t=>l`<option value=${t.area_id} ?selected=${t.area_id===e.voice_area}>${t.name}</option>`)}
+          <select
+            @change=${t=>this.set("voice_area",t.target.value||void 0)}
+          >
+            <option value="" ?selected=${!e.voice_area}>
+              ${this.t("card_voice_area_none")}
+            </option>
+            ${Object.values(this.hass?.areas??{}).sort((t,o)=>t.name.localeCompare(o.name)).map(t=>l`<option
+                    value=${t.area_id}
+                    ?selected=${t.area_id===e.voice_area}
+                  >
+                    ${t.name}
+                  </option>`)}
             ${e.voice_area&&!this.hass?.areas?.[e.voice_area]?l`<option value=${e.voice_area} selected>${e.voice_area}</option>`:u}
           </select></label
         >
       </div>
       <p class="hint">${this.t("card_voice_area_hint")}</p>
       ${this.toggle("scenes","card_scenes","card_scenes_hint")}
-      ${this.toggle("motion_trail","card_motion_trail","card_motion_trail_hint")} ${this.toggle("camera_wall","card_camera_wall","card_camera_wall_hint")}
+      ${this.toggle("motion_trail","card_motion_trail","card_motion_trail_hint")}
+      ${this.toggle("camera_wall","card_camera_wall","card_camera_wall_hint")}
       ${this.toggle("time_travel","card_time_travel","card_time_travel_hint")}
       ${e.time_travel?this.renderTimeTravel():u}
       ${!P.includes("household")||A()?this.toggle("household_card","card_household","card_household_hint"):u}
       ${this.toggle("weather","card_weather","card_weather_hint")}
       ${e.weather!==!1?l`<div class="grid">
-            <label class="field wide"
-              >${this.t("weather_entity")}
-              <select @change=${t=>this.set("weather_entity",t.target.value||void 0)}>
-                <option value="" ?selected=${!e.weather_entity}>${this.t("card_weather_plan")}</option>
-                ${n.map(t=>l`<option value=${t} ?selected=${t===e.weather_entity}>${String(this.hass?.states[t]?.attributes.friendly_name??t)}</option>`)}
-              </select>
-            </label>
-          </div>`:u}
+              <label class="field wide"
+                >${this.t("weather_entity")}
+                <select
+                  @change=${t=>this.set("weather_entity",t.target.value||void 0)}
+                >
+                  <option value="" ?selected=${!e.weather_entity}>
+                    ${this.t("card_weather_plan")}
+                  </option>
+                  ${n.map(t=>l`<option value=${t} ?selected=${t===e.weather_entity}>${String(this.hass?.states[t]?.attributes.friendly_name??t)}</option>`)}
+                </select>
+              </label>
+            </div>`:u}
       <p class="hint">${this.t("card_pro_hint")}</p>`}render(){if(this.hass&&!ae(this.hass.language))return u;let e=this.value,n=e.flows===void 0?"switch":e.flows?"on":"off",t=e.holograms===void 0?"switch":e.holograms?"on":"off";if(!this.embedded&&e.template)return l`${this.renderPlan()}${this.renderTemplate()}`;let o=[["for","card_tab_for"],["view","card_section_view"],["show","card_section_show"],["features","card_section_features"],["kiosk","card_section_kiosk"]].filter(([a])=>a!=="kiosk"||!e.phone),r=o.some(([a])=>a===this._tab)?this._tab:"for",s=a=>!this.embedded||r===a;return l`
       ${this.embedded?u:l`${this.renderPlan()}${this.renderTemplate()}`}
       ${this.embedded?l`<div class="tabs" role="tablist">
-            ${o.map(([a,d])=>l`<button type="button" role="tab" aria-selected=${r===a} @click=${()=>this._tab=a}>${this.t(d)}</button>`)}
-          </div>`:u}
+              ${o.map(([a,d])=>l`<button type="button" role="tab" aria-selected=${r===a} @click=${()=>this._tab=a}>${this.t(d)}</button>`)}
+            </div>`:u}
       <section ?hidden=${!s("for")}>${this.renderPurpose()}</section>
       <section ?hidden=${!s("view")}>
-      <h3>${this.t("card_section_view")}</h3>
-      <div class="grid">
-        <label class="field wide"
-          >${this.t("card_floor")}
-          <select @change=${a=>this.set("floor",a.target.value||void 0)}>
-            <option value="" ?selected=${!e.floor}>${this.t("card_floor_house")}</option>
-            ${this._floors.map(a=>l`<option value=${a.id} ?selected=${a.id===e.floor}>${a.name}</option>`)}
-            ${e.floor&&!this._floors.some(a=>a.id===e.floor)?l`<option value=${e.floor} selected>${e.floor}</option>`:u}
-          </select>
-        </label>
-        ${this.renderStartRoom()}
-        ${this.renderRooms()}
-        <label class="field"
-          >${this.t("card_size")}
-          <select @change=${a=>this.set("fill",a.target.value==="fill")}>
-            <option value="fixed" ?selected=${!e.fill}>${this.t("card_size_fixed")}</option>
-            <option value="fill" ?selected=${e.fill}>${this.t("card_size_fill")}</option>
-          </select>
-        </label>
-        <label class="field" ?hidden=${e.fill}
-          >${this.t("card_height")}
-          <input
-            type="number"
-            min="150"
-            max="2000"
-            step="10"
-            .value=${String(e.height)}
-            @change=${a=>{let d=Math.round(Number(a.target.value));d>100&&this.set("height",d)}}
-          />
-        </label>
-        ${this.styleSelect("theme","style",e.theme??"neon",{auto:!0,house:!0})}
-        ${e.theme&&e.theme!=="house"&&e.theme!=="auto"?l`${this.styleSelect("theme_evening","theme_evening",this._config.theme_evening??"",{none:!0})}
-              ${this.styleSelect("theme_night","theme_night",this._config.theme_night??"",{none:!0})}
-              <p class="hint">${this.t("theme_schedule_hint")}</p>`:u}
-        <label class="field"
-          >${this.t("style_entity")}
-          <input
-            type="text"
-            placeholder="input_select.neonplan_stil"
-            .value=${this._config.style_entity??""}
-            @change=${a=>this.set("style_entity",a.target.value.trim()||void 0)}
-          />
-        </label>
-        ${this.styleSelect("zoom_style","zoom_style",this._config.zoom_style??"",{none:!0})}
-        ${this._config.zoom_style?l`<label class="field" title=${this.t("zoom_late_hint")}
-                >${this.t("zoom_late_early")} … ${this.t("zoom_late_late")}
-                <input type="range" min="0" max="100" step="10" .value=${String(this._config.zoom_late??50)}
-                  @change=${a=>{let d=Number(a.target.value);this.set("zoom_late",d===50?void 0:d)}} />
-              </label>
-              <label class="field" title=${this.t("zoom_scope_hint")}
-                >${this.t("zoom_scope_all")} / ${this.t("zoom_scope_room")}
-                <select @change=${a=>this.set("zoom_scope",a.target.value==="room"?"room":void 0)}>
-                  <option value="all" ?selected=${this._config.zoom_scope!=="room"}>${this.t("zoom_scope_all")}</option>
-                  <option value="room" ?selected=${this._config.zoom_scope==="room"}>${this.t("zoom_scope_room")}</option>
-                </select>
-              </label>
-              <p class="hint">${this.t("zoom_style_hint")}</p>`:u}
-        ${this.select("clock","clock",[["off","clock_off"],["tl","clock_tl"],["tr","clock_tr"],["bl","clock_bl"],["br","clock_br"]],e.clock??"off")}
-        ${this.select("prayers","m3d_prayers",[["off","m3d_prayers_off"],["next","m3d_prayers_next"],["all","m3d_prayers_all"]],e.prayers??"off")}
-        ${this.toggle("m3d_weather","m3d_weather")} ${this.toggle("m3d_cameras","m3d_cameras")}
-        <label class="field"
-          >${this.t("accent")}
-          <input type="color" .value=${this._config.accent??"#37e0ff"} @input=${a=>this.set("accent",a.target.value)} />
-          ${this._config.accent?l`<button type="button" class="link" @click=${()=>this.set("accent",void 0)}>${this.t("accent_reset")}</button>`:u}
-        </label>
-        ${this.select("walls","card_walls",[["auto","walls_auto"],["cut","walls_cut"]],e.walls)}
-        ${this.select("quality","quality",[["auto","quality_auto"],["low","quality_low"],["high","quality_high"]],e.quality)}
-        ${this.select("floor_stack","card_floor_stack",[["dim","floor_stack_dim"],["stacked","floor_stack_stacked"],["single","floor_stack_single"]],e.floor_stack)}
-      </div>
-      ${e.fill?l`<p class="hint">${this.t("card_fill_hint")}</p>`:u}
-      <p class="hint">${this.t("card_quality_hint")}</p>
+        <h3>${this.t("card_section_view")}</h3>
+        <div class="grid">
+          <label class="field wide"
+            >${this.t("card_floor")}
+            <select
+              @change=${a=>this.set("floor",a.target.value||void 0)}
+            >
+              <option value="" ?selected=${!e.floor}>
+                ${this.t("card_floor_house")}
+              </option>
+              ${this._floors.map(a=>l`<option value=${a.id} ?selected=${a.id===e.floor}>${a.name}</option>`)}
+              ${e.floor&&!this._floors.some(a=>a.id===e.floor)?l`<option value=${e.floor} selected>${e.floor}</option>`:u}
+            </select>
+          </label>
+          ${this.renderStartRoom()} ${this.renderRooms()}
+          <label class="field"
+            >${this.t("card_size")}
+            <select
+              @change=${a=>this.set("fill",a.target.value==="fill")}
+            >
+              <option value="fixed" ?selected=${!e.fill}>
+                ${this.t("card_size_fixed")}
+              </option>
+              <option value="fill" ?selected=${e.fill}>
+                ${this.t("card_size_fill")}
+              </option>
+            </select>
+          </label>
+          <label class="field" ?hidden=${e.fill}
+            >${this.t("card_height")}
+            <input
+              type="number"
+              min="150"
+              max="2000"
+              step="10"
+              .value=${String(e.height)}
+              @change=${a=>{let d=Math.round(Number(a.target.value));d>100&&this.set("height",d)}}
+            />
+          </label>
+          ${this.styleSelect("theme","style",e.theme??"neon",{auto:!0,house:!0})}
+          ${e.theme&&e.theme!=="house"&&e.theme!=="auto"?l`${this.styleSelect("theme_evening","theme_evening",this._config.theme_evening??"",{none:!0})}
+                  ${this.styleSelect("theme_night","theme_night",this._config.theme_night??"",{none:!0})}
+                  <p class="hint">${this.t("theme_schedule_hint")}</p>`:u}
+          <label class="field"
+            >${this.t("style_entity")}
+            <input
+              type="text"
+              placeholder="input_select.neonplan_stil"
+              .value=${this._config.style_entity??""}
+              @change=${a=>this.set("style_entity",a.target.value.trim()||void 0)}
+            />
+          </label>
+          ${this.styleSelect("zoom_style","zoom_style",this._config.zoom_style??"",{none:!0})}
+          ${this._config.zoom_style?l`<label class="field" title=${this.t("zoom_late_hint")}
+                    >${this.t("zoom_late_early")} … ${this.t("zoom_late_late")}
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="10"
+                      .value=${String(this._config.zoom_late??50)}
+                      @change=${a=>{let d=Number(a.target.value);this.set("zoom_late",d===50?void 0:d)}}
+                    />
+                  </label>
+                  <label class="field" title=${this.t("zoom_scope_hint")}
+                    >${this.t("zoom_scope_all")} / ${this.t("zoom_scope_room")}
+                    <select
+                      @change=${a=>this.set("zoom_scope",a.target.value==="room"?"room":void 0)}
+                    >
+                      <option
+                        value="all"
+                        ?selected=${this._config.zoom_scope!=="room"}
+                      >
+                        ${this.t("zoom_scope_all")}
+                      </option>
+                      <option
+                        value="room"
+                        ?selected=${this._config.zoom_scope==="room"}
+                      >
+                        ${this.t("zoom_scope_room")}
+                      </option>
+                    </select>
+                  </label>
+                  <p class="hint">${this.t("zoom_style_hint")}</p>`:u}
+          ${this.select("clock","clock",[["off","clock_off"],["tl","clock_tl"],["tr","clock_tr"],["bl","clock_bl"],["br","clock_br"]],e.clock??"off")}
+          ${this.select("prayers","m3d_prayers",[["off","m3d_prayers_off"],["next","m3d_prayers_next"],["all","m3d_prayers_all"]],e.prayers??"off")}
+          ${this.toggle("m3d_weather","m3d_weather")}
+          ${this.toggle("m3d_cameras","m3d_cameras")}
+          ${this.toggle("m3d_director","m3d_director")}
+          <label class="field"
+            >${this.t("accent")}
+            <input
+              type="color"
+              .value=${this._config.accent??"#37e0ff"}
+              @input=${a=>this.set("accent",a.target.value)}
+            />
+            ${this._config.accent?l`<button type="button" class="link" @click=${()=>this.set("accent",void 0)}>${this.t("accent_reset")}</button>`:u}
+          </label>
+          ${this.select("walls","card_walls",[["auto","walls_auto"],["cut","walls_cut"]],e.walls)}
+          ${this.select("quality","quality",[["auto","quality_auto"],["low","quality_low"],["high","quality_high"]],e.quality)}
+          ${this.select("floor_stack","card_floor_stack",[["dim","floor_stack_dim"],["stacked","floor_stack_stacked"],["single","floor_stack_single"]],e.floor_stack)}
+        </div>
+        ${e.fill?l`<p class="hint">${this.t("card_fill_hint")}</p>`:u}
+        <p class="hint">${this.t("card_quality_hint")}</p>
       </section>
       <section ?hidden=${!s("show")}>
-      <h3>${this.t("card_section_show")}</h3>
-      <div class="grid">
-        ${this.select("markers","markers",[["none","markers_none"],["room","markers_room"],["important","markers_important"],["all","markers_all"]],e.markers)}
-        ${this.select("marker_size","pin_size",[["small","pin_size_small"],["normal","pin_size_normal"],["large","pin_size_large"]],e.marker_size??"normal")}
-        ${this.select("heatmap","heatmap",[["none","heat_off"],["temperature","heat_temperature"],["humidity","heat_humidity"],["co2","heat_co2"],["pm25","heat_pm25"],["values","heat_values"]],e.heatmap)}
-        <label class="field wide"
-          >${this.t("flows")}
-          <select @change=${a=>{let d=a.target.value;this.set("flows",d==="switch"?void 0:d==="on")}}>
-            <option value="switch" ?selected=${n==="switch"}>${this.t("card_flows_switch")}</option>
-            <option value="on" ?selected=${n==="on"}>${this.t("card_flows_on")}</option>
-            <option value="off" ?selected=${n==="off"}>${this.t("card_flows_off")}</option>
-          </select>
-        </label>
-        <label class="field wide"
-          >${this.t("holos")}
-          <select @change=${a=>{let d=a.target.value;this.set("holograms",d==="switch"?void 0:d==="on")}}>
-            <option value="switch" ?selected=${t==="switch"}>${this.t("card_flows_switch")}</option>
-            <option value="on" ?selected=${t==="on"}>${this.t("card_flows_on")}</option>
-            <option value="off" ?selected=${t==="off"}>${this.t("card_flows_off")}</option>
-          </select>
-        </label>
-      </div>
-      ${e.phone?u:this.renderControls()}
-      ${this.toggle("angle_lock","angle_lock","angle_lock_hint")} ${this.toggle("keep_view","keep_view","keep_view_hint")}
-      ${e.phone?u:l`${this.toggle("walk","card_walk","card_walk_hint")}
-            <div class="grid">${this.select("controls_side","controls_side",[["left","controls_left"],["right","controls_right"]],e.controls_side)}</div>
-            ${this.renderThumbsToggle()}`}
-      ${this.toggle("room_names","card_room_names")}
-      ${(this.building??this.plan)?.settings.surroundings?this.toggle("surroundings","card_surroundings","card_surroundings_hint"):u}
-      ${this.toggle("energy","card_energy")} ${this.toggle("room_panel","card_room_panel","card_room_panel_hint")}
-      ${this.toggle("fullscreen_button","card_fullscreen_button","card_fullscreen_button_hint")}
-      ${this.toggle("explode","card_explode")} ${this.toggle("roof","card_roof","card_roof_hint")} ${this.toggle("roof_fade","card_roof_fade","card_roof_fade_hint")} ${this.toggle("plain","card_plain","plain_hint")}
-      ${!P.includes("room_bar")||A()?this.toggle("room_bar","card_room_bar","room_bar_hint"):u}
-      ${this.value.room_bar&&(!P.includes("room_bar")||A())?this.toggle("room_bar_favorites","card_room_bar_favorites","card_room_bar_favorites_hint"):u} ${this.toggle("stats","card_stats","card_stats_hint")}
+        <h3>${this.t("card_section_show")}</h3>
+        <div class="grid">
+          ${this.select("markers","markers",[["none","markers_none"],["room","markers_room"],["important","markers_important"],["all","markers_all"]],e.markers)}
+          ${this.select("marker_size","pin_size",[["small","pin_size_small"],["normal","pin_size_normal"],["large","pin_size_large"]],e.marker_size??"normal")}
+          ${this.select("heatmap","heatmap",[["none","heat_off"],["temperature","heat_temperature"],["humidity","heat_humidity"],["co2","heat_co2"],["pm25","heat_pm25"],["values","heat_values"]],e.heatmap)}
+          <label class="field wide"
+            >${this.t("flows")}
+            <select
+              @change=${a=>{let d=a.target.value;this.set("flows",d==="switch"?void 0:d==="on")}}
+            >
+              <option value="switch" ?selected=${n==="switch"}>
+                ${this.t("card_flows_switch")}
+              </option>
+              <option value="on" ?selected=${n==="on"}>
+                ${this.t("card_flows_on")}
+              </option>
+              <option value="off" ?selected=${n==="off"}>
+                ${this.t("card_flows_off")}
+              </option>
+            </select>
+          </label>
+          <label class="field wide"
+            >${this.t("holos")}
+            <select
+              @change=${a=>{let d=a.target.value;this.set("holograms",d==="switch"?void 0:d==="on")}}
+            >
+              <option value="switch" ?selected=${t==="switch"}>
+                ${this.t("card_flows_switch")}
+              </option>
+              <option value="on" ?selected=${t==="on"}>
+                ${this.t("card_flows_on")}
+              </option>
+              <option value="off" ?selected=${t==="off"}>
+                ${this.t("card_flows_off")}
+              </option>
+            </select>
+          </label>
+        </div>
+        ${e.phone?u:this.renderControls()}
+        ${this.toggle("angle_lock","angle_lock","angle_lock_hint")}
+        ${this.toggle("keep_view","keep_view","keep_view_hint")}
+        ${e.phone?u:l`${this.toggle("walk","card_walk","card_walk_hint")}
+                <div class="grid">
+                  ${this.select("controls_side","controls_side",[["left","controls_left"],["right","controls_right"]],e.controls_side)}
+                </div>
+                ${this.renderThumbsToggle()}`}
+        ${this.toggle("room_names","card_room_names")}
+        ${(this.building??this.plan)?.settings.surroundings?this.toggle("surroundings","card_surroundings","card_surroundings_hint"):u}
+        ${this.toggle("energy","card_energy")}
+        ${this.toggle("room_panel","card_room_panel","card_room_panel_hint")}
+        ${this.toggle("fullscreen_button","card_fullscreen_button","card_fullscreen_button_hint")}
+        ${this.toggle("explode","card_explode")}
+        ${this.toggle("roof","card_roof","card_roof_hint")}
+        ${this.toggle("roof_fade","card_roof_fade","card_roof_fade_hint")}
+        ${this.toggle("plain","card_plain","plain_hint")}
+        ${!P.includes("room_bar")||A()?this.toggle("room_bar","card_room_bar","room_bar_hint"):u}
+        ${this.value.room_bar&&(!P.includes("room_bar")||A())?this.toggle("room_bar_favorites","card_room_bar_favorites","card_room_bar_favorites_hint"):u}
+        ${this.toggle("stats","card_stats","card_stats_hint")}
       </section>
       <section ?hidden=${!s("features")}>${this.renderFeatures()}</section>
       <section ?hidden=${!s("kiosk")}>${this.renderKiosk()}</section>
@@ -545,7 +783,8 @@ var I=globalThis,D=I.ShadowRoot&&(I.ShadyCSS===void 0||I.ShadyCSS.nativeShadow)&
     input[type="text"]:focus {
       outline: none;
       border-color: var(--primary-color);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-color) 30%, transparent);
+      box-shadow: 0 0 0 2px
+        color-mix(in srgb, var(--primary-color) 30%, transparent);
     }
     /* the open list of a choice in the same colours as the field (else the browser's grey) */
     option,

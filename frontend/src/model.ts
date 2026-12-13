@@ -425,6 +425,12 @@ export interface Placement {
   reach?: number | null;
   /** Cameras: how far it looks down (degrees below the horizon; null = 20° on a wall, 65° as a dome). */
   tilt?: number | null;
+  /** Maison 3D cameras: the battery sensor (null = found on the camera's device, "none" = none). */
+  m3d_battery?: string | null;
+  /** Maison 3D cameras: the sensors whose detections show in front of it (null = its device's). */
+  m3d_detectors?: string[] | null;
+  /** Maison 3D cameras: its doorbell (null = a ringing sensor or doorbell event of its device, "none" = none). */
+  m3d_doorbell?: string | null;
   /** Ask before switching this device (3D tap, quick menu, room panel). */
   confirm?: boolean;
   /** Its marker in 3D: automatic (null), always shown, shown without watts, or hidden. */
@@ -787,6 +793,13 @@ export interface BuildingSettings extends StylePlan {
   state_color_closed?: string | null;
   /** Maison 3D: how solid the floors below the one shown stay (0.05 … 1, null = 0.22 as in NeonPlan). */
   below_opacity?: number | null;
+  /** Maison 3D: a camera's battery shows amber at or below "warn" and red at or below "low" (percent; null = 40 / 20). */
+  m3d_battery_warn?: number | null;
+  m3d_battery_low?: number | null;
+  /** Maison 3D director: flies to a camera when a doorbell rings / a camera sees a person; back after some seconds. */
+  m3d_director_ring?: boolean | null;
+  m3d_director_person?: boolean | null;
+  m3d_director_back?: number | null;
   /** Maison 3D: the floors above the one shown stay as a ghost of this opacity instead of flying away (null/0 = they fly away). */
   above_opacity?: number | null;
   /** Own styles: built-in ones adjusted and named (listed with the others everywhere). */

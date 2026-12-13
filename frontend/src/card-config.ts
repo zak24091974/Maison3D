@@ -68,7 +68,13 @@ export interface CardConfig {
   /** Fun pack "Halloween": the ghost floats through this card's house too (default on). */
   ghost?: boolean;
   /** Own buttons in the central menu (replace the ones set in the editor): label, icon, action, target, data (D143). */
-  buttons?: { label: string; icon?: string; action: "navigate" | "more_info" | "service" | "fire_dom_event"; target?: string; data?: Record<string, unknown> }[];
+  buttons?: {
+    label: string;
+    icon?: string;
+    action: "navigate" | "more_info" | "service" | "fire_dom_event";
+    target?: string;
+    data?: Record<string, unknown>;
+  }[];
   /**
    * An own tap and long press per device (by entity id) instead of the default: `{ tap: { action, target, data },
    * hold: … }` with the own buttons' actions, or "none" for a gesture that does nothing. Left out: the default (#1227).
@@ -102,6 +108,8 @@ export interface CardConfig {
   m3d_weather?: boolean;
   /** Maison 3D: our camera button – look through a placed camera with its live picture (default off). */
   m3d_cameras?: boolean;
+  /** Maison 3D: this card is the director's screen (doorbell, person) – needs m3d_cameras. */
+  m3d_director?: boolean;
   /** Accent colour for the neon look and the card's chips ("#rrggbb"); leave out for the stock cyan. */
   accent?: string;
   /** Energy values at the top (default true). */
@@ -182,7 +190,14 @@ export interface CardConfig {
   idle_orbit?: boolean;
 }
 
-export const CARD_CONTROLS = ["walls", "floors", "temperature", "humidity", "co2", "pm25"] as const;
+export const CARD_CONTROLS = [
+  "walls",
+  "floors",
+  "temperature",
+  "humidity",
+  "co2",
+  "pm25",
+] as const;
 export type CardControl = (typeof CARD_CONTROLS)[number];
 
 /** The template a card names, if the plan has it. */
@@ -190,26 +205,51 @@ export type CardControl = (typeof CARD_CONTROLS)[number];
  * Whether the screen itself is held upright – what the device tells, else the screen's own shape. Not the window's or
  * the card's: a keyboard pushing the page up or a split screen must not turn the house (#1228).
  */
-export function screenUpright(screen: { orientation?: { type?: string } | null; width?: number; height?: number } | null | undefined): boolean {
+export function screenUpright(
+  screen:
+    | {
+        orientation?: { type?: string } | null;
+        width?: number;
+        height?: number;
+      }
+    | null
+    | undefined,
+): boolean {
   const type = screen?.orientation?.type;
   if (typeof type === "string" && type) return type.startsWith("portrait");
   return (screen?.height ?? 0) > (screen?.width ?? 0);
 }
 
 /** The card's own start view: the upright one while the screen is held upright (if set), else `start_view`; null = the plan's. */
-export function cardStartView(c: Pick<CardConfig, "start_view" | "start_view_portrait"> | null | undefined, upright: boolean): StartView | null {
-  return (upright ? c?.start_view_portrait : undefined) ?? c?.start_view ?? null;
+export function cardStartView(
+  c: Pick<CardConfig, "start_view" | "start_view_portrait"> | null | undefined,
+  upright: boolean,
+): StartView | null {
+  return (
+    (upright ? c?.start_view_portrait : undefined) ?? c?.start_view ?? null
+  );
 }
 
-export function cardTemplate(b: Building | null | undefined, id: string | undefined): CardTemplate | undefined {
+export function cardTemplate(
+  b: Building | null | undefined,
+  id: string | undefined,
+): CardTemplate | undefined {
   const key = id?.trim();
   const list = b?.card_templates;
-  return key ? (list?.find((t) => t.id === key) ?? list?.find((t) => t.aliases?.includes(key))) : undefined;
+  return key
+    ? (list?.find((t) => t.id === key) ??
+        list?.find((t) => t.aliases?.includes(key)))
+    : undefined;
 }
 
 /** What belongs to the dashboard the card sits on, not to its template: its size (a card on a tablet's whole screen),
  * and the floor plan whose template it is. */
-export const CARD_OWN: readonly (keyof CardConfig)[] = ["fill", "height", "fullscreen_button", "plan"];
+export const CARD_OWN: readonly (keyof CardConfig)[] = [
+  "fill",
+  "height",
+  "fullscreen_button",
+  "plan",
+];
 
 /**
  * The options a card works with: a card that names a template shows the template – only its size comes from the
@@ -218,25 +258,44 @@ export const CARD_OWN: readonly (keyof CardConfig)[] = ["fill", "height", "fulls
  * screen name unless the template has one of its own (announcements, "here" in voice control). A card without a
  * template, or with one the plan does not have, keeps its YAML as it is.
  */
-export function effectiveConfig(yaml: CardConfig, b: Building | null | undefined): CardConfig {
+export function effectiveConfig(
+  yaml: CardConfig,
+  b: Building | null | undefined,
+): CardConfig {
   const tpl = cardTemplate(b, yaml.template);
   if (!tpl) return yaml;
-  const own = Object.fromEntries(CARD_OWN.filter((k) => yaml[k] !== undefined).map((k) => [k, yaml[k]]));
-  return { ...tpl.config, ...own, screen: tpl.config.screen || tpl.name, type: yaml.type, template: yaml.template } as CardConfig;
+  const own = Object.fromEntries(
+    CARD_OWN.filter((k) => yaml[k] !== undefined).map((k) => [k, yaml[k]]),
+  );
+  return {
+    ...tpl.config,
+    ...own,
+    screen: tpl.config.screen || tpl.name,
+    type: yaml.type,
+    template: yaml.template,
+  } as CardConfig;
 }
 
 /**
  * A template renamed: its id follows the new name (the YAML shown in the editor matches it), the old id stays as an
  * alias so a tablet already set up with it keeps working. Returns the template as it is then.
  */
-export function renameTemplate(list: readonly CardTemplate[], id: string, name: string): CardTemplate | undefined {
+export function renameTemplate(
+  list: readonly CardTemplate[],
+  id: string,
+  name: string,
+): CardTemplate | undefined {
   const tpl = list.find((t) => t.id === id);
   if (!tpl) return undefined;
   tpl.name = name;
-  const taken = list.filter((t) => t !== tpl).flatMap((t) => [t.id, ...(t.aliases ?? [])]);
+  const taken = list
+    .filter((t) => t !== tpl)
+    .flatMap((t) => [t.id, ...(t.aliases ?? [])]);
   const next = templateId(name, taken);
   if (next !== tpl.id) {
-    const aliases = [...(tpl.aliases ?? []), tpl.id].filter((a, i, all) => a !== next && all.indexOf(a) === i);
+    const aliases = [...(tpl.aliases ?? []), tpl.id].filter(
+      (a, i, all) => a !== next && all.indexOf(a) === i,
+    );
     tpl.id = next;
     tpl.aliases = aliases;
   }
@@ -249,11 +308,15 @@ export function workingConfig(tpl: CardTemplate): Partial<CardConfig> {
 }
 
 /** Options edited: live straight to the tablets, else into the draft (a draft equal to what they show is none). */
-export function editWorking(tpl: CardTemplate, config: Partial<CardConfig>): void {
+export function editWorking(
+  tpl: CardTemplate,
+  config: Partial<CardConfig>,
+): void {
   if (tpl.live !== false) {
     tpl.config = config;
     delete tpl.draft;
-  } else if (JSON.stringify(config) === JSON.stringify(tpl.config)) delete tpl.draft;
+  } else if (JSON.stringify(config) === JSON.stringify(tpl.config))
+    delete tpl.draft;
   else tpl.draft = config;
 }
 

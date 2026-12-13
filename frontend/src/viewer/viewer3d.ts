@@ -140,6 +140,8 @@ export interface DeviceMarker {
   name: string;
   /** Short state text, e.g. "60 %" or "21,5 °C". */
   text: string;
+  /** Maison 3D: a colour ring round the pin (a camera's battery running low, a trail spot), null = none. */
+  tone?: string | null;
   active: boolean;
   /** A motion, occupancy or presence sensor: while active its pin sends out waves instead of glowing like a lamp (#886). */
   sense?: boolean;
@@ -1171,6 +1173,13 @@ export class FloorplanViewer {
       if (pin.unavailable !== d.unavailable) {
         pin.unavailable = d.unavailable;
         el.classList.toggle("m3d-dev-na", d.unavailable);
+      }
+      const tone = d.tone ?? "";
+      if ((pin as { tone?: string }).tone !== tone) {
+        (pin as { tone?: string }).tone = tone;
+        el.classList.toggle("m3d-dev-tone", !!tone);
+        if (tone) el.style.setProperty("--m3d-tone", tone);
+        else el.style.removeProperty("--m3d-tone");
       }
       const glow = d.glow ? `rgb(${d.glow.color.map((c) => Math.round(c * 255)).join(", ")})` : "";
       if (pin.glow !== glow) {

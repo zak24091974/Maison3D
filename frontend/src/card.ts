@@ -11,10 +11,22 @@ import { OtherPlans } from "./plan-watch.ts";
 import "./components/room-bar.ts";
 import "./components/room-panel.ts";
 import "./components/view3d.ts";
-import { languageReady, loadLanguage, translate, type I18nKey } from "./i18n.ts";
+import {
+  languageReady,
+  loadLanguage,
+  translate,
+  type I18nKey,
+} from "./i18n.ts";
 import { controls, tokens } from "./styles.ts";
 import type { HomeAssistant } from "./types.ts";
-import { cardStartView, cardTemplate, effectiveConfig, screenUpright, type CardConfig, type CardControl } from "./card-config.ts";
+import {
+  cardStartView,
+  cardTemplate,
+  effectiveConfig,
+  screenUpright,
+  type CardConfig,
+  type CardControl,
+} from "./card-config.ts";
 import { nightActive, viewOnlyHass } from "./kiosk.ts";
 import { loadCardEditor } from "./load-card-editor.ts";
 import type { WallMode } from "./viewer/viewer3d.ts";
@@ -46,7 +58,7 @@ function inSectionsGrid(el: Element): boolean {
   let n: Element | null = el;
   for (let i = 0; n && i < 40; i++) {
     if (n.localName === "hui-grid-section") return true;
-    n = n.parentElement ?? ((n.getRootNode() as ShadowRoot).host ?? null);
+    n = n.parentElement ?? (n.getRootNode() as ShadowRoot).host ?? null;
   }
   return false;
 }
@@ -80,39 +92,39 @@ export class Floorplan3dCard extends LitElement {
 
   declare hass: HomeAssistant;
   /** The options the card works with: its template's from the plan with its own YAML on top (see effectiveConfig). */
-  private declare _config: CardConfig;
+  declare private _config: CardConfig;
   /** The card's own YAML, and the template it last applied (as text: a plan pushed again with it unchanged is no change). */
   private yaml: CardConfig | null = null;
   private appliedTemplate = "";
-  private declare _roomId: string | null;
+  declare private _roomId: string | null;
   /** One walks through the house: the room panel steps aside. */
-  private declare _walking: boolean;
+  declare private _walking: boolean;
   /** The phone view (card option `phone`): what it shows, and whether a room jumped into stands alone (per device). */
-  private declare _phoneMode: NowMode;
-  private declare _solo: boolean | null;
+  declare private _phoneMode: NowMode;
+  declare private _solo: boolean | null;
   /** The configured start room was applied once the building arrived. */
   private roomApplied = false;
   /** Floor chosen in the card (null: the house; undefined: none chosen, the configured floor applies). */
-  private declare _floorId: string | null | undefined;
+  declare private _floorId: string | null | undefined;
   /** Choices made with the card's own switches (null: as configured). */
-  private declare _walls: WallMode | null;
-  private declare _heat: HeatMode | null;
-  private declare _explode: boolean | null;
-  private declare _fullscreen: boolean;
+  declare private _walls: WallMode | null;
+  declare private _heat: HeatMode | null;
+  declare private _explode: boolean | null;
+  declare private _fullscreen: boolean;
   /** Full screen made by the card itself (no Fullscreen API): spread over the page. */
-  private declare _pseudoFull: boolean;
+  declare private _pseudoFull: boolean;
   /** The visible screen height and the card's distance from the page top (measured, #344). */
-  private declare _vh: number;
-  private declare _top: number | null;
-  private declare _cameraWall: boolean;
+  declare private _vh: number;
+  declare private _top: number | null;
+  declare private _cameraWall: boolean;
   /** Clean view: only the stage (card option controls_hidden, the eye, or the hide-after timer). */
-  private declare _clean: boolean;
+  declare private _clean: boolean;
   private cleanTimer: ReturnType<typeof setTimeout> | undefined;
   /** Kiosk: the night dimming is active; the screensaver turn runs (after an idle return). */
-  private declare _night: boolean;
-  private declare _orbit: boolean;
+  declare private _night: boolean;
+  declare private _orbit: boolean;
   /** The dashboard gives the card more room than its height (a sections grid cell: rows of 56 px plus their gaps). */
-  private declare _stretch: boolean;
+  declare private _stretch: boolean;
   private cellObserver: ResizeObserver | null = null;
   /** The floor and room of the card this one took over from, applied once the plan is there (#1386). */
   private carried: CardView | null = null;
@@ -175,11 +187,25 @@ export class Floorplan3dCard extends LitElement {
 
   /** Home Assistant as the card's parts get it: with view_only, one that switches nothing. */
   private get shownHass(): HomeAssistant {
-    return this._config?.view_only === true && this.hass ? viewOnlyHass(this.hass) : this.hass;
+    return this._config?.view_only === true && this.hass
+      ? viewOnlyHass(this.hass)
+      : this.hass;
   }
 
   private view3d() {
-    return this.shadowRoot?.querySelector("m3d-view3d") as (HTMLElement & { resetView(): void; lookThrough(entityId: string): void; historyEntities(): HistorySpec; proHint(f: Feature): void; roomSheets(roomId: string): { id: string; icon: string; title: string }[]; openRoomSheet(roomId: string, id: string): void; walkHere(): void }) | null;
+    return this.shadowRoot?.querySelector("m3d-view3d") as
+      | (HTMLElement & {
+          resetView(): void;
+          lookThrough(entityId: string): void;
+          historyEntities(): HistorySpec;
+          proHint(f: Feature): void;
+          roomSheets(
+            roomId: string,
+          ): { id: string; icon: string; title: string }[];
+          openRoomSheet(roomId: string, id: string): void;
+          walkHere(): void;
+        })
+      | null;
   }
 
   /** Time travel on or off; without the Pro add-on its hint shows. */
@@ -197,7 +223,15 @@ export class Floorplan3dCard extends LitElement {
     }
     this._cameraWall = false;
     const c = this._config;
-    this.tt.start({ live: this.hass, building: b, spec: view.historyEntities(), quality: c?.quality ?? "auto", speed: c?.time_travel_speed ?? null, range: c?.time_travel_range ?? null, t: (k, vars) => translate(this.hass, k as I18nKey, vars) });
+    this.tt.start({
+      live: this.hass,
+      building: b,
+      spec: view.historyEntities(),
+      quality: c?.quality ?? "auto",
+      speed: c?.time_travel_speed ?? null,
+      range: c?.time_travel_range ?? null,
+      t: (k, vars) => translate(this.hass, k as I18nKey, vars),
+    });
   }
 
   /** Esc leaves the time travel; any key counts as a touch. */
@@ -226,7 +260,9 @@ export class Floorplan3dCard extends LitElement {
   }
 
   private readonly onFullscreen = () => {
-    this._fullscreen = !!document.fullscreenElement && this.shadowRoot?.contains(document.fullscreenElement) === true;
+    this._fullscreen =
+      !!document.fullscreenElement &&
+      this.shadowRoot?.contains(document.fullscreenElement) === true;
     requestAnimationFrame(this.onViewport);
   };
 
@@ -235,7 +271,7 @@ export class Floorplan3dCard extends LitElement {
    * tablets (the HA app in landscape), and the dashboard header may be hidden (kiosk mode) – a black bar stayed (#344).
    */
   /** The screen is held upright: a card with `start_view_portrait` then starts from that view (#1228). */
-  private declare _upright: boolean;
+  declare private _upright: boolean;
 
   /** The start view the card gives the 3D view: its own (the upright one while the screen is held upright), else none. */
   private startView(c: CardConfig | null | undefined) {
@@ -260,24 +296,38 @@ export class Floorplan3dCard extends LitElement {
     super.connectedCallback();
     if (!this.preview) countView("card");
     // a new card put up by a dashboard rebuild carries on where the card it replaces was (#1386)
-    if (!this.hasUpdated && !this.preview && this.yaml) this.carried = carriedView(keptViews, JSON.stringify(this.yaml), Date.now());
+    if (!this.hasUpdated && !this.preview && this.yaml)
+      this.carried = carriedView(
+        keptViews,
+        JSON.stringify(this.yaml),
+        Date.now(),
+      );
     document.addEventListener("fullscreenchange", this.onFullscreen);
     window.addEventListener("resize", this.onViewport);
     window.visualViewport?.addEventListener("resize", this.onViewport);
-    globalThis.screen?.orientation?.addEventListener?.("change", this.onViewport);
+    globalThis.screen?.orientation?.addEventListener?.(
+      "change",
+      this.onViewport,
+    );
     requestAnimationFrame(this.onViewport);
     // the dashboard may still be laying out: measure once more a moment later
     setTimeout(this.onViewport, 600);
     // in a sections dashboard the card sits in a grid cell taller than its height: the house fills the cell (#926)
     this.cellObserver ??= new ResizeObserver(() => {
       const want = this._config?.height ?? 420;
-      const stretch = !this._config?.fill && this.clientHeight > want + 4 && inSectionsGrid(this);
+      const stretch =
+        !this._config?.fill &&
+        this.clientHeight > want + 4 &&
+        inSectionsGrid(this);
       if (stretch !== this._stretch) this._stretch = stretch;
     });
     this.cellObserver.observe(this);
     this.armIdle();
     // a time range for the night needs a look at the clock now and then
-    this.nightTimer = setInterval(() => (this._night = nightActive(this._config?.night, this.hass)), 60000);
+    this.nightTimer = setInterval(
+      () => (this._night = nightActive(this._config?.night, this.hass)),
+      60000,
+    );
   }
 
   disconnectedCallback(): void {
@@ -285,7 +335,10 @@ export class Floorplan3dCard extends LitElement {
     document.removeEventListener("fullscreenchange", this.onFullscreen);
     window.removeEventListener("resize", this.onViewport);
     window.visualViewport?.removeEventListener("resize", this.onViewport);
-    globalThis.screen?.orientation?.removeEventListener?.("change", this.onViewport);
+    globalThis.screen?.orientation?.removeEventListener?.(
+      "change",
+      this.onViewport,
+    );
     this.cellObserver?.disconnect();
     this.cellObserver = null;
     this.tt.stop();
@@ -296,7 +349,11 @@ export class Floorplan3dCard extends LitElement {
     // but not applied yet (the plan never came) is passed on as it was
     if (!this.preview && this.yaml && this.hasUpdated) {
       const view = this.carried ?? { floor: this._floorId, room: this._roomId };
-      keptViews.set(JSON.stringify(this.yaml), { floor: view.floor, room: view.room, at: Date.now() });
+      keptViews.set(JSON.stringify(this.yaml), {
+        floor: view.floor,
+        room: view.room,
+        at: Date.now(),
+      });
     }
   }
 
@@ -315,7 +372,8 @@ export class Floorplan3dCard extends LitElement {
       void document.exitFullscreen();
       return;
     }
-    const card = this.shadowRoot?.querySelector("ha-card") as (HTMLElement & { requestFullscreen?: () => Promise<void> }) | null;
+    const card = this.shadowRoot?.querySelector("ha-card") as
+      (HTMLElement & { requestFullscreen?: () => Promise<void> }) | null;
     const spread = () => {
       this._pseudoFull = true;
       this._fullscreen = true;
@@ -346,7 +404,8 @@ export class Floorplan3dCard extends LitElement {
   }
 
   setConfig(config: CardConfig): void {
-    if (config.height !== undefined && !(config.height > 100)) throw new Error("height must be a number of pixels above 100");
+    if (config.height !== undefined && !(config.height > 100))
+      throw new Error("height must be a number of pixels above 100");
     this.yaml = config;
     // the floor plan comes first: the template is looked up in it
     if (config.plan !== this.yamlPlan) {
@@ -355,7 +414,9 @@ export class Floorplan3dCard extends LitElement {
       this._floorId = undefined;
       this._roomId = null;
       // the property (`plan: site`) is the main plan with the buildings beside it
-      void this.data.switchPlan(config.plan === "site" ? MAIN_PLAN : (config.plan ?? null));
+      void this.data.switchPlan(
+        config.plan === "site" ? MAIN_PLAN : (config.plan ?? null),
+      );
     }
     this.appliedTemplate = this.templateKey();
     this.applyConfig(effectiveConfig(config, this.data.building));
@@ -371,7 +432,8 @@ export class Floorplan3dCard extends LitElement {
   private applyConfig(config: CardConfig, previous?: CardConfig): void {
     // a template changed in the editor: the card keeps where it is and starts over only in what changed (a clock
     // switched on does not send the tablet back to its start view)
-    const differs = (k: keyof CardConfig) => !previous || JSON.stringify(previous[k]) !== JSON.stringify(config[k]);
+    const differs = (k: keyof CardConfig) =>
+      !previous || JSON.stringify(previous[k]) !== JSON.stringify(config[k]);
     this._config = config;
     if (differs("floor")) this._floorId = undefined;
     if (differs("room") || differs("rooms")) this.roomApplied = false;
@@ -381,8 +443,10 @@ export class Floorplan3dCard extends LitElement {
     if (differs("explode")) this._explode = null;
     this._orbit = false;
     this._night = nightActive(config.night, this.hass);
-    if (differs("controls_hidden")) this._clean = config.controls_hidden === true;
-    if (differs("controls_hide_after") || differs("controls_hidden")) this.armClean();
+    if (differs("controls_hidden"))
+      this._clean = config.controls_hidden === true;
+    if (differs("controls_hide_after") || differs("controls_hidden"))
+      this.armClean();
     if (differs("idle_return") || differs("idle_orbit")) this.armIdle();
   }
 
@@ -391,7 +455,13 @@ export class Floorplan3dCard extends LitElement {
   }
 
   getGridOptions() {
-    return { columns: "full", rows: this._config?.fill ? 12 : Math.ceil((this._config?.height ?? 420) / 56), min_rows: 4 };
+    return {
+      columns: "full",
+      rows: this._config?.fill
+        ? 12
+        : Math.ceil((this._config?.height ?? 420) / 56),
+      min_rows: 4,
+    };
   }
 
   protected willUpdate(changed: PropertyValues): void {
@@ -400,7 +470,10 @@ export class Floorplan3dCard extends LitElement {
       const key = this.templateKey();
       if (key !== this.appliedTemplate) {
         this.appliedTemplate = key;
-        this.applyConfig(effectiveConfig(this.yaml, this.data.building), this._config);
+        this.applyConfig(
+          effectiveConfig(this.yaml, this.data.building),
+          this._config,
+        );
       }
     }
     // the card this one replaced: its floor and room, once the plan is there (and the template applied above)
@@ -408,16 +481,25 @@ export class Floorplan3dCard extends LitElement {
     if (this.carried && b) {
       const { floor, room } = this.carried;
       this.carried = null;
-      if (floor === null || floor === undefined || b.floors.some((f) => f.id === floor)) this._floorId = floor;
+      if (
+        floor === null ||
+        floor === undefined ||
+        b.floors.some((f) => f.id === floor)
+      )
+        this._floorId = floor;
       // a room closed on the old card stays closed (the configured start room is not opened again)
-      this._roomId = room && b.floors.some((f) => zonesOf(f).some((r) => r.id === room)) ? room : null;
+      this._roomId =
+        room && b.floors.some((f) => zonesOf(f).some((r) => r.id === room))
+          ? room
+          : null;
       this.roomApplied = true;
     }
     if (changed.has("hass") && this.hass) {
       this.data.setHass(this.hass);
       this.tt.session?.setLive(this.hass);
       // a language beyond German and English: its texts are fetched first, then everything renders
-      if (!languageReady(this.hass.language)) void loadLanguage(this.hass.language).then(() => this.requestUpdate());
+      if (!languageReady(this.hass.language))
+        void loadLanguage(this.hass.language).then(() => this.requestUpdate());
       const night = nightActive(this._config?.night, this.hass);
       if (night !== this._night) this._night = night;
     }
@@ -436,14 +518,18 @@ export class Floorplan3dCard extends LitElement {
   /** The floors with a room the card shows. */
   private get roomFloors(): string[] {
     const ids = new Set(this.shownRooms);
-    return (this.data.building?.floors ?? []).filter((f) => zonesOf(f).some((r) => ids.has(r.id))).map((f) => f.id);
+    return (this.data.building?.floors ?? [])
+      .filter((f) => zonesOf(f).some((r) => ids.has(r.id)))
+      .map((f) => f.id);
   }
 
   /** A card for one room opens it (its panel beside, its devices at hand); else the configured start room. */
   private homeRoom(): string | null {
     if (this._config?.room) return this._config.room;
     const shown = this.shownRooms;
-    return shown.length === 1 && this._config?.room_panel !== false ? shown[0] : null;
+    return shown.length === 1 && this._config?.room_panel !== false
+      ? shown[0]
+      : null;
   }
 
   /** Whether a room may be opened here (a locked card only opens its own). */
@@ -457,7 +543,8 @@ export class Floorplan3dCard extends LitElement {
     const rooms = this.shownRooms;
     if (!rooms.length) return b;
     const key = rooms.join(",");
-    if (this.roomsOf?.from !== b || this.roomsOf.key !== key) this.roomsOf = { from: b, key, to: roomsOnly(b, rooms) };
+    if (this.roomsOf?.from !== b || this.roomsOf.key !== key)
+      this.roomsOf = { from: b, key, to: roomsOnly(b, rooms) };
     return this.roomsOf.to;
   }
 
@@ -478,11 +565,23 @@ export class Floorplan3dCard extends LitElement {
   /** The floor shown now: the one chosen, else the configured one; a single floor is always shown. */
   private currentFloor(): string | null {
     const b = this.data.building;
-    const chosen = this._floorId === undefined ? (this._config?.floor ?? null) : this._floorId;
+    const chosen =
+      this._floorId === undefined
+        ? (this._config?.floor ?? null)
+        : this._floorId;
     // a card for some rooms: their floor (with rooms on several floors the house of them, or the one chosen)
     const rooms = this.roomFloors;
-    if (this.shownRooms.length) return rooms.length === 1 ? rooms[0] : chosen && rooms.includes(chosen) ? chosen : null;
-    return b && b.floors.length === 1 ? b.floors[0].id : b?.floors.some((f) => f.id === chosen) ? chosen : null;
+    if (this.shownRooms.length)
+      return rooms.length === 1
+        ? rooms[0]
+        : chosen && rooms.includes(chosen)
+          ? chosen
+          : null;
+    return b && b.floors.length === 1
+      ? b.floors[0].id
+      : b?.floors.some((f) => f.id === chosen)
+        ? chosen
+        : null;
   }
 
   private back(): void {
@@ -496,38 +595,67 @@ export class Floorplan3dCard extends LitElement {
   }
 
   protected updated(): void {
-    if (this.isSite && this.data.plans.length > 1) this.watch.watch(this.hass, this.data);
+    if (this.isSite && this.data.plans.length > 1)
+      this.watch.watch(this.hass, this.data);
     // the walk button steps aside for the card's own buttons at the top right, as wide as they really are: a
     // dashboard button with a long label ("Zum Energiefluss") reached over it (#1146)
-    const view = this.shadowRoot?.querySelector("m3d-view3d") as HTMLElement | null;
+    const view = this.shadowRoot?.querySelector(
+      "m3d-view3d",
+    ) as HTMLElement | null;
     if (view) {
-      const left = Math.min(...[...(this.shadowRoot?.querySelectorAll<HTMLElement>(".m3d-card-full") ?? [])].map((el) => el.offsetLeft), Infinity);
-      const right = Number.isFinite(left) ? Math.max(104, view.clientWidth - left + 8) : 104;
-      if (view.style.getPropertyValue("--m3d-walk-right") !== `${right}px`) view.style.setProperty("--m3d-walk-right", `${right}px`);
+      const left = Math.min(
+        ...[
+          ...(this.shadowRoot?.querySelectorAll<HTMLElement>(
+            ".m3d-card-full",
+          ) ?? []),
+        ].map((el) => el.offsetLeft),
+        Infinity,
+      );
+      const right = Number.isFinite(left)
+        ? Math.max(104, view.clientWidth - left + 8)
+        : 104;
+      if (view.style.getPropertyValue("--m3d-walk-right") !== `${right}px`)
+        view.style.setProperty("--m3d-walk-right", `${right}px`);
     }
   }
 
   protected render() {
     if (this.hass && !languageReady(this.hass.language)) return nothing;
-    const b = this.isSite ? (this.watch.site(this.data) ?? this.data.building) : this.data.building;
+    const b = this.isSite
+      ? (this.watch.site(this.data) ?? this.data.building)
+      : this.data.building;
     const height = this._config?.height ?? 420;
     const c = this._config;
     // the configured room opens once, when the building is there; the kiosk return brings it back
     const home = b ? this.homeRoom() : null;
     if (!this.roomApplied && b && home) {
       this.roomApplied = true;
-      if (b.floors.some((f) => zonesOf(f).some((r) => r.id === home))) this._roomId = home;
+      if (b.floors.some((f) => zonesOf(f).some((r) => r.id === home)))
+        this._roomId = home;
     }
     const rooms = this.shownRooms;
     // the room of a card for one room is where "here" means (unless the card names its own)
-    const roomArea = rooms.length === 1 ? (b?.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === rooms[0])?.area_id ?? null) : null;
+    const roomArea =
+      rooms.length === 1
+        ? (b?.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === rooms[0])
+            ?.area_id ?? null)
+        : null;
     // the configured floor is where the card starts; with floor pictures the user can switch
     const floorId = this.currentFloor();
     // the floor pictures have a house button of their own; a room with its panel has a close button
     const canGoBack =
-      (!!this._roomId && c?.room_panel === false) || (!this.thumbs && this.canSwitch && !this._roomId && !!floorId && (b?.floors.length ?? 0) > 1);
-    const shows = (x: CardControl) => c?.controls === true || (Array.isArray(c?.controls) && c.controls.includes(x));
-    const heats = (["temperature", "humidity", "co2", "pm25"] as const).filter((m) => shows(m));
+      (!!this._roomId && c?.room_panel === false) ||
+      (!this.thumbs &&
+        this.canSwitch &&
+        !this._roomId &&
+        !!floorId &&
+        (b?.floors.length ?? 0) > 1);
+    const shows = (x: CardControl) =>
+      c?.controls === true ||
+      (Array.isArray(c?.controls) && c.controls.includes(x));
+    const heats = (["temperature", "humidity", "co2", "pm25"] as const).filter(
+      (m) => shows(m),
+    );
     const walls = this._walls ?? c?.walls ?? "auto";
     const heat = this._heat ?? c?.heatmap ?? "none";
     const explode = this._explode ?? c?.explode ?? true;
@@ -544,238 +672,369 @@ export class Floorplan3dCard extends LitElement {
           ? "100%"
           : `${height}px`;
     // the bar of switches at the bottom (the back button belongs to it)
-    const bar = !!b && !this._clean && c?.phone !== true && (canGoBack || ((!!c?.controls || !!c?.time_travel) && !(this._roomId && c.room_panel !== false)));
+    const bar =
+      !!b &&
+      !this._clean &&
+      c?.phone !== true &&
+      (canGoBack ||
+        ((!!c?.controls || !!c?.time_travel) &&
+          !(this._roomId && c.room_panel !== false)));
     const tt = this.tt.active;
     // the room bar (room_bar: true): above the switches, it stays when the switches are hidden; not while
     // travelling in time or with a room panel open
-    const roomBar = !!b && !!c?.room_bar && c.phone !== true && released("room_bar") && !tt && !(this._roomId && c.room_panel !== false);
-    const eye = c?.controls_hidden !== undefined || (c?.controls_hide_after ?? 0) > 0;
+    const roomBar =
+      !!b &&
+      !!c?.room_bar &&
+      c.phone !== true &&
+      released("room_bar") &&
+      !tt &&
+      !(this._roomId && c.room_panel !== false);
+    const eye =
+      c?.controls_hidden !== undefined || (c?.controls_hide_after ?? 0) > 0;
     // the phone view brings its own bar: the card's switches, room bar and buttons make way
     const phone = c?.phone === true && !!b && !tt && !this._walking;
     const t = (k: Parameters<typeof translate>[1]) => translate(this.hass, k);
     const accent = /^#[0-9a-f]{6}$/i.test(c?.accent ?? "") ? c!.accent : null;
-    return html`<ha-card class="${this._night ? "m3d-night" : ""} ${this._pseudoFull ? "m3d-pseudo-full" : ""}" style=${accent ? `--m3d-accent:${accent}` : ""} @pointerdown=${this.touch} @keydown=${this.onKey} @wheel=${this.touch}>
-      <div class="m3d-card-body ${tt ? "m3d-tt" : ""} ${phone ? "m3d-phone" : ""}" style="height:${size}">
-        ${b && b.floors.some((f) => f.rooms.length)
-          ? html`<m3d-view3d
-              .hass=${this.tt.hass(this.shownHass)}
-              .replay=${this.tt.session?.replay ?? null}
-              .building=${b}
-              .planId=${this.isSite ? null : this.data.planId}
-              .noSave=${this.isSite}
-              .rooms=${c?.phone === true && (this._solo ?? c.phone_solo === true) && this._roomId ? [this._roomId] : rooms.length ? rooms : null}
-              .packs=${this.data.packs}
-              .floorId=${floorId}
-              .roomId=${this._roomId}
-              .wallMode=${walls}
-              .explode=${explode}
-              .keepRoof=${c?.roof_fade === false}
-              .plain=${c?.plain === true}
-              .surroundings=${c?.surroundings !== false}
-              .hideRoof=${c?.roof === false || rooms.length > 0}
-              .quality=${this._config?.quality ?? "auto"}
-              ?showStats=${this._config?.stats ?? false}
-              .markerMode=${this._config?.markers ?? "important"}
-              .pinSize=${this._config?.marker_size ?? "normal"}
-              .markerNames=${this._config?.marker_names === true}
-              .central=${this._config?.central !== false}
-              .walkable=${this._config?.walk !== false}
-              @walk-change=${(e: CustomEvent<{ walking: boolean }>) => (this._walking = e.detail.walking)}
-              .petsOn=${this._config?.pets !== false}
-              .ghostOn=${this._config?.ghost !== false}
-              .buttons=${this._config?.buttons?.map((b, i) => ({ id: `card_${i}`, ...b })) ?? null}
-              .deviceActions=${this._config?.device_actions ?? null}
-              .heatMode=${heat}
-              .theme=${this._config?.theme ?? "neon"}
-              .zoomStyle=${this._config?.zoom_style ?? null}
-              .zoomLate=${this._config?.zoom_late ?? null}
-              .zoomScope=${this._config?.zoom_scope ?? null}
-              .themeEvening=${this._config?.theme_evening ?? null}
-              .themeNight=${this._config?.theme_night ?? null}
-              .styleEntity=${this._config?.style_entity ?? null}
-              .clock=${this._config?.clock ?? null}
-              .prayers=${this._config?.prayers ?? null}
-              .prayerEntities=${this._config?.prayer_entities ?? null}
-              .m3dWeather=${this._config?.m3d_weather ?? false}
-              .m3dWeatherEntity=${this._config?.weather_entity ?? null}
-              .m3dCameras=${this._config?.m3d_cameras ?? false}
-              .accent=${this._config?.accent ?? null}
-              .showEnergy=${this._config?.energy ?? true}
-              .flows=${this._config?.flows ?? null}
-              .holograms=${this._config?.holograms ?? null}
-              .floorThumbs=${this.thumbs}
-              .roomLabels=${c?.room_names !== false}
-              .controlsRight=${c?.controls_side === "right"}
-              .keepView=${c?.keep_view === true}
-              .angleLock=${c?.angle_lock === true}
-              .floorStack=${c?.floor_stack ?? "dim"}
-              .panelOpen=${!!this._roomId && c?.room_panel !== false}
-              .alerts=${c?.alerts !== false}
-              .householdCard=${c?.household_card !== false}
-              .alertJump=${!!c?.alert_jump}
-              .director=${!!c?.director}
-              .voice=${!!c?.voice}
-              .screen=${c?.screen?.trim() || null}
-              .template=${c?.template?.trim() || null}
-              .viewKind=${this.preview ? "preview" : "card"}
-              .voiceArea=${c?.voice_area?.trim() || roomArea}
-              @open-extensions=${() => this.openDashboard("/maison3d?tab=extensions")}
-              .scenes=${c?.scenes !== false}
-              ?trail=${!!c?.motion_trail}
-              .cameraWall=${this._cameraWall && !tt}
-              @camera-wall-close=${() => (this._cameraWall = false)}
-              @camera-wall-open=${() => (this._cameraWall = true)}
-              .clean=${this._clean || phone}
-              .cleanButton=${eye && !phone}
-              @status-change=${() => phone && setTimeout(() => (this.shadowRoot?.querySelector("m3d-phone-shell") as Fp3dPhoneShell | null)?.requestUpdate(), 0)}
-              @clean-toggle=${() => {
-                this._clean = !this._clean;
-                if (!this._clean) this.armClean();
-                else clearTimeout(this.cleanTimer);
-              }}
-              .weather=${c?.weather !== false}
-              .weatherEntityId=${c?.weather_entity ?? null}
-              .dimmed=${this._night}
-              .autoOrbit=${this._orbit}
-              .startView=${this.startView(c)}
-              style=${tt ? `--m3d-bottom-inset: ${bar ? "calc(52px + var(--m3d-tt-h))" : "var(--m3d-tt-h)"}` : bar ? "--m3d-bottom-inset: 52px" : ""}
-              @room-tap=${(e: CustomEvent<{ floorId: string; roomId: string | null }>) => {
-                // in the house view (or on another floor) a tap first opens the whole floor; the floor as it is now,
-                // not as rendered: a jump switches the floor and opens the room 60 ms later, before a slow tablet
-                // has drawn again (#784)
-                if (!this.allowed(e.detail.roomId)) return;
-                if (this.canSwitch && (b?.floors.length ?? 0) > 1 && e.detail.floorId && this.currentFloor() !== e.detail.floorId) {
-                  if (this.roomsLocked && !this.roomFloors.includes(e.detail.floorId)) return;
+    return html`<ha-card
+      class="${this._night ? "m3d-night" : ""} ${this._pseudoFull ? "m3d-pseudo-full" : ""}"
+      style=${accent ? `--m3d-accent:${accent}` : ""}
+      @pointerdown=${this.touch}
+      @keydown=${this.onKey}
+      @wheel=${this.touch}
+    >
+      <div
+        class="m3d-card-body ${tt ? "m3d-tt" : ""} ${phone ? "m3d-phone" : ""}"
+        style="height:${size}"
+      >
+        ${
+          b && b.floors.some((f) => f.rooms.length)
+            ? html`<m3d-view3d
+                .hass=${this.tt.hass(this.shownHass)}
+                .replay=${this.tt.session?.replay ?? null}
+                .building=${b}
+                .planId=${this.isSite ? null : this.data.planId}
+                .noSave=${this.isSite}
+                .rooms=${c?.phone === true && (this._solo ?? c.phone_solo === true) && this._roomId ? [this._roomId] : rooms.length ? rooms : null}
+                .packs=${this.data.packs}
+                .floorId=${floorId}
+                .roomId=${this._roomId}
+                .wallMode=${walls}
+                .explode=${explode}
+                .keepRoof=${c?.roof_fade === false}
+                .plain=${c?.plain === true}
+                .surroundings=${c?.surroundings !== false}
+                .hideRoof=${c?.roof === false || rooms.length > 0}
+                .quality=${this._config?.quality ?? "auto"}
+                ?showStats=${this._config?.stats ?? false}
+                .markerMode=${this._config?.markers ?? "important"}
+                .pinSize=${this._config?.marker_size ?? "normal"}
+                .markerNames=${this._config?.marker_names === true}
+                .central=${this._config?.central !== false}
+                .walkable=${this._config?.walk !== false}
+                @walk-change=${(e: CustomEvent<{ walking: boolean }>) => (this._walking = e.detail.walking)}
+                .petsOn=${this._config?.pets !== false}
+                .ghostOn=${this._config?.ghost !== false}
+                .buttons=${this._config?.buttons?.map((b, i) => ({ id: `card_${i}`, ...b })) ?? null}
+                .deviceActions=${this._config?.device_actions ?? null}
+                .heatMode=${heat}
+                .theme=${this._config?.theme ?? "neon"}
+                .zoomStyle=${this._config?.zoom_style ?? null}
+                .zoomLate=${this._config?.zoom_late ?? null}
+                .zoomScope=${this._config?.zoom_scope ?? null}
+                .themeEvening=${this._config?.theme_evening ?? null}
+                .themeNight=${this._config?.theme_night ?? null}
+                .styleEntity=${this._config?.style_entity ?? null}
+                .clock=${this._config?.clock ?? null}
+                .prayers=${this._config?.prayers ?? null}
+                .prayerEntities=${this._config?.prayer_entities ?? null}
+                .m3dWeather=${this._config?.m3d_weather ?? false}
+                .m3dWeatherEntity=${this._config?.weather_entity ?? null}
+                .m3dCameras=${this._config?.m3d_cameras ?? false}
+                .m3dDirector=${this._config?.m3d_director ?? false}
+                .accent=${this._config?.accent ?? null}
+                .showEnergy=${this._config?.energy ?? true}
+                .flows=${this._config?.flows ?? null}
+                .holograms=${this._config?.holograms ?? null}
+                .floorThumbs=${this.thumbs}
+                .roomLabels=${c?.room_names !== false}
+                .controlsRight=${c?.controls_side === "right"}
+                .keepView=${c?.keep_view === true}
+                .angleLock=${c?.angle_lock === true}
+                .floorStack=${c?.floor_stack ?? "dim"}
+                .panelOpen=${!!this._roomId && c?.room_panel !== false}
+                .alerts=${c?.alerts !== false}
+                .householdCard=${c?.household_card !== false}
+                .alertJump=${!!c?.alert_jump}
+                .director=${!!c?.director}
+                .voice=${!!c?.voice}
+                .screen=${c?.screen?.trim() || null}
+                .template=${c?.template?.trim() || null}
+                .viewKind=${this.preview ? "preview" : "card"}
+                .voiceArea=${c?.voice_area?.trim() || roomArea}
+                @open-extensions=${() => this.openDashboard("/maison3d?tab=extensions")}
+                .scenes=${c?.scenes !== false}
+                ?trail=${!!c?.motion_trail}
+                .cameraWall=${this._cameraWall && !tt}
+                @camera-wall-close=${() => (this._cameraWall = false)}
+                @camera-wall-open=${() => (this._cameraWall = true)}
+                .clean=${this._clean || phone}
+                .cleanButton=${eye && !phone}
+                @status-change=${() => phone && setTimeout(() => (this.shadowRoot?.querySelector("m3d-phone-shell") as Fp3dPhoneShell | null)?.requestUpdate(), 0)}
+                @clean-toggle=${() => {
+                  this._clean = !this._clean;
+                  if (!this._clean) this.armClean();
+                  else clearTimeout(this.cleanTimer);
+                }}
+                .weather=${c?.weather !== false}
+                .weatherEntityId=${c?.weather_entity ?? null}
+                .dimmed=${this._night}
+                .autoOrbit=${this._orbit}
+                .startView=${this.startView(c)}
+                style=${tt ? `--m3d-bottom-inset: ${bar ? "calc(52px + var(--m3d-tt-h))" : "var(--m3d-tt-h)"}` : bar ? "--m3d-bottom-inset: 52px" : ""}
+                @room-tap=${(
+                  e: CustomEvent<{ floorId: string; roomId: string | null }>,
+                ) => {
+                  // in the house view (or on another floor) a tap first opens the whole floor; the floor as it is now,
+                  // not as rendered: a jump switches the floor and opens the room 60 ms later, before a slow tablet
+                  // has drawn again (#784)
+                  if (!this.allowed(e.detail.roomId)) return;
+                  if (
+                    this.canSwitch &&
+                    (b?.floors.length ?? 0) > 1 &&
+                    e.detail.floorId &&
+                    this.currentFloor() !== e.detail.floorId
+                  ) {
+                    if (
+                      this.roomsLocked &&
+                      !this.roomFloors.includes(e.detail.floorId)
+                    )
+                      return;
+                    this._floorId = e.detail.floorId;
+                    this._roomId = null;
+                    return;
+                  }
+                  if (!e.detail.roomId) return;
+                  this._roomId =
+                    e.detail.roomId === this._roomId ? null : e.detail.roomId;
+                }}
+                @floor-tap=${(e: CustomEvent<{ floorId: string | null }>) => {
+                  if (
+                    this.roomsLocked &&
+                    e.detail.floorId &&
+                    !this.roomFloors.includes(e.detail.floorId)
+                  )
+                    return;
                   this._floorId = e.detail.floorId;
                   this._roomId = null;
-                  return;
-                }
-                if (!e.detail.roomId) return;
-                this._roomId = e.detail.roomId === this._roomId ? null : e.detail.roomId;
-              }}
-              @floor-tap=${(e: CustomEvent<{ floorId: string | null }>) => {
-                if (this.roomsLocked && e.detail.floorId && !this.roomFloors.includes(e.detail.floorId)) return;
-                this._floorId = e.detail.floorId;
-                this._roomId = null;
-              }}
-              @back=${() => this.back()}
-            ></m3d-view3d>`
-          : html`<p class="m3d-card-msg">${this.data.error ?? (b ? translate(this.hass, "no_building") : translate(this.hass, "loading"))}</p>`}
+                }}
+                @back=${() => this.back()}
+              ></m3d-view3d>`
+            : html`<p class="m3d-card-msg">
+                ${this.data.error ?? (b ? translate(this.hass, "no_building") : translate(this.hass, "loading"))}
+              </p>`
+        }
         ${b && c?.template && !cardTemplate(b, c.template) ? html`<div class="m3d-card-tpl-missing">${translate(this.hass, "card_template_missing", { name: c.template })}</div>` : nothing}
-        ${roomBar
-          ? html`<m3d-room-bar
-              class="m3d-card-room-bar"
-              style="bottom:${bar ? 54 : 8}px"
-              .hass=${this.shownHass}
-              .building=${this.shownBuilding(b)}
-              .floorId=${floorId}
-              .roomId=${this._roomId}
-              ?favorites=${c?.room_bar_favorites === true}
-              @room-pick=${(e: CustomEvent<{ floorId: string; roomId: string }>) => {
-                if (!this.allowed(e.detail.roomId)) return;
-                // straight into the room; on another floor only where the card may switch floors
-                if (e.detail.floorId !== this.currentFloor()) {
-                  if (!this.canSwitch) return;
-                  this._floorId = e.detail.floorId;
+        ${
+          roomBar
+            ? html`<m3d-room-bar
+                class="m3d-card-room-bar"
+                style="bottom:${bar ? 54 : 8}px"
+                .hass=${this.shownHass}
+                .building=${this.shownBuilding(b)}
+                .floorId=${floorId}
+                .roomId=${this._roomId}
+                ?favorites=${c?.room_bar_favorites === true}
+                @room-pick=${(
+                  e: CustomEvent<{ floorId: string; roomId: string }>,
+                ) => {
+                  if (!this.allowed(e.detail.roomId)) return;
+                  // straight into the room; on another floor only where the card may switch floors
+                  if (e.detail.floorId !== this.currentFloor()) {
+                    if (!this.canSwitch) return;
+                    this._floorId = e.detail.floorId;
+                  }
+                  this._roomId =
+                    e.detail.roomId === this._roomId ? null : e.detail.roomId;
+                }}
+              ></m3d-room-bar>`
+            : nothing
+        }
+        ${
+          this._roomId &&
+          b &&
+          this._config?.room_panel !== false &&
+          !this._walking &&
+          !(phone && this._phoneMode === "check")
+            ? html`<m3d-room-panel
+                ?walk=${this._config?.walk !== false}
+                @walk-here=${() => this.view3d()?.walkHere()}
+                @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
+                class="m3d-card-panel"
+                ?collapsible=${phone}
+                .hass=${this.tt.hass(this.shownHass)}
+                ?readOnly=${tt || c?.view_only === true}
+                .room=${b.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === this._roomId) ?? null}
+                .floor=${b.floors.find((f) => zonesOf(f).some((r) => r.id === this._roomId)) ?? null}
+                .building=${b}
+                .confirmEntities=${confirmEntities(this.hass, b.floors, b.settings.roof?.windows)}
+                .sheets=${this._roomId ? (this.view3d()?.roomSheets(this._roomId) ?? null) : null}
+                @sheet-open=${(e: CustomEvent<{ id: string }>) => this._roomId && this.view3d()?.openRoomSheet(this._roomId, e.detail.id)}
+                @close=${() => (this._roomId = null)}
+              ></m3d-room-panel>`
+            : nothing
+        }
+        ${
+          phone && b
+            ? html`<m3d-phone-shell
+                .hass=${this.shownHass}
+                .building=${b}
+                .view=${() => this.view3d() as unknown as PhoneView | null}
+                .floorId=${this._floorId ?? null}
+                .roomId=${this._roomId}
+                .solo=${this._solo ?? c?.phone_solo === true}
+                .hide=${c?.phone_hide ?? []}
+                .start=${c?.phone_start}
+                .places=${c?.phone_places}
+                @phone-link=${(e: CustomEvent<string>) => haNavigate(e.detail)}
+                .extras=${c?.dashboard ? [{ id: "dash", icon: "⌂", label: c.dashboard_label || c.dashboard }] : []}
+                .watts=${(w: number) => formatPower(this.hass, w)}
+                @phone-mode=${(e: CustomEvent<NowMode>) => (this._phoneMode = e.detail)}
+                @phone-room=${(
+                  e: CustomEvent<{
+                    floorId: string | null;
+                    roomId: string | null;
+                  }>,
+                ) => {
+                  if (!this.allowed(e.detail.roomId)) return;
+                  this._floorId =
+                    b.floors.length > 1 || e.detail.roomId
+                      ? e.detail.floorId
+                      : null;
+                  this._roomId = e.detail.roomId;
+                }}
+                @phone-solo=${(e: CustomEvent<boolean>) => {
+                  this._solo = e.detail;
+                  try {
+                    localStorage.setItem(
+                      "maison3d.phone_solo",
+                      this._solo ? "1" : "0",
+                    );
+                  } catch {
+                    // not remembered
+                  }
+                }}
+                @phone-more=${(e: CustomEvent<string>) => e.detail === "dash" && c?.dashboard && haNavigate(c.dashboard)}
+              ></m3d-phone-shell>`
+            : nothing
+        }
+        ${
+          bar && b
+            ? html`<div class="m3d-card-controls">
+                ${canGoBack ? html`<button class="m3d-chip" @click=${() => this.back()}>${t("back")}</button>` : nothing}
+                ${
+                  c?.time_travel
+                    ? html`<button
+                        class="m3d-chip m3d-tt-chip"
+                        aria-pressed=${tt}
+                        title=${t("tt_hint")}
+                        @click=${() => this.toggleTimeTravel()}
+                      >
+                        ${hasFeature("time_travel") ? "⏪" : "🔒"}
+                        ${t("tt_chip")}
+                      </button>`
+                    : nothing
                 }
-                this._roomId = e.detail.roomId === this._roomId ? null : e.detail.roomId;
-              }}
-            ></m3d-room-bar>`
-          : nothing}
-        ${this._roomId && b && this._config?.room_panel !== false && !this._walking && !(phone && this._phoneMode === "check")
-          ? html`<m3d-room-panel
-              ?walk=${this._config?.walk !== false}
-              @walk-here=${() => this.view3d()?.walkHere()}
-              @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
-              class="m3d-card-panel"
-              ?collapsible=${phone}
-              .hass=${this.tt.hass(this.shownHass)}
-              ?readOnly=${tt || c?.view_only === true}
-              .room=${b.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === this._roomId) ?? null}
-              .floor=${b.floors.find((f) => zonesOf(f).some((r) => r.id === this._roomId)) ?? null}
-              .building=${b}
-              .confirmEntities=${confirmEntities(this.hass, b.floors, b.settings.roof?.windows)}
-              .sheets=${this._roomId ? (this.view3d()?.roomSheets(this._roomId) ?? null) : null}
-              @sheet-open=${(e: CustomEvent<{ id: string }>) => this._roomId && this.view3d()?.openRoomSheet(this._roomId, e.detail.id)}
-              @close=${() => (this._roomId = null)}
-            ></m3d-room-panel>`
-          : nothing}
-        ${phone && b
-          ? html`<m3d-phone-shell
-              .hass=${this.shownHass}
-              .building=${b}
-              .view=${() => this.view3d() as unknown as PhoneView | null}
-              .floorId=${this._floorId ?? null}
-              .roomId=${this._roomId}
-              .solo=${this._solo ?? c?.phone_solo === true}
-              .hide=${c?.phone_hide ?? []}
-              .start=${c?.phone_start}
-              .places=${c?.phone_places}
-              @phone-link=${(e: CustomEvent<string>) => haNavigate(e.detail)}
-              .extras=${c?.dashboard ? [{ id: "dash", icon: "⌂", label: c.dashboard_label || c.dashboard }] : []}
-              .watts=${(w: number) => formatPower(this.hass, w)}
-              @phone-mode=${(e: CustomEvent<NowMode>) => (this._phoneMode = e.detail)}
-              @phone-room=${(e: CustomEvent<{ floorId: string | null; roomId: string | null }>) => {
-                if (!this.allowed(e.detail.roomId)) return;
-                this._floorId = b.floors.length > 1 || e.detail.roomId ? e.detail.floorId : null;
-                this._roomId = e.detail.roomId;
-              }}
-              @phone-solo=${(e: CustomEvent<boolean>) => {
-                this._solo = e.detail;
-                try {
-                  localStorage.setItem("maison3d.phone_solo", this._solo ? "1" : "0");
-                } catch {
-                  // not remembered
+                ${c?.camera_wall ? html`<button class="m3d-chip" aria-pressed=${this._cameraWall} title=${t("camera_wall_hint")} @click=${() => (this._cameraWall = !this._cameraWall)}>${t("cameras_short")}</button>` : nothing}
+                ${
+                  shows("walls")
+                    ? html`<div class="m3d-seg">
+                        <button
+                          aria-pressed=${walls === "auto"}
+                          @click=${() => this.setWalls("auto")}
+                        >
+                          ${t("walls_auto")}
+                        </button>
+                        <button
+                          aria-pressed=${walls === "cut"}
+                          @click=${() => this.setWalls("cut")}
+                        >
+                          ${t("walls_cut")}
+                        </button>
+                      </div>`
+                    : nothing
                 }
-              }}
-              @phone-more=${(e: CustomEvent<string>) => e.detail === "dash" && c?.dashboard && haNavigate(c.dashboard)}
-            ></m3d-phone-shell>`
-          : nothing}
-        ${bar && b
-          ? html`<div class="m3d-card-controls">
-              ${canGoBack ? html`<button class="m3d-chip" @click=${() => this.back()}>${t("back")}</button>` : nothing}
-              ${c?.time_travel
-                ? html`<button class="m3d-chip m3d-tt-chip" aria-pressed=${tt} title=${t("tt_hint")} @click=${() => this.toggleTimeTravel()}>
-                    ${hasFeature("time_travel") ? "⏪" : "🔒"} ${t("tt_chip")}
-                  </button>`
-                : nothing}
-              ${c?.camera_wall ? html`<button class="m3d-chip" aria-pressed=${this._cameraWall} title=${t("camera_wall_hint")} @click=${() => (this._cameraWall = !this._cameraWall)}>${t("cameras_short")}</button>` : nothing}
-              ${shows("walls")
-                ? html`<div class="m3d-seg">
-                    <button aria-pressed=${walls === "auto"} @click=${() => this.setWalls("auto")}>${t("walls_auto")}</button>
-                    <button aria-pressed=${walls === "cut"} @click=${() => this.setWalls("cut")}>${t("walls_cut")}</button>
-                  </div>`
-                : nothing}
-              ${shows("floors") && b.floors.length > 1 && !floorId
-                ? html`<div class="m3d-seg">
-                    <button aria-pressed=${explode} @click=${() => (this._explode = true)}>${t("floors_apart")}</button>
-                    <button aria-pressed=${!explode} @click=${() => (this._explode = false)}>${t("floors_stacked")}</button>
-                  </div>`
-                : nothing}
-              ${heats.length
-                ? html`<div class="m3d-seg" role="group" aria-label=${t("heatmap")}>
-                    ${(["none", ...heats] as HeatMode[]).map(
-                      (m) =>
-                        html`<button aria-pressed=${heat === m} @click=${() => (this._heat = m)}>
-                          ${t(m === "none" ? "heat_off" : (`heat_short_${m}` as Parameters<typeof translate>[1]))}
-                        </button>`,
-                    )}
-                  </div>`
-                : nothing}
-            </div>`
-          : nothing}
+                ${
+                  shows("floors") && b.floors.length > 1 && !floorId
+                    ? html`<div class="m3d-seg">
+                        <button
+                          aria-pressed=${explode}
+                          @click=${() => (this._explode = true)}
+                        >
+                          ${t("floors_apart")}
+                        </button>
+                        <button
+                          aria-pressed=${!explode}
+                          @click=${() => (this._explode = false)}
+                        >
+                          ${t("floors_stacked")}
+                        </button>
+                      </div>`
+                    : nothing
+                }
+                ${
+                  heats.length
+                    ? html`<div
+                        class="m3d-seg"
+                        role="group"
+                        aria-label=${t("heatmap")}
+                      >
+                        ${(["none", ...heats] as HeatMode[]).map(
+                          (m) =>
+                            html`<button
+                              aria-pressed=${heat === m}
+                              @click=${() => (this._heat = m)}
+                            >
+                              ${t(m === "none" ? "heat_off" : (`heat_short_${m}` as Parameters<typeof translate>[1]))}
+                            </button>`,
+                        )}
+                      </div>`
+                    : nothing
+                }
+              </div>`
+            : nothing
+        }
         ${this.tt.session ? html`<m3d-time-bar .session=${this.tt.session}></m3d-time-bar>` : nothing}
         ${/* in full screen the button stays, whatever the card hides by itself: it is the way back (#1261) */ ""}
-        ${c?.fullscreen_button && (!this._clean || this._fullscreen) && (!phone || this._fullscreen) && !(this._roomId && c.room_panel !== false)
-          ? html`<button class="m3d-card-full" title=${t(this._fullscreen ? "fullscreen_exit" : "fullscreen")} aria-label=${t(this._fullscreen ? "fullscreen_exit" : "fullscreen")} @click=${() => this.toggleFullscreen()}>
-              ${this._fullscreen ? "✕" : "⛶"}
-            </button>`
-          : nothing}
-        ${c?.dashboard && !this._clean && !phone && !(this._roomId && c.room_panel !== false)
-          ? html`<button class="m3d-card-full m3d-card-dash ${c.fullscreen_button ? "m3d-card-dash-2" : ""}" title=${c.dashboard_label || c.dashboard} aria-label=${c.dashboard_label || c.dashboard} @click=${() => this.openDashboard(c.dashboard!)}>
-              ${c.dashboard_label ? html`<span>${c.dashboard_label}</span>` : "⌂"}
-            </button>`
-          : nothing}
+        ${
+          c?.fullscreen_button &&
+          (!this._clean || this._fullscreen) &&
+          (!phone || this._fullscreen) &&
+          !(this._roomId && c.room_panel !== false)
+            ? html`<button
+                class="m3d-card-full"
+                title=${t(this._fullscreen ? "fullscreen_exit" : "fullscreen")}
+                aria-label=${t(this._fullscreen ? "fullscreen_exit" : "fullscreen")}
+                @click=${() => this.toggleFullscreen()}
+              >
+                ${this._fullscreen ? "✕" : "⛶"}
+              </button>`
+            : nothing
+        }
+        ${
+          c?.dashboard &&
+          !this._clean &&
+          !phone &&
+          !(this._roomId && c.room_panel !== false)
+            ? html`<button
+                class="m3d-card-full m3d-card-dash ${c.fullscreen_button ? "m3d-card-dash-2" : ""}"
+                title=${c.dashboard_label || c.dashboard}
+                aria-label=${c.dashboard_label || c.dashboard}
+                @click=${() => this.openDashboard(c.dashboard!)}
+              >
+                ${c.dashboard_label ? html`<span>${c.dashboard_label}</span>` : "⌂"}
+              </button>`
+            : nothing
+        }
       </div>
     </ha-card>`;
   }

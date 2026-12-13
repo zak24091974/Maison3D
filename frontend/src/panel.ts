@@ -21,7 +21,12 @@ import "./components/room-bar.ts";
 import "./components/room-panel.ts";
 import "./components/view3d.ts";
 import { formatPower } from "./components/view3d.ts";
-import { languageReady, loadLanguage, translate, type I18nKey } from "./i18n.ts";
+import {
+  languageReady,
+  loadLanguage,
+  translate,
+  type I18nKey,
+} from "./i18n.ts";
 import type { Building, StartView } from "./model.ts";
 import { controls, tokens } from "./styles.ts";
 import type { HomeAssistant } from "./types.ts";
@@ -31,15 +36,46 @@ import { styleOptions, isStyleChoice } from "./style-select.ts";
 import { setCustomStyles } from "./looks.ts";
 import { keepInRoom, snapToWall } from "./geometry/snap.ts";
 import { furnitureName } from "./furniture-names.ts";
-import { confirmEntities, defaultHeight, entityName, kindOf } from "./devices.ts";
+import {
+  confirmEntities,
+  defaultHeight,
+  entityName,
+  kindOf,
+} from "./devices.ts";
 import { canLift, ENERGY_DEVICES, zonesOf, type LampMount } from "./model.ts";
-import { houseTool, isToMirror, mirrorChannel, mirrorId, type FromMirror, type MirrorView } from "./mirror.ts";
+import {
+  houseTool,
+  isToMirror,
+  mirrorChannel,
+  mirrorId,
+  type FromMirror,
+  type MirrorView,
+} from "./mirror.ts";
 import { mountBase, packsVersion } from "./packs.ts";
-import { hasFeature, labOn, registerUrl, released, shopUrl, UNRELEASED } from "./features.ts";
-import { markTrialNote, seenTrialNotes, trialDate, trialNote, trialOffered, type Trial } from "./trial.ts";
+import {
+  hasFeature,
+  labOn,
+  registerUrl,
+  released,
+  shopUrl,
+  UNRELEASED,
+} from "./features.ts";
+import {
+  markTrialNote,
+  seenTrialNotes,
+  trialDate,
+  trialNote,
+  trialOffered,
+  type Trial,
+} from "./trial.ts";
 import { mountLocateLab } from "./locate-lab.ts";
 import { directorOnHere } from "./director.ts";
-import { loadVoice, micProbeDone, screenName, voiceOnHere } from "./load-voice.ts";
+import {
+  loadVoice,
+  micProbeDone,
+  screenName,
+  voiceOnHere,
+} from "./load-voice.ts";
 import type { ClockPos } from "./card-config.ts";
 import { getLicense, MAIN_PLAN, unseenOffers, unseenUpdates } from "./api.ts";
 import { markPrintSeen, printDot, printSeen } from "./print.ts";
@@ -49,7 +85,12 @@ import type { Feature } from "./features.ts";
 import type { FloorStack, Quality, WallMode } from "./viewer/viewer3d.ts";
 
 /** The corners of the clock, as arrows in the view menu (the full name is the button's title). */
-const CLOCK_ARROW: Record<Exclude<ClockPos, "off">, string> = { tl: "↖", tr: "↗", bl: "↙", br: "↘" };
+const CLOCK_ARROW: Record<Exclude<ClockPos, "off">, string> = {
+  tl: "↖",
+  tr: "↗",
+  bl: "↙",
+  br: "↘",
+};
 
 type Mode = "view" | "editor" | "extensions";
 
@@ -114,6 +155,7 @@ export class Floorplan3dPanel extends LitElement {
     _prayers: { state: true },
     _m3dWeather: { state: true },
     _m3dCameras: { state: true },
+    _m3dDirector: { state: true },
     _furnish: { state: true },
     _selFurniture: { state: true },
     _selDevice: { state: true },
@@ -144,132 +186,139 @@ export class Floorplan3dPanel extends LitElement {
   declare narrow: boolean;
   declare route: unknown;
   declare panel: unknown;
-  private declare _mode: Mode;
+  declare private _mode: Mode;
   /** Shop offers not seen yet (a dot on the extensions tab). */
-  private declare _newOffers: number;
+  declare private _newOffers: number;
   /** Supporters who have not opened the extensions page since NeonPlan Print came: a "new" dot on its tab. */
-  private declare _printDot: boolean;
+  declare private _printDot: boolean;
   /** Bought packs waiting here: updates and packs not installed yet (a gift such as a fun pack too). */
-  private declare _readyPacks: number;
+  declare private _readyPacks: number;
   /** Whether this installation is connected to the shop (null until known). */
-  private declare _shopConnected: boolean | null;
+  declare private _shopConnected: boolean | null;
   /** The free trial of all extensions as the shop last told it (null without a key or before it is known). */
-  private declare _trial: Trial | null;
+  declare private _trial: Trial | null;
   /** A locked Pro feature led to the extensions page with the trial on offer: when (the page shows its card first). */
-  private declare _focusTrial: number;
+  declare private _focusTrial: number;
   /** The one-time note before or after the end of the trial shown on this visit (see trial.ts). */
-  private declare _trialNote: "ending" | "ended" | null;
+  declare private _trialNote: "ending" | "ended" | null;
   /** "Later" on the gift notice: gone for this visit. */
-  private declare _giftLater: boolean;
+  declare private _giftLater: boolean;
   /** The view's "Show" menu (walls, floors, heat map, names, trail, cameras, weather) is open. */
-  private declare _showOpen: boolean;
+  declare private _showOpen: boolean;
   private offersChecked = false;
   /** The editor bundle is loaded (it is fetched the first time the editor opens). */
-  private declare _editorReady: boolean;
-  private declare _floorId: string | null;
-  private declare _roomId: string | null;
+  declare private _editorReady: boolean;
+  declare private _floorId: string | null;
+  declare private _roomId: string | null;
   /** One walks through the house: the room panel steps aside. */
-  private declare _walking: boolean;
+  declare private _walking: boolean;
   /** "All floor plans" is open. */
-  private declare _overview: boolean;
+  declare private _overview: boolean;
   /** The property: every building standing on it in one 3D view (read only). */
-  private declare _site: boolean;
+  declare private _site: boolean;
   /** The other floor plans, read only: for the overview, their warnings and the property. */
   private readonly watch = new OtherPlans(this);
   /** The warnings of the other plans, worked out at most every two seconds (old tablets). */
-  private otherAlerts: { at: number; list: { plan: string; alert: Alert }[] } = { at: 0, list: [] };
+  private otherAlerts: { at: number; list: { plan: string; alert: Alert }[] } =
+    { at: 0, list: [] };
   /** A room to open once a plan switched to has loaded (a warning's "show"). */
-  private pendingRoom: { plan: string; floorId: string | null; roomId: string | null } | null = null;
-  private declare _wallMode: WallMode;
-  private declare _explode: boolean;
-  private declare _keepRoof: boolean;
+  private pendingRoom: {
+    plan: string;
+    floorId: string | null;
+    roomId: string | null;
+  } | null = null;
+  declare private _wallMode: WallMode;
+  declare private _explode: boolean;
+  declare private _keepRoof: boolean;
   /** The plain floor plan without furniture, remembered on this device. */
-  private declare _plain: boolean;
+  declare private _plain: boolean;
   /** The room bar at the bottom: off, the rooms, or the favourites and the rooms – remembered on this device. */
-  private declare _roomBar: "off" | "rooms" | "all";
-  private declare _quality: Quality;
+  declare private _roomBar: "off" | "rooms" | "all";
+  declare private _quality: Quality;
   /** Performance display (per device; also switched on by ?fp3d_stats in the URL). */
-  private declare _stats: boolean;
-  private declare _markers: MarkerMode;
+  declare private _stats: boolean;
+  declare private _markers: MarkerMode;
   /** How large the device symbols are (this device). */
-  private declare _pinSize: "small" | "normal" | "large";
-  private declare _heat: HeatMode;
+  declare private _pinSize: "small" | "normal" | "large";
+  declare private _heat: HeatMode;
   /** The style of this device: a style, "auto" (Day/Neon by the sun) or "house" (the house's plan). */
-  private declare _theme: string;
+  declare private _theme: string;
   /** Zoom style (test): the style the house turns into when zoomed in (empty: off). */
-  private declare _zoomStyle: string;
+  declare private _zoomStyle: string;
   /** How late it sets in, 0 (early) … 100 (late). */
-  private declare _zoomLate: number;
+  declare private _zoomLate: number;
   /** Only the room zoomed into turns ("room") or all rooms ("all"). */
-  private declare _zoomScope: string;
-  private declare _clock: ClockPos;
+  declare private _zoomScope: string;
+  declare private _clock: ClockPos;
   /** Maison 3D: prayer times with the clock. */
-  private declare _prayers: "off" | "next" | "all";
+  declare private _prayers: "off" | "next" | "all";
   /** Maison 3D: our weather outside and camera button. */
-  private declare _m3dWeather: boolean;
-  private declare _m3dCameras: boolean;
-  private declare _furnish: boolean;
-  private declare _selFurniture: string | null;
-  private declare _selDevice: string | null;
+  declare private _m3dWeather: boolean;
+  declare private _m3dCameras: boolean;
+  declare private _m3dDirector: boolean;
+  declare private _furnish: boolean;
+  declare private _selFurniture: string | null;
+  declare private _selDevice: string | null;
   /** Floors below an opened floor, and whether room names show (both kept per device). */
-  private declare _floorStack: FloorStack;
-  private declare _roomNames: boolean;
-  private declare _controlsRight: boolean;
-  private declare _keepView: boolean;
+  declare private _floorStack: FloorStack;
+  declare private _roomNames: boolean;
+  declare private _controlsRight: boolean;
+  declare private _keepView: boolean;
   /** 3D lock on this device: the angle stays fixed. */
-  private declare _angleLock: boolean;
+  declare private _angleLock: boolean;
   /** Motion trail of the last half hour in 3D. */
-  private declare _trail: boolean;
-  private declare _cameraWall: boolean;
+  declare private _trail: boolean;
+  declare private _cameraWall: boolean;
   /** Clean view (the eye): only the stage, remembered on this device. */
-  private declare _clean: boolean;
+  declare private _clean: boolean;
   /** The phone view "What is going on?": chosen per device; a phone is asked once whether to try it. */
-  private declare _phone: boolean;
-  private declare _phoneAsk: boolean;
+  declare private _phone: boolean;
+  declare private _phoneAsk: boolean;
   /** bar: one line under the house; page: the whole list; check: the house check steps through the house. */
-  private declare _nowMode: NowMode;
+  declare private _nowMode: NowMode;
   /** A room jumped into stands alone, without the rest of the house (per device). */
-  private declare _solo: boolean;
+  declare private _solo: boolean;
   /** A link asked for the list (?view=now), also on a device that has not switched the phone view on. */
   private nowLinked = false;
   /** … and the list still has to be opened for it (once the shell is there). */
   private nowLinkOpen = false;
   /** ?room= / ?show= from a notification: opened once the plan is there. */
-  private pendingLink: { room: string | null; show: string | null } | null = null;
+  private pendingLink: { room: string | null; show: string | null } | null =
+    null;
   /** The floor and room bar wraps onto several lines instead of scrolling sideways (remembered on this device). */
-  private declare _navWrap: boolean;
+  declare private _navWrap: boolean;
   /** Phones: the view options (quality, look, markers, FPS) folded behind ⚙ (#131). */
-  private declare _optsOpen: boolean;
+  declare private _optsOpen: boolean;
   /** The pointer is on 📌: the 3D view marks the point it turns about, the middle of a saved start view (#733). */
-  private declare _pinHover: boolean;
+  declare private _pinHover: boolean;
   /** Accent colour of the user's choice ("#rrggbb"), null for the stock cyan; remembered on this device. */
-  private declare _accent: string | null;
+  declare private _accent: string | null;
   /** Weather outside the house in 3D. */
-  private declare _weather: boolean;
+  declare private _weather: boolean;
   /** Kamera-Cockpit: the live director works on this device (its own switch, default off). */
-  private declare _director: boolean;
+  declare private _director: boolean;
   /** The microphone probe opened from the editor (the live director's section). */
-  private declare _micProbe: boolean;
+  declare private _micProbe: boolean;
   /** Voice control (the microphone button) on this device. */
-  private declare _voiceHere: boolean;
-  private declare _screen: string;
+  declare private _voiceHere: boolean;
+  declare private _screen: string;
 
   private readonly data = new BuildingController(this);
   /** "3D in its own window" (?mirror=<id>): this panel only shows the 3D view of the editor in another window. */
-  private readonly mirrorKey = typeof location === "undefined" ? null : mirrorId(location.search);
+  private readonly mirrorKey =
+    typeof location === "undefined" ? null : mirrorId(location.search);
   private mirrorCh: BroadcastChannel | null = null;
   /** What the editor shows (null until it answered), and its draft. */
-  private declare _mirrorView: MirrorView | null;
-  private declare _mirrorDoc: Building | null;
+  declare private _mirrorView: MirrorView | null;
+  declare private _mirrorDoc: Building | null;
   /** The editor closed or left: the window keeps the last picture. */
-  private declare _mirrorGone: boolean;
+  declare private _mirrorGone: boolean;
   /** The last thing chosen here: when the editor echoes it, the camera stays (it is already looking). */
   private locateLab: (() => void) | null = null;
   /** Time travel (Pro): the last 24 hours replayed, read-only. */
   private readonly tt = new TimeTravel(this);
   /** A ?tt= link was looked at (it starts the time travel once). */
   private ttLinked = false;
-
 
   constructor() {
     super();
@@ -290,7 +339,10 @@ export class Floorplan3dPanel extends LitElement {
     this._walking = false;
     this._overview = false;
     // the floor plan or the property: from a link (?plan=), else what this device showed last (#1447)
-    const start = startView(new URLSearchParams(location.search).get("plan"), prefs.get("plan"));
+    const start = startView(
+      new URLSearchParams(location.search).get("plan"),
+      prefs.get("plan"),
+    );
     this._site = start.site;
     void this.data.switchPlan(start.plan);
     // the wall view stays as it was last set on this device (#309)
@@ -302,32 +354,53 @@ export class Floorplan3dPanel extends LitElement {
     this._roomBar = bar === "rooms" || bar === "all" ? bar : "off";
     const quality = prefs.get("quality");
     this._quality = quality === "low" || quality === "high" ? quality : "auto";
-    this._stats = prefs.get("stats") === "1" || new URLSearchParams(location.search).has("fp3d_stats");
+    this._stats =
+      prefs.get("stats") === "1" ||
+      new URLSearchParams(location.search).has("fp3d_stats");
     const markers = prefs.get("markers");
-    this._markers = markers === "none" || markers === "all" || markers === "room" ? markers : "important";
+    this._markers =
+      markers === "none" || markers === "all" || markers === "room"
+        ? markers
+        : "important";
     const pinSize = prefs.get("pinSize");
-    this._pinSize = pinSize === "small" || pinSize === "large" ? pinSize : "normal";
+    this._pinSize =
+      pinSize === "small" || pinSize === "large" ? pinSize : "normal";
     const heat = prefs.get("heat");
-    this._heat = heat === "temperature" || heat === "humidity" || heat === "co2" || heat === "pm25" || heat === "values" ? heat : "none";
+    this._heat =
+      heat === "temperature" ||
+      heat === "humidity" ||
+      heat === "co2" ||
+      heat === "pm25" ||
+      heat === "values"
+        ? heat
+        : "none";
     const theme = prefs.get("theme");
     this._theme = isStyleChoice(theme) ? theme : "neon";
     this._zoomStyle = prefs.get("zoom_style") ?? "";
     const late = Number(prefs.get("zoom_late"));
-    this._zoomLate = Number.isFinite(late) && prefs.get("zoom_late") !== null ? Math.min(100, Math.max(0, late)) : 50;
+    this._zoomLate =
+      Number.isFinite(late) && prefs.get("zoom_late") !== null
+        ? Math.min(100, Math.max(0, late))
+        : 50;
     this._zoomScope = prefs.get("zoom_scope") === "room" ? "room" : "all";
     const clock = prefs.get("clock");
-    this._clock = clock === "tl" || clock === "tr" || clock === "bl" || clock === "br" ? clock : "off";
+    this._clock =
+      clock === "tl" || clock === "tr" || clock === "bl" || clock === "br"
+        ? clock
+        : "off";
     const prayers = prefs.get("prayers");
     this._prayers = prayers === "next" || prayers === "all" ? prayers : "off";
     this._m3dWeather = prefs.get("m3d_weather") === "on";
     this._m3dCameras = prefs.get("m3d_cameras") === "on";
+    this._m3dDirector = prefs.get("m3d_director") === "on";
     const accent = prefs.get("accent");
     this._accent = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : null;
     this._furnish = false;
     this._selFurniture = null;
     this._selDevice = null;
     const stack = prefs.get("floor_stack");
-    this._floorStack = stack === "stacked" || stack === "single" ? stack : "dim";
+    this._floorStack =
+      stack === "stacked" || stack === "single" ? stack : "dim";
     this._roomNames = prefs.get("room_names") !== "0";
     this._controlsRight = prefs.get("controls") === "right";
     this._keepView = prefs.get("keep_view") === "1";
@@ -344,9 +417,16 @@ export class Floorplan3dPanel extends LitElement {
       this.nowLinked = true;
       this.nowLinkOpen = true;
     }
-    if (link.get("room") || link.get("show")) this.pendingLink = { room: link.get("room"), show: link.get("show") };
+    if (link.get("room") || link.get("show"))
+      this.pendingLink = { room: link.get("room"), show: link.get("show") };
     // nothing changes by itself: a phone that has not chosen yet gets one question
-    this._phoneAsk = prefs.get("phone") === null && deviceClass(navigator.userAgent, Math.min(screen.width, screen.height), navigator.maxTouchPoints) === "phone";
+    this._phoneAsk =
+      prefs.get("phone") === null &&
+      deviceClass(
+        navigator.userAgent,
+        Math.min(screen.width, screen.height),
+        navigator.maxTouchPoints,
+      ) === "phone";
     this._navWrap = prefs.get("nav_wrap") === "1";
     this._optsOpen = false;
     this._pinHover = false;
@@ -370,7 +450,8 @@ export class Floorplan3dPanel extends LitElement {
       this.tt.session?.setLive(this.hass);
     }
     // a language beyond German and English: its texts are fetched first, then everything renders
-    if (changed.has("hass") && this.hass && !languageReady(this.hass.language)) void loadLanguage(this.hass.language).then(() => this.requestUpdate());
+    if (changed.has("hass") && this.hass && !languageReady(this.hass.language))
+      void loadLanguage(this.hass.language).then(() => this.requestUpdate());
     const b = this.data.building;
     if (b && this._floorId && !b.floors.some((f) => f.id === this._floorId)) {
       this._floorId = null;
@@ -391,7 +472,9 @@ export class Floorplan3dPanel extends LitElement {
     countView(mode);
   }
 
-  private onRoomTap(e: CustomEvent<{ floorId: string; roomId: string | null }>): void {
+  private onRoomTap(
+    e: CustomEvent<{ floorId: string; roomId: string | null }>,
+  ): void {
     const { floorId, roomId } = e.detail;
     // the property: a tap on a building's room flies into its plan, there into the room
     if (this._site) {
@@ -405,7 +488,11 @@ export class Floorplan3dPanel extends LitElement {
       return;
     }
     // in the house view (or on another floor) a tap first opens the whole floor; rooms come next
-    if ((this.data.building?.floors.length ?? 0) > 1 && floorId && this._floorId !== floorId) {
+    if (
+      (this.data.building?.floors.length ?? 0) > 1 &&
+      floorId &&
+      this._floorId !== floorId
+    ) {
       this._floorId = floorId;
       this._roomId = null;
       return;
@@ -448,7 +535,9 @@ export class Floorplan3dPanel extends LitElement {
     if (link.room) {
       const want = link.room.trim().toLowerCase();
       for (const floor of b.floors) {
-        const room = zonesOf(floor).find((r) => r.id === link.room || r.name.trim().toLowerCase() === want);
+        const room = zonesOf(floor).find(
+          (r) => r.id === link.room || r.name.trim().toLowerCase() === want,
+        );
         if (!room) continue;
         this._floorId = floor.id;
         this._roomId = room.id;
@@ -456,7 +545,8 @@ export class Floorplan3dPanel extends LitElement {
       }
     }
     // the device's place is known once the view has gone through its devices
-    if (link.show) setTimeout(() => this.view3d()?.showNow({ entity: link.show }), 1200);
+    if (link.show)
+      setTimeout(() => this.view3d()?.showNow({ entity: link.show }), 1200);
   }
 
   /** The phone view is on (chosen on this device, or asked for by a link). */
@@ -465,7 +555,9 @@ export class Floorplan3dPanel extends LitElement {
   }
 
   private phoneShell(): Fp3dPhoneShell | null {
-    return this.renderRoot.querySelector("m3d-phone-shell") as Fp3dPhoneShell | null;
+    return this.renderRoot.querySelector(
+      "m3d-phone-shell",
+    ) as Fp3dPhoneShell | null;
   }
 
   /** The panel's own entries under More: the show menu, time travel, Home Assistant's menu, the phone view's switch. */
@@ -474,8 +566,22 @@ export class Floorplan3dPanel extends LitElement {
     const plans = this.data.plans.length > 1 ? this.data.plans : [];
     const site = plans.some((p) => p.site?.on);
     return [
-      ...plans.map((p) => ({ id: `plan:${p.id}`, icon: "▦", label: planLabel(this.hass, plans, p.id), pressed: !this._site && p.id === this.data.planId })),
-      ...(site ? [{ id: "site", icon: "⌂", label: this.t("plan_site"), pressed: this._site }] : []),
+      ...plans.map((p) => ({
+        id: `plan:${p.id}`,
+        icon: "▦",
+        label: planLabel(this.hass, plans, p.id),
+        pressed: !this._site && p.id === this.data.planId,
+      })),
+      ...(site
+        ? [
+            {
+              id: "site",
+              icon: "⌂",
+              label: this.t("plan_site"),
+              pressed: this._site,
+            },
+          ]
+        : []),
       { id: "show", icon: "👁", label: this.t("show_menu") },
       { id: "tt", icon: "⏪", label: this.t("tt_chip") },
       { id: "menu", icon: "☰", label: "Home Assistant" },
@@ -488,7 +594,10 @@ export class Floorplan3dPanel extends LitElement {
     else if (id === "site") this.showSite();
     else if (id === "show") this._showOpen = true;
     else if (id === "tt") this.toggleTimeTravel();
-    else if (id === "menu") this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
+    else if (id === "menu")
+      this.dispatchEvent(
+        new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }),
+      );
     else if (id === "off") this.setPhone(false);
   }
 
@@ -505,7 +614,13 @@ export class Floorplan3dPanel extends LitElement {
   }
 
   /** Change one furniture item of the building (furnishing in 3D) and save. */
-  private editFurniture(id: string, change: (f: Building["floors"][number]["furniture"][number], floor: Building["floors"][number]) => void): void {
+  private editFurniture(
+    id: string,
+    change: (
+      f: Building["floors"][number]["furniture"][number],
+      floor: Building["floors"][number],
+    ) => void,
+  ): void {
     const b = this.data.building;
     if (!b) return;
     const next = structuredClone(b);
@@ -517,7 +632,13 @@ export class Floorplan3dPanel extends LitElement {
   }
 
   /** Change one placed device (furnishing in 3D) and save. */
-  private editDevice(entityId: string, change: (p: Building["floors"][number]["placements"][number], floor: Building["floors"][number]) => void): void {
+  private editDevice(
+    entityId: string,
+    change: (
+      p: Building["floors"][number]["placements"][number],
+      floor: Building["floors"][number],
+    ) => void,
+  ): void {
     const b = this.data.building;
     if (!b) return;
     const next = structuredClone(b);
@@ -528,7 +649,9 @@ export class Floorplan3dPanel extends LitElement {
     this.data.edit(next);
   }
 
-  private moveDevice(e: CustomEvent<{ id: string; x: number; z: number }>): void {
+  private moveDevice(
+    e: CustomEvent<{ id: string; x: number; z: number }>,
+  ): void {
     const { id, x, z } = e.detail;
     // a device stays in its room (no dragging through walls)
     this.editDevice(id, (p, floor) => {
@@ -544,7 +667,10 @@ export class Floorplan3dPanel extends LitElement {
 
   private turnDevice(delta: number): void {
     if (!this._selDevice) return;
-    this.editDevice(this._selDevice, (p) => (p.rotation = ((((p.rotation ?? 0) + delta) % 360) + 360) % 360));
+    this.editDevice(
+      this._selDevice,
+      (p) => (p.rotation = ((((p.rotation ?? 0) + delta) % 360) + 360) % 360),
+    );
   }
 
   private deleteDevice(): void {
@@ -552,7 +678,8 @@ export class Floorplan3dPanel extends LitElement {
     const b = this.data.building;
     if (!id || !b) return;
     const next = structuredClone(b);
-    for (const floor of next.floors) floor.placements = floor.placements.filter((p) => p.entity_id !== id);
+    for (const floor of next.floors)
+      floor.placements = floor.placements.filter((p) => p.entity_id !== id);
     this.data.edit(next);
     this._selDevice = null;
   }
@@ -560,15 +687,30 @@ export class Floorplan3dPanel extends LitElement {
   /** Height and, for lights, the mount of the selected device, editable in the furnish bar. */
   private renderDeviceFields(id: string) {
     const b = this.data.building;
-    const floor = b?.floors.find((fl) => fl.placements.some((p) => p.entity_id === id));
+    const floor = b?.floors.find((fl) =>
+      fl.placements.some((p) => p.entity_id === id),
+    );
     const p = floor?.placements.find((x) => x.entity_id === id);
     if (!floor || !p) return nothing;
     const kind = kindOf(id);
     const light = kind === "light";
     const camera = kind === "camera";
     const dome = p.mount === "ceiling";
-    const auto = kind ? defaultHeight(kind, floor.height, light || camera ? (p.mount ?? (camera ? "wall" : "ceiling")) : null) : 1;
-    const numField = (label: string, value: number, step: number, min: number, max: number, set: (v: number) => void) =>
+    const auto = kind
+      ? defaultHeight(
+          kind,
+          floor.height,
+          light || camera ? (p.mount ?? (camera ? "wall" : "ceiling")) : null,
+        )
+      : 1;
+    const numField = (
+      label: string,
+      value: number,
+      step: number,
+      min: number,
+      max: number,
+      set: (v: number) => void,
+    ) =>
       html`<label class="m3d-size" title=${label}
         >${label}
         <input
@@ -579,25 +721,43 @@ export class Floorplan3dPanel extends LitElement {
           max=${max}
           .value=${String(Math.round(value * 100) / 100)}
           @change=${(e: Event) => {
-            const v = parseFloat((e.target as HTMLInputElement).value.replace(",", "."));
+            const v = parseFloat(
+              (e.target as HTMLInputElement).value.replace(",", "."),
+            );
             if (Number.isFinite(v)) set(Math.min(max, Math.max(min, v)));
           }}
         />
       </label>`;
-    return html`${light
-        ? html`<select class="m3d-size-select" title=${this.t("lamp_mount")} @change=${(e: Event) => this.editDevice(id, (d) => Object.assign(d, { mount: (e.target as HTMLSelectElement).value as LampMount, y: null }))}>
-            ${(["ceiling", "floor", "table", "wall"] as const).map((m) => html`<option value=${m} ?selected=${m === (p.mount ?? "ceiling")}>${this.t(`lamp_${m}`)}</option>`)}
-          </select>`
-        : nothing}
-      ${camera
-        ? html`<select class="m3d-size-select" title=${this.t("camera_mount")} @change=${(e: Event) => this.editDevice(id, (d) => Object.assign(d, { mount: (e.target as HTMLSelectElement).value as LampMount, y: null }))}>
-              <option value="wall" ?selected=${!dome}>${this.t("camera_mount_wall")}</option>
-              <option value="ceiling" ?selected=${dome}>${this.t("camera_mount_ceiling")}</option>
-            </select>
-            ${numField(this.t("camera_fov_short"), p.fov ?? (dome ? 360 : 90), 5, 10, 360, (v) => this.editDevice(id, (d) => (d.fov = v)))}
-            ${numField(this.t("camera_reach_short"), p.reach ?? (dome ? 3 : 4.5), 0.5, 0.5, 50, (v) => this.editDevice(id, (d) => (d.reach = v)))}
-            ${numField(this.t("camera_tilt_short"), p.tilt ?? (dome ? 65 : 20), 5, 0, 90, (v) => this.editDevice(id, (d) => (d.tilt = v)))}`
-        : nothing}
+    return html`${
+        light
+          ? html`<select
+              class="m3d-size-select"
+              title=${this.t("lamp_mount")}
+              @change=${(e: Event) => this.editDevice(id, (d) => Object.assign(d, { mount: (e.target as HTMLSelectElement).value as LampMount, y: null }))}
+            >
+              ${(["ceiling", "floor", "table", "wall"] as const).map((m) => html`<option value=${m} ?selected=${m === (p.mount ?? "ceiling")}>${this.t(`lamp_${m}`)}</option>`)}
+            </select>`
+          : nothing
+      }
+      ${
+        camera
+          ? html`<select
+                class="m3d-size-select"
+                title=${this.t("camera_mount")}
+                @change=${(e: Event) => this.editDevice(id, (d) => Object.assign(d, { mount: (e.target as HTMLSelectElement).value as LampMount, y: null }))}
+              >
+                <option value="wall" ?selected=${!dome}>
+                  ${this.t("camera_mount_wall")}
+                </option>
+                <option value="ceiling" ?selected=${dome}>
+                  ${this.t("camera_mount_ceiling")}
+                </option>
+              </select>
+              ${numField(this.t("camera_fov_short"), p.fov ?? (dome ? 360 : 90), 5, 10, 360, (v) => this.editDevice(id, (d) => (d.fov = v)))}
+              ${numField(this.t("camera_reach_short"), p.reach ?? (dome ? 3 : 4.5), 0.5, 0.5, 50, (v) => this.editDevice(id, (d) => (d.reach = v)))}
+              ${numField(this.t("camera_tilt_short"), p.tilt ?? (dome ? 65 : 20), 5, 0, 90, (v) => this.editDevice(id, (d) => (d.tilt = v)))}`
+          : nothing
+      }
       <label class="m3d-size" title=${this.t("marker_height")}
         >${this.t("size_short_h")}
         <input
@@ -607,8 +767,11 @@ export class Floorplan3dPanel extends LitElement {
           min="0"
           .value=${String(Math.round((p.y ?? auto) * 100) / 100)}
           @change=${(e: Event) => {
-            const v = parseFloat((e.target as HTMLInputElement).value.replace(",", "."));
-            if (Number.isFinite(v) && v >= 0) this.editDevice(id, (d) => (d.y = Math.round(v * 1000) / 1000));
+            const v = parseFloat(
+              (e.target as HTMLInputElement).value.replace(",", "."),
+            );
+            if (Number.isFinite(v) && v >= 0)
+              this.editDevice(id, (d) => (d.y = Math.round(v * 1000) / 1000));
           }}
         />
       </label>
@@ -616,11 +779,15 @@ export class Floorplan3dPanel extends LitElement {
   }
 
   private furnitureName(id: string): string {
-    const f = this.data.building?.floors.flatMap((fl) => fl.furniture).find((m) => m.id === id);
+    const f = this.data.building?.floors
+      .flatMap((fl) => fl.furniture)
+      .find((m) => m.id === id);
     return f ? furnitureName(this.hass, f.type) : "";
   }
 
-  private moveFurniture(e: CustomEvent<{ id: string; x: number; z: number }>): void {
+  private moveFurniture(
+    e: CustomEvent<{ id: string; x: number; z: number }>,
+  ): void {
     const { id, x, z } = e.detail;
     const wall = this.data.building?.settings.wall_interior ?? 0.12;
     this.editFurniture(id, (f, floor) => {
@@ -635,48 +802,71 @@ export class Floorplan3dPanel extends LitElement {
 
   /** Width, depth and height of the selected item, editable in the furnish bar. */
   private renderSizeFields(id: string) {
-    const f = this.data.building?.floors.flatMap((fl) => fl.furniture).find((m) => m.id === id);
+    const f = this.data.building?.floors
+      .flatMap((fl) => fl.furniture)
+      .find((m) => m.id === id);
     if (!f) return nothing;
     // feet and inches where the plan or Home Assistant says so (#117)
-    const imperial = lengthUnit(this.hass, this.data.building?.settings.units) === "imperial";
-    const show = (v: number) => (imperial ? formatImperial(v) : String(Math.round(v * 100) / 100));
-    const read = (text: string) => (imperial ? parseLength(text, "imperial") : parseFloat(text.replace(",", ".")));
-    const field = (key: "w" | "d" | "h", label: string) => html`<label class="m3d-size" title=${this.t(`size_${key}` as I18nKey)}
-      >${label}
-      <input
-        type=${imperial ? "text" : "number"}
-        inputmode="decimal"
-        step="0.05"
-        min="0.05"
-        .value=${show(f[key])}
-        @change=${(e: Event) => {
-          const v = read((e.target as HTMLInputElement).value) ?? NaN;
-          if (Number.isFinite(v) && v > 0) this.editFurniture(id, (m) => (m[key] = Math.round(v * 1000) / 1000));
-        }}
-    /></label>`;
-    const floor = this.data.building?.floors.find((fl) => fl.furniture.some((m) => m.id === id));
+    const imperial =
+      lengthUnit(this.hass, this.data.building?.settings.units) === "imperial";
+    const show = (v: number) =>
+      imperial ? formatImperial(v) : String(Math.round(v * 100) / 100);
+    const read = (text: string) =>
+      imperial
+        ? parseLength(text, "imperial")
+        : parseFloat(text.replace(",", "."));
+    const field = (key: "w" | "d" | "h", label: string) =>
+      html`<label class="m3d-size" title=${this.t(`size_${key}` as I18nKey)}
+        >${label}
+        <input
+          type=${imperial ? "text" : "number"}
+          inputmode="decimal"
+          step="0.05"
+          min="0.05"
+          .value=${show(f[key])}
+          @change=${(e: Event) => {
+            const v = read((e.target as HTMLInputElement).value) ?? NaN;
+            if (Number.isFinite(v) && v > 0)
+              this.editFurniture(
+                id,
+                (m) => (m[key] = Math.round(v * 1000) / 1000),
+              );
+          }}
+      /></label>`;
+    const floor = this.data.building?.floors.find((fl) =>
+      fl.furniture.some((m) => m.id === id),
+    );
     return html`${field("w", this.t("size_short_w"))}${field("d", this.t("size_short_d"))}${field("h", this.t("size_short_h"))}
-    ${floor && canLift(f)
-      ? html`<label class="m3d-size" title=${this.t("mount_height")}
-            >↕
-            <input
-              type=${imperial ? "text" : "number"}
-              inputmode="decimal"
-              step="0.05"
-              min="0"
-              .value=${show(f.mount_y ?? mountBase(floor, f))}
-              @change=${(e: Event) => {
-                const v = read((e.target as HTMLInputElement).value) ?? NaN;
-                if (Number.isFinite(v) && v >= 0) this.editFurniture(id, (m) => (m.mount_y = Math.round(v * 1000) / 1000));
-              }}
-          /></label>
-          ${f.mount_y != null ? html`<button class="m3d-chip" @click=${() => this.editFurniture(id, (m) => (m.mount_y = null))}>${this.t("height_auto")}</button>` : nothing}`
-      : nothing}`;
+    ${
+      floor && canLift(f)
+        ? html`<label class="m3d-size" title=${this.t("mount_height")}
+              >↕
+              <input
+                type=${imperial ? "text" : "number"}
+                inputmode="decimal"
+                step="0.05"
+                min="0"
+                .value=${show(f.mount_y ?? mountBase(floor, f))}
+                @change=${(e: Event) => {
+                  const v = read((e.target as HTMLInputElement).value) ?? NaN;
+                  if (Number.isFinite(v) && v >= 0)
+                    this.editFurniture(
+                      id,
+                      (m) => (m.mount_y = Math.round(v * 1000) / 1000),
+                    );
+                }}
+            /></label>
+            ${f.mount_y != null ? html`<button class="m3d-chip" @click=${() => this.editFurniture(id, (m) => (m.mount_y = null))}>${this.t("height_auto")}</button>` : nothing}`
+        : nothing
+    }`;
   }
 
   private turnFurniture(delta: number): void {
     if (!this._selFurniture) return;
-    this.editFurniture(this._selFurniture, (f) => (f.rotation = (((f.rotation + delta) % 360) + 360) % 360));
+    this.editFurniture(
+      this._selFurniture,
+      (f) => (f.rotation = (((f.rotation + delta) % 360) + 360) % 360),
+    );
   }
 
   private deleteFurniture(): void {
@@ -684,7 +874,8 @@ export class Floorplan3dPanel extends LitElement {
     const b = this.data.building;
     if (!id || !b) return;
     const next = structuredClone(b);
-    for (const floor of next.floors) floor.furniture = floor.furniture.filter((m) => m.id !== id);
+    for (const floor of next.floors)
+      floor.furniture = floor.furniture.filter((m) => m.id !== id);
     this.data.edit(next);
     this._selFurniture = null;
   }
@@ -695,18 +886,31 @@ export class Floorplan3dPanel extends LitElement {
     if (!b) return;
     const view = reset ? null : this.view3d()?.currentView();
     if (!reset && !view) return;
-    this.data.edit({ ...b, settings: { ...b.settings, start_view: view ?? null } });
+    this.data.edit({
+      ...b,
+      settings: { ...b.settings, start_view: view ?? null },
+    });
   }
 
   /**
    * To the editor with a topic of ⚙ Settings open: the extensions page's fun packs button, the dashboard card dialog's
    * link to a card template (the editor may still be loading).
    */
-  private openFunSettings(topic: "fun" | "cards" | "plans" = "fun", template: string | null = null): void {
+  private openFunSettings(
+    topic: "fun" | "cards" | "plans" = "fun",
+    template: string | null = null,
+  ): void {
     this.setMode("editor");
     let tries = 0;
     const open = () => {
-      const ed = this.renderRoot.querySelector("m3d-editor") as (HTMLElement & { openSettings?(topic: "fun" | "cards" | "plans", template?: string | null): void }) | null;
+      const ed = this.renderRoot.querySelector("m3d-editor") as
+        | (HTMLElement & {
+            openSettings?(
+              topic: "fun" | "cards" | "plans",
+              template?: string | null,
+            ): void;
+          })
+        | null;
       if (ed?.openSettings) ed.openSettings(topic, template);
       else if (tries++ < 60) setTimeout(open, 100);
     };
@@ -740,14 +944,18 @@ export class Floorplan3dPanel extends LitElement {
     const now = Date.now();
     if (now - this.otherAlerts.at < 2000) return this.otherAlerts.list;
     const list: { plan: string; alert: Alert }[] = [];
-    for (const [plan, b] of this.watch.others) if (plan !== this.data.planId) for (const alert of planSummary(this.hass, b).alerts) list.push({ plan, alert });
+    for (const [plan, b] of this.watch.others)
+      if (plan !== this.data.planId)
+        for (const alert of planSummary(this.hass, b).alerts)
+          list.push({ plan, alert });
     this.otherAlerts = { at: now, list };
     return list;
   }
 
   private alertCounts(): Map<string, number> {
     const counts = new Map<string, number>();
-    for (const { plan } of this.alertsElsewhere()) counts.set(plan, (counts.get(plan) ?? 0) + 1);
+    for (const { plan } of this.alertsElsewhere())
+      counts.set(plan, (counts.get(plan) ?? 0) + 1);
     return counts;
   }
 
@@ -774,7 +982,22 @@ export class Floorplan3dPanel extends LitElement {
   }
 
   private view3d() {
-    return this.renderRoot.querySelector("m3d-view3d") as (HTMLElement & { resetView(): void; lookThrough(entityId: string): void; historyEntities(): HistorySpec; proHint(f: Feature): void; currentView(): StartView | null; roomSheets(roomId: string): { id: string; icon: string; title: string }[]; openRoomSheet(roomId: string, id: string): void; walkHere(): void; nowInput(): NowInput | null; showNow(target: NowTarget): void }) | null;
+    return this.renderRoot.querySelector("m3d-view3d") as
+      | (HTMLElement & {
+          resetView(): void;
+          lookThrough(entityId: string): void;
+          historyEntities(): HistorySpec;
+          proHint(f: Feature): void;
+          currentView(): StartView | null;
+          roomSheets(
+            roomId: string,
+          ): { id: string; icon: string; title: string }[];
+          openRoomSheet(roomId: string, id: string): void;
+          walkHere(): void;
+          nowInput(): NowInput | null;
+          showNow(target: NowTarget): void;
+        })
+      | null;
   }
 
   /** Time travel on or off; without the Pro add-on its hint shows. `at`: a start moment from a link. */
@@ -792,7 +1015,14 @@ export class Floorplan3dPanel extends LitElement {
     }
     this._furnish = false;
     this._cameraWall = false;
-    this.tt.start({ live: this.hass, building: b, spec: view.historyEntities(), quality: this._quality, at, t: (k, vars) => translate(this.hass, k as I18nKey, vars) });
+    this.tt.start({
+      live: this.hass,
+      building: b,
+      spec: view.historyEntities(),
+      quality: this._quality,
+      at,
+      t: (k, vars) => translate(this.hass, k as I18nKey, vars),
+    });
   }
 
   protected updated(): void {
@@ -806,20 +1036,45 @@ export class Floorplan3dPanel extends LitElement {
     const pending = this.pendingRoom;
     if (pending && this.data.planId === pending.plan && this.data.building) {
       this.pendingRoom = null;
-      this._floorId = pending.floorId ?? this.data.building.floors.find((f) => zonesOf(f).some((r) => r.id === pending.roomId))?.id ?? null;
+      this._floorId =
+        pending.floorId ??
+        this.data.building.floors.find((f) =>
+          zonesOf(f).some((r) => r.id === pending.roomId),
+        )?.id ??
+        null;
       this._roomId = pending.roomId;
     }
     // lab: the locating recorder box for admins (feasibility test, not a feature yet)
-    if (!this.locateLab && this.hass?.user?.is_admin && this.data.building && labOn()) {
-      this.locateLab = mountLocateLab(() => ({ hass: this.hass, building: this.data.building }));
+    if (
+      !this.locateLab &&
+      this.hass?.user?.is_admin &&
+      this.data.building &&
+      labOn()
+    ) {
+      this.locateLab = mountLocateLab(() => ({
+        hass: this.hass,
+        building: this.data.building,
+      }));
     }
-    if (this.pendingTemplate !== null && this.hass?.user && this.data.building) {
+    if (
+      this.pendingTemplate !== null &&
+      this.hass?.user &&
+      this.data.building
+    ) {
       const template = this.pendingTemplate;
       this.pendingTemplate = null;
-      if (this.hass.user.is_admin) this.openFunSettings("cards", template || null);
+      if (this.hass.user.is_admin)
+        this.openFunSettings("cards", template || null);
     }
     // a link with ?tt=07:42 or ?tt=-3h opens the time travel there, once the plan and the packs are loaded
-    if (this.ttLinked || !this.data.building || !packsVersion() || this._mode !== "view" || !this.view3d()) return;
+    if (
+      this.ttLinked ||
+      !this.data.building ||
+      !packsVersion() ||
+      this._mode !== "view" ||
+      !this.view3d()
+    )
+      return;
     this.ttLinked = true;
     const at = new URLSearchParams(location.search).get("tt");
     if (at !== null && hasFeature("time_travel")) this.toggleTimeTravel(at);
@@ -827,7 +1082,8 @@ export class Floorplan3dPanel extends LitElement {
 
   private back(): void {
     if (this._roomId) this._roomId = null;
-    else if (this._floorId && (this.data.building?.floors.length ?? 0) > 1) this._floorId = null;
+    else if (this._floorId && (this.data.building?.floors.length ?? 0) > 1)
+      this._floorId = null;
     else this.view3d()?.resetView();
   }
 
@@ -844,7 +1100,8 @@ export class Floorplan3dPanel extends LitElement {
     if (this.mirrorKey && !this.mirrorCh) {
       this.mirrorCh = mirrorChannel(this.mirrorKey);
       if (this.mirrorCh) {
-        this.mirrorCh.onmessage = (e: MessageEvent) => this.onMirrorMessage(e.data);
+        this.mirrorCh.onmessage = (e: MessageEvent) =>
+          this.onMirrorMessage(e.data);
         this.toEditor({ type: "hello" });
         window.addEventListener("pagehide", this.mirrorLeave);
       }
@@ -853,7 +1110,8 @@ export class Floorplan3dPanel extends LitElement {
     const query = new URLSearchParams(location.search);
     if (query.get("tab") === "extensions") this._mode = "extensions";
     // the card dialog's "edit in NeonPlan": the template opens in the editor's settings (admins only, once hass is there)
-    if (query.get("settings") === "cards") this.pendingTemplate = query.get("template") ?? "";
+    if (query.get("settings") === "cards")
+      this.pendingTemplate = query.get("template") ?? "";
   }
 
   /** A card template to open once the panel knows the user (from a link, see connectedCallback). */
@@ -869,11 +1127,17 @@ export class Floorplan3dPanel extends LitElement {
         this.takeTrial(lic.active ? (lic.trial ?? null) : null);
         // "3 new" (shop offers) only for customers who bought something: a free user is not nudged on the tab, the
         // offers still wait under Extensions (fun packs and taster packs are gifts, not purchases)
-        const bought = (lic.packs ?? []).some((p) => !/^(mastershort\.)?fun_|_sample$/.test(p.id));
-        this._newOffers = lic.active && bought ? unseenOffers(lic.offers ?? []).length : 0;
+        const bought = (lic.packs ?? []).some(
+          (p) => !/^(mastershort\.)?fun_|_sample$/.test(p.id),
+        );
+        this._newOffers =
+          lic.active && bought ? unseenOffers(lic.offers ?? []).length : 0;
         this._printDot = printDot(!!(lic.active && lic.supporter), printSeen());
         if (this._mode === "extensions") this.printOpened();
-        this._readyPacks = lic.active ? unseenUpdates(lic.updates ?? []).length + (lic.packs ?? []).filter((p) => p.installed === null).length : 0;
+        this._readyPacks = lic.active
+          ? unseenUpdates(lic.updates ?? []).length +
+            (lic.packs ?? []).filter((p) => p.installed === null).length
+          : 0;
       })
       .catch(() => undefined);
   }
@@ -920,298 +1184,528 @@ export class Floorplan3dPanel extends LitElement {
     setCustomStyles(b?.settings.styles_custom);
     const saveState = this.data.saveState;
     return html`
-      <div class="m3d-app ${(this._clean || this.phoneOn) && this._mode === "view" ? "m3d-clean" : ""}" style=${this._accent ? `--m3d-accent:${this._accent}` : ""}>
+      <div
+        class="m3d-app ${(this._clean || this.phoneOn) && this._mode === "view" ? "m3d-clean" : ""}"
+        style=${this._accent ? `--m3d-accent:${this._accent}` : ""}
+      >
         ${this._micProbe && this.hass ? html`<m3d-mic-probe .hass=${this.hass} .building=${b} @close=${() => ((this._micProbe = false), micProbeDone())}></m3d-mic-probe>` : nothing}
-        ${(this._clean || this.phoneOn) && this._mode === "view" ? nothing : html`<header class="m3d-header">
-          <ha-menu-button .hass=${this.hass} .narrow=${this.narrow}></ha-menu-button>
-          <h1>Maison 3D</h1>
-          ${this.data.plans.length > 1 || (this.isAdmin && this.data.plans.length > 0)
-            ? html`<m3d-plan-picker
-                .hass=${this.hass}
-                .plans=${this.data.plans}
-                .current=${this.data.planId}
-                ?admin=${this.isAdmin}
-                @plan-pick=${(e: CustomEvent<{ plan: string }>) => this.pickPlan(e.detail.plan)}
-                .alerts=${this.alertCounts()}
-                @plan-new=${() => this.openFunSettings("plans")}
-                @plan-manage=${() => this.openFunSettings("plans")}
-                @plan-overview=${() => (this._overview = true)}
-                @plan-site=${() => this.showSite()}
-                .site=${this._site}
-                .hasSite=${this.data.plans.some((p) => p.site?.on)}
-              ></m3d-plan-picker>`
-            : nothing}
-          ${this._overview
-            ? html`<m3d-plan-overview
-                .hass=${this.hass}
-                .plans=${this.data.plans}
-                .buildings=${this.planBuildings()}
-                .current=${this.data.planId}
-                @plan-pick=${(e: CustomEvent<{ plan: string }>) => {
-                  this._overview = false;
-                  this.pickPlan(e.detail.plan);
-                }}
-                @close=${() => (this._overview = false)}
-              ></m3d-plan-overview>`
-            : nothing}
-          ${this.isAdmin
-            ? html`<div class="m3d-seg" role="tablist">
-                <button role="tab" aria-pressed=${this._mode === "view"} @click=${() => this.setMode("view")}>${this.t("view")}</button>
-                <button role="tab" aria-pressed=${this._mode === "editor"} @click=${() => this.setMode("editor")}>${this.t("editor")}</button>
-                <button role="tab" class="m3d-tab-ext" aria-pressed=${this._mode === "extensions"} @click=${() => this.setMode("extensions")}>
-                  ✦ ${this.t("ext_tab")}${this._readyPacks
-                    ? html`<span class="m3d-badge" title=${this.t("ext_badge_ready_hint")}>⬇ ${this.t("ext_badge_ready", { n: this._readyPacks })}</span>`
-                    : this._newOffers
-                      ? html`<span class="m3d-badge" title=${this.t("offers_dot")}>${this.t("ext_badge_new", { n: this._newOffers })}</span>`
-                      : this._printDot
-                        ? html`<span class="m3d-badge" title=${this.t("print_dot_hint")}>${this.t("print_dot")}</span>`
-                        : nothing}
-                </button>
-              </div>`
-            : nothing}
-          <span class="m3d-grow"></span>
-          ${this._mode === "view" && b?.floors.some((f) => f.rooms.length)
-            ? html`<button
-                  class="m3d-opts-btn"
-                  aria-expanded=${this._optsOpen}
-                  title=${this.t("view_options")}
-                  aria-label=${this.t("view_options")}
-                  @click=${() => (this._optsOpen = !this._optsOpen)}
-                >
-                  ⚙
-                </button>
-                <div class="m3d-view-opts ${this._optsOpen ? "m3d-opts-open" : ""}">
-                <button class="m3d-chip" aria-pressed=${this._phone} title=${this.t("now_setting_hint")} @click=${() => this.setPhone(!this._phone)}>📱 ${this.t("now_setting")}</button>
-                <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("quality")}>
-                ${(["auto", "low", "high"] as Quality[]).map(
-                  (q) => html`<button aria-pressed=${this._quality === q} @click=${() => this.setQuality(q)}>${this.t(`quality_${q}`)}</button>`,
-                )}
-              </div>
-              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("style")}>
-                <label class="m3d-style-pick" title=${this.t("style")}>
-                  <span aria-hidden="true">🎨</span>
-                  <select
-                    aria-label=${this.t("style")}
-                    @change=${(e: Event) => {
-                      this._theme = (e.target as HTMLSelectElement).value;
-                      prefs.set("theme", this._theme);
-                    }}
-                  >
-                    ${styleOptions((k) => this.t(k), this._theme, { auto: true, house: true })}
-                  </select>
-                </label>
-                <label class="m3d-style-pick" title=${this.t("zoom_style_hint")}>
-                  <span aria-hidden="true">🔍</span>
-                  <select
-                    aria-label=${this.t("zoom_style")}
-                    @change=${(e: Event) => {
-                      this._zoomStyle = (e.target as HTMLSelectElement).value;
-                      prefs.set("zoom_style", this._zoomStyle);
-                    }}
-                  >
-                    <option value="" ?selected=${!this._zoomStyle}>${this.t("zoom_style_off")}</option>
-                    ${styleOptions((k) => this.t(k), this._zoomStyle, {})}
-                  </select>
-                </label>
-                ${this._zoomStyle
-                  ? html`<label class="m3d-style-pick m3d-zoom-late" title=${this.t("zoom_late_hint")}>
-                      <span>${this.t("zoom_late_early")}</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        step="5"
-                        aria-label=${this.t("zoom_late_hint")}
-                        .value=${String(this._zoomLate)}
-                        @input=${(e: Event) => {
-                          this._zoomLate = Number((e.target as HTMLInputElement).value);
-                          prefs.set("zoom_late", String(this._zoomLate));
+        ${
+          (this._clean || this.phoneOn) && this._mode === "view"
+            ? nothing
+            : html`<header class="m3d-header">
+                <ha-menu-button
+                  .hass=${this.hass}
+                  .narrow=${this.narrow}
+                ></ha-menu-button>
+                <h1>Maison 3D</h1>
+                ${
+                  this.data.plans.length > 1 ||
+                  (this.isAdmin && this.data.plans.length > 0)
+                    ? html`<m3d-plan-picker
+                        .hass=${this.hass}
+                        .plans=${this.data.plans}
+                        .current=${this.data.planId}
+                        ?admin=${this.isAdmin}
+                        @plan-pick=${(e: CustomEvent<{ plan: string }>) => this.pickPlan(e.detail.plan)}
+                        .alerts=${this.alertCounts()}
+                        @plan-new=${() => this.openFunSettings("plans")}
+                        @plan-manage=${() => this.openFunSettings("plans")}
+                        @plan-overview=${() => (this._overview = true)}
+                        @plan-site=${() => this.showSite()}
+                        .site=${this._site}
+                        .hasSite=${this.data.plans.some((p) => p.site?.on)}
+                      ></m3d-plan-picker>`
+                    : nothing
+                }
+                ${
+                  this._overview
+                    ? html`<m3d-plan-overview
+                        .hass=${this.hass}
+                        .plans=${this.data.plans}
+                        .buildings=${this.planBuildings()}
+                        .current=${this.data.planId}
+                        @plan-pick=${(e: CustomEvent<{ plan: string }>) => {
+                          this._overview = false;
+                          this.pickPlan(e.detail.plan);
                         }}
-                      />
-                      <span>${this.t("zoom_late_late")}</span>
-                    </label>
-                    <label class="m3d-style-pick" title=${this.t("zoom_scope_hint")}>
-                      <select
-                        aria-label=${this.t("zoom_scope_hint")}
-                        @change=${(e: Event) => {
-                          this._zoomScope = (e.target as HTMLSelectElement).value;
-                          prefs.set("zoom_scope", this._zoomScope);
-                        }}
-                      >
-                        <option value="all" ?selected=${this._zoomScope !== "room"}>${this.t("zoom_scope_all")}</option>
-                        <option value="room" ?selected=${this._zoomScope === "room"}>${this.t("zoom_scope_room")}</option>
-                      </select>
-                    </label>`
-                  : nothing}
-                <label class="m3d-accent-pick" title=${this.t("accent_hint")}>
-                  <input
-                    type="color"
-                    .value=${this._accent ?? "#37e0ff"}
-                    aria-label=${this.t("accent")}
-                    @input=${(e: Event) => {
-                      this._accent = (e.target as HTMLInputElement).value;
-                      prefs.set("accent", this._accent);
-                    }}
-                  />
-                  ${this._accent
+                        @close=${() => (this._overview = false)}
+                      ></m3d-plan-overview>`
+                    : nothing
+                }
+                ${
+                  this.isAdmin
+                    ? html`<div class="m3d-seg" role="tablist">
+                        <button
+                          role="tab"
+                          aria-pressed=${this._mode === "view"}
+                          @click=${() => this.setMode("view")}
+                        >
+                          ${this.t("view")}
+                        </button>
+                        <button
+                          role="tab"
+                          aria-pressed=${this._mode === "editor"}
+                          @click=${() => this.setMode("editor")}
+                        >
+                          ${this.t("editor")}
+                        </button>
+                        <button
+                          role="tab"
+                          class="m3d-tab-ext"
+                          aria-pressed=${this._mode === "extensions"}
+                          @click=${() => this.setMode("extensions")}
+                        >
+                          ✦
+                          ${this.t("ext_tab")}${
+                            this._readyPacks
+                              ? html`<span
+                                  class="m3d-badge"
+                                  title=${this.t("ext_badge_ready_hint")}
+                                  >⬇
+                                  ${this.t("ext_badge_ready", { n: this._readyPacks })}</span
+                                >`
+                              : this._newOffers
+                                ? html`<span
+                                    class="m3d-badge"
+                                    title=${this.t("offers_dot")}
+                                    >${this.t("ext_badge_new", { n: this._newOffers })}</span
+                                  >`
+                                : this._printDot
+                                  ? html`<span
+                                      class="m3d-badge"
+                                      title=${this.t("print_dot_hint")}
+                                      >${this.t("print_dot")}</span
+                                    >`
+                                  : nothing
+                          }
+                        </button>
+                      </div>`
+                    : nothing
+                }
+                <span class="m3d-grow"></span>
+                ${
+                  this._mode === "view" && b?.floors.some((f) => f.rooms.length)
                     ? html`<button
-                        class="m3d-accent-reset"
-                        title=${this.t("accent_reset")}
-                        aria-label=${this.t("accent_reset")}
-                        @click=${() => {
-                          this._accent = null;
-                          prefs.set("accent", "");
-                        }}
-                      >
-                        ↺
-                      </button>`
-                    : nothing}
-                </label>
-              </div>
-              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("clock")} title=${this.t("clock")}>
-                <span class="m3d-seg-label" aria-hidden="true">🕐</span>
-                ${(["off", "tl", "tr", "bl", "br"] as ClockPos[]).map(
-                  (p) =>
-                    html`<button aria-pressed=${this._clock === p} title=${this.t(`clock_${p}`)} aria-label=${this.t(`clock_${p}`)} @click=${() => {
-                      this._clock = p;
-                      prefs.set("clock", p);
-                    }}>
-                      ${p === "off" ? this.t("clock_off") : CLOCK_ARROW[p]}
-                    </button>`,
-                )}
-              </div>
-              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_weather")}>
-                <button aria-pressed=${this._m3dWeather} @click=${() => {
-                  this._m3dWeather = !this._m3dWeather;
-                  prefs.set("m3d_weather", this._m3dWeather ? "on" : "off");
-                }}>🌦 ${this.t("m3d_weather")}</button>
-                <button aria-pressed=${this._m3dCameras} @click=${() => {
-                  this._m3dCameras = !this._m3dCameras;
-                  prefs.set("m3d_cameras", this._m3dCameras ? "on" : "off");
-                }}>📷 ${this.t("m3d_cameras")}</button>
-              </div>
-              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_prayers")} title=${this.t("m3d_prayers")}>
-                <span class="m3d-seg-label" aria-hidden="true">🕌</span>
-                ${(["off", "next", "all"] as const).map(
-                  (p) =>
-                    html`<button aria-pressed=${this._prayers === p} @click=${() => {
-                      this._prayers = p;
-                      prefs.set("prayers", p);
-                    }}>
-                      ${this.t(`m3d_prayers_${p}`)}
-                    </button>`,
-                )}
-              </div>
-              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("markers")}>
-                ${(["none", "room", "important", "all"] as MarkerMode[]).map(
-                  (m) =>
-                    html`<button
-                      aria-pressed=${this._markers === m}
-                      title=${this.t("markers")}
-                      @click=${() => {
-                        this._markers = m;
-                        prefs.set("markers", m);
-                      }}
-                    >
-                      ${this.t(`markers_${m}`)}
-                    </button>`,
-                )}
-              </div>
-              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("pin_size")} title=${this.t("pin_size")}>
-                ${(["small", "normal", "large"] as const).map(
-                  (k) =>
-                    html`<button
-                      aria-pressed=${this._pinSize === k}
-                      @click=${() => {
-                        this._pinSize = k;
-                        prefs.set("pinSize", k);
-                      }}
-                    >
-                      ${this.t(`pin_size_${k}`)}
-                    </button>`,
-                )}
-              </div>
-              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("controls_side")} title=${this.t("controls_side")}>
-                ${([false, true] as const).map(
-                  (right) =>
-                    html`<button
-                      aria-pressed=${this._controlsRight === right}
-                      title=${this.t(right ? "controls_right" : "controls_left")}
-                      aria-label=${this.t(right ? "controls_right" : "controls_left")}
-                      @click=${() => {
-                        this._controlsRight = right;
-                        prefs.set("controls", right ? "right" : "left");
-                      }}
-                    >
-                      ${right ? "◨" : "◧"}
-                    </button>`,
-                )}
-                ${this.isAdmin
-                  ? html`<button
-                        title=${`${this.t("start_view")}: ${this.t("start_view_set")}`}
-                        aria-label=${this.t("start_view_set")}
-                        @click=${() => this.rememberStartView()}
-                        @mouseenter=${() => (this._pinHover = true)}
-                        @mouseleave=${() => (this._pinHover = false)}
-                        @focus=${() => (this._pinHover = true)}
-                        @blur=${() => (this._pinHover = false)}
-                      >
-                        📌
-                      </button>
-                      ${this.data.building?.settings.start_view
-                        ? html`<button title=${`${this.t("start_view")}: ${this.t("start_view_reset")}`} aria-label=${this.t("start_view_reset")} @click=${() => this.rememberStartView(true)}>📌✕</button>`
-                        : nothing}`
-                  : nothing}
-                <button
-                  aria-pressed=${this._keepView}
-                  title=${`${this.t("keep_view")}: ${this.t("keep_view_hint")}`}
-                  aria-label=${this.t("keep_view")}
-                  @click=${() => {
-                    this._keepView = !this._keepView;
-                    prefs.set("keep_view", this._keepView ? "1" : "0");
-                  }}
+                          class="m3d-opts-btn"
+                          aria-expanded=${this._optsOpen}
+                          title=${this.t("view_options")}
+                          aria-label=${this.t("view_options")}
+                          @click=${() => (this._optsOpen = !this._optsOpen)}
+                        >
+                          ⚙
+                        </button>
+                        <div
+                          class="m3d-view-opts ${this._optsOpen ? "m3d-opts-open" : ""}"
+                        >
+                          <button
+                            class="m3d-chip"
+                            aria-pressed=${this._phone}
+                            title=${this.t("now_setting_hint")}
+                            @click=${() => this.setPhone(!this._phone)}
+                          >
+                            📱 ${this.t("now_setting")}
+                          </button>
+                          <div
+                            class="m3d-seg m3d-quality"
+                            role="group"
+                            aria-label=${this.t("quality")}
+                          >
+                            ${(["auto", "low", "high"] as Quality[]).map(
+                              (q) =>
+                                html`<button
+                                  aria-pressed=${this._quality === q}
+                                  @click=${() => this.setQuality(q)}
+                                >
+                                  ${this.t(`quality_${q}`)}
+                                </button>`,
+                            )}
+                          </div>
+                          <div
+                            class="m3d-seg m3d-quality"
+                            role="group"
+                            aria-label=${this.t("style")}
+                          >
+                            <label
+                              class="m3d-style-pick"
+                              title=${this.t("style")}
+                            >
+                              <span aria-hidden="true">🎨</span>
+                              <select
+                                aria-label=${this.t("style")}
+                                @change=${(e: Event) => {
+                                  this._theme = (
+                                    e.target as HTMLSelectElement
+                                  ).value;
+                                  prefs.set("theme", this._theme);
+                                }}
+                              >
+                                ${styleOptions((k) => this.t(k), this._theme, { auto: true, house: true })}
+                              </select>
+                            </label>
+                            <label
+                              class="m3d-style-pick"
+                              title=${this.t("zoom_style_hint")}
+                            >
+                              <span aria-hidden="true">🔍</span>
+                              <select
+                                aria-label=${this.t("zoom_style")}
+                                @change=${(e: Event) => {
+                                  this._zoomStyle = (
+                                    e.target as HTMLSelectElement
+                                  ).value;
+                                  prefs.set("zoom_style", this._zoomStyle);
+                                }}
+                              >
+                                <option value="" ?selected=${!this._zoomStyle}>
+                                  ${this.t("zoom_style_off")}
+                                </option>
+                                ${styleOptions((k) => this.t(k), this._zoomStyle, {})}
+                              </select>
+                            </label>
+                            ${
+                              this._zoomStyle
+                                ? html`<label
+                                      class="m3d-style-pick m3d-zoom-late"
+                                      title=${this.t("zoom_late_hint")}
+                                    >
+                                      <span>${this.t("zoom_late_early")}</span>
+                                      <input
+                                        type="range"
+                                        min="0"
+                                        max="100"
+                                        step="5"
+                                        aria-label=${this.t("zoom_late_hint")}
+                                        .value=${String(this._zoomLate)}
+                                        @input=${(e: Event) => {
+                                          this._zoomLate = Number(
+                                            (e.target as HTMLInputElement)
+                                              .value,
+                                          );
+                                          prefs.set(
+                                            "zoom_late",
+                                            String(this._zoomLate),
+                                          );
+                                        }}
+                                      />
+                                      <span>${this.t("zoom_late_late")}</span>
+                                    </label>
+                                    <label
+                                      class="m3d-style-pick"
+                                      title=${this.t("zoom_scope_hint")}
+                                    >
+                                      <select
+                                        aria-label=${this.t("zoom_scope_hint")}
+                                        @change=${(e: Event) => {
+                                          this._zoomScope = (
+                                            e.target as HTMLSelectElement
+                                          ).value;
+                                          prefs.set(
+                                            "zoom_scope",
+                                            this._zoomScope,
+                                          );
+                                        }}
+                                      >
+                                        <option
+                                          value="all"
+                                          ?selected=${this._zoomScope !== "room"}
+                                        >
+                                          ${this.t("zoom_scope_all")}
+                                        </option>
+                                        <option
+                                          value="room"
+                                          ?selected=${this._zoomScope === "room"}
+                                        >
+                                          ${this.t("zoom_scope_room")}
+                                        </option>
+                                      </select>
+                                    </label>`
+                                : nothing
+                            }
+                            <label
+                              class="m3d-accent-pick"
+                              title=${this.t("accent_hint")}
+                            >
+                              <input
+                                type="color"
+                                .value=${this._accent ?? "#37e0ff"}
+                                aria-label=${this.t("accent")}
+                                @input=${(e: Event) => {
+                                  this._accent = (
+                                    e.target as HTMLInputElement
+                                  ).value;
+                                  prefs.set("accent", this._accent);
+                                }}
+                              />
+                              ${
+                                this._accent
+                                  ? html`<button
+                                      class="m3d-accent-reset"
+                                      title=${this.t("accent_reset")}
+                                      aria-label=${this.t("accent_reset")}
+                                      @click=${() => {
+                                        this._accent = null;
+                                        prefs.set("accent", "");
+                                      }}
+                                    >
+                                      ↺
+                                    </button>`
+                                  : nothing
+                              }
+                            </label>
+                          </div>
+                          <div
+                            class="m3d-seg m3d-quality"
+                            role="group"
+                            aria-label=${this.t("clock")}
+                            title=${this.t("clock")}
+                          >
+                            <span class="m3d-seg-label" aria-hidden="true"
+                              >🕐</span
+                            >
+                            ${(
+                              ["off", "tl", "tr", "bl", "br"] as ClockPos[]
+                            ).map(
+                              (p) =>
+                                html`<button
+                                  aria-pressed=${this._clock === p}
+                                  title=${this.t(`clock_${p}`)}
+                                  aria-label=${this.t(`clock_${p}`)}
+                                  @click=${() => {
+                                    this._clock = p;
+                                    prefs.set("clock", p);
+                                  }}
+                                >
+                                  ${p === "off" ? this.t("clock_off") : CLOCK_ARROW[p]}
+                                </button>`,
+                            )}
+                          </div>
+                          <div
+                            class="m3d-seg m3d-quality"
+                            role="group"
+                            aria-label=${this.t("m3d_weather")}
+                          >
+                            <button
+                              aria-pressed=${this._m3dWeather}
+                              @click=${() => {
+                                this._m3dWeather = !this._m3dWeather;
+                                prefs.set(
+                                  "m3d_weather",
+                                  this._m3dWeather ? "on" : "off",
+                                );
+                              }}
+                            >
+                              🌦 ${this.t("m3d_weather")}
+                            </button>
+                            <button
+                              aria-pressed=${this._m3dCameras}
+                              @click=${() => {
+                                this._m3dCameras = !this._m3dCameras;
+                                prefs.set(
+                                  "m3d_cameras",
+                                  this._m3dCameras ? "on" : "off",
+                                );
+                              }}
+                            >
+                              📷 ${this.t("m3d_cameras")}
+                            </button>
+                            <button
+                              aria-pressed=${this._m3dDirector}
+                              title=${this.t("m3d_director_here")}
+                              @click=${() => {
+                                this._m3dDirector = !this._m3dDirector;
+                                prefs.set(
+                                  "m3d_director",
+                                  this._m3dDirector ? "on" : "off",
+                                );
+                              }}
+                            >
+                              🎬 ${this.t("m3d_director")}
+                            </button>
+                          </div>
+                          <div
+                            class="m3d-seg m3d-quality"
+                            role="group"
+                            aria-label=${this.t("m3d_prayers")}
+                            title=${this.t("m3d_prayers")}
+                          >
+                            <span class="m3d-seg-label" aria-hidden="true"
+                              >🕌</span
+                            >
+                            ${(["off", "next", "all"] as const).map(
+                              (p) =>
+                                html`<button
+                                  aria-pressed=${this._prayers === p}
+                                  @click=${() => {
+                                    this._prayers = p;
+                                    prefs.set("prayers", p);
+                                  }}
+                                >
+                                  ${this.t(`m3d_prayers_${p}`)}
+                                </button>`,
+                            )}
+                          </div>
+                          <div
+                            class="m3d-seg m3d-quality"
+                            role="group"
+                            aria-label=${this.t("markers")}
+                          >
+                            ${(
+                              [
+                                "none",
+                                "room",
+                                "important",
+                                "all",
+                              ] as MarkerMode[]
+                            ).map(
+                              (m) =>
+                                html`<button
+                                  aria-pressed=${this._markers === m}
+                                  title=${this.t("markers")}
+                                  @click=${() => {
+                                    this._markers = m;
+                                    prefs.set("markers", m);
+                                  }}
+                                >
+                                  ${this.t(`markers_${m}`)}
+                                </button>`,
+                            )}
+                          </div>
+                          <div
+                            class="m3d-seg m3d-quality"
+                            role="group"
+                            aria-label=${this.t("pin_size")}
+                            title=${this.t("pin_size")}
+                          >
+                            ${(["small", "normal", "large"] as const).map(
+                              (k) =>
+                                html`<button
+                                  aria-pressed=${this._pinSize === k}
+                                  @click=${() => {
+                                    this._pinSize = k;
+                                    prefs.set("pinSize", k);
+                                  }}
+                                >
+                                  ${this.t(`pin_size_${k}`)}
+                                </button>`,
+                            )}
+                          </div>
+                          <div
+                            class="m3d-seg m3d-quality"
+                            role="group"
+                            aria-label=${this.t("controls_side")}
+                            title=${this.t("controls_side")}
+                          >
+                            ${([false, true] as const).map(
+                              (right) =>
+                                html`<button
+                                  aria-pressed=${this._controlsRight === right}
+                                  title=${this.t(right ? "controls_right" : "controls_left")}
+                                  aria-label=${this.t(right ? "controls_right" : "controls_left")}
+                                  @click=${() => {
+                                    this._controlsRight = right;
+                                    prefs.set(
+                                      "controls",
+                                      right ? "right" : "left",
+                                    );
+                                  }}
+                                >
+                                  ${right ? "◨" : "◧"}
+                                </button>`,
+                            )}
+                            ${
+                              this.isAdmin
+                                ? html`<button
+                                      title=${`${this.t("start_view")}: ${this.t("start_view_set")}`}
+                                      aria-label=${this.t("start_view_set")}
+                                      @click=${() => this.rememberStartView()}
+                                      @mouseenter=${() => (this._pinHover = true)}
+                                      @mouseleave=${() => (this._pinHover = false)}
+                                      @focus=${() => (this._pinHover = true)}
+                                      @blur=${() => (this._pinHover = false)}
+                                    >
+                                      📌
+                                    </button>
+                                    ${
+                                      this.data.building?.settings.start_view
+                                        ? html`<button
+                                            title=${`${this.t("start_view")}: ${this.t("start_view_reset")}`}
+                                            aria-label=${this.t("start_view_reset")}
+                                            @click=${() => this.rememberStartView(true)}
+                                          >
+                                            📌✕
+                                          </button>`
+                                        : nothing
+                                    }`
+                                : nothing
+                            }
+                            <button
+                              aria-pressed=${this._keepView}
+                              title=${`${this.t("keep_view")}: ${this.t("keep_view_hint")}`}
+                              aria-label=${this.t("keep_view")}
+                              @click=${() => {
+                                this._keepView = !this._keepView;
+                                prefs.set(
+                                  "keep_view",
+                                  this._keepView ? "1" : "0",
+                                );
+                              }}
+                            >
+                              ⌖
+                            </button>
+                            <button
+                              aria-pressed=${this._angleLock}
+                              title=${`${this.t("angle_lock")}: ${this.t("angle_lock_hint")}`}
+                              aria-label=${this.t("angle_lock")}
+                              @click=${() => {
+                                this._angleLock = !this._angleLock;
+                                prefs.set(
+                                  "angle_lock",
+                                  this._angleLock ? "1" : "0",
+                                );
+                              }}
+                            >
+                              🔒
+                            </button>
+                            <button
+                              aria-pressed=${this._stats}
+                              title=${this.t("fps_title")}
+                              @click=${() => {
+                                this._stats = !this._stats;
+                                prefs.set("stats", this._stats ? "1" : "0");
+                              }}
+                            >
+                              ${this.t("fps")}
+                            </button>
+                          </div>
+                        </div>`
+                    : nothing
+                }
+                ${
+                  this._mode === "editor" && saveState !== "idle"
+                    ? html`<span class="m3d-save m3d-save-${saveState}"
+                        >${this.t(saveState === "saving" ? "saving" : saveState === "saved" ? "saved" : "save_error")}</span
+                      >`
+                    : nothing
+                }
+                <span
+                  class="m3d-version"
+                  title=${this.t("version_hint", { backend: this.data.backendVersion ?? "?" })}
+                  >v${this.data.frontendVersion}</span
                 >
-                  ⌖
-                </button>
-                <button
-                  aria-pressed=${this._angleLock}
-                  title=${`${this.t("angle_lock")}: ${this.t("angle_lock_hint")}`}
-                  aria-label=${this.t("angle_lock")}
-                  @click=${() => {
-                    this._angleLock = !this._angleLock;
-                    prefs.set("angle_lock", this._angleLock ? "1" : "0");
-                  }}
-                >
-                  🔒
-                </button>
-                <button
-                  aria-pressed=${this._stats}
-                  title=${this.t("fps_title")}
-                  @click=${() => {
-                    this._stats = !this._stats;
-                    prefs.set("stats", this._stats ? "1" : "0");
-                  }}
-                >
-                  ${this.t("fps")}
-                </button>
-              </div>
-              </div>`
-            : nothing}
-          ${this._mode === "editor" && saveState !== "idle"
-            ? html`<span class="m3d-save m3d-save-${saveState}">${this.t(saveState === "saving" ? "saving" : saveState === "saved" ? "saved" : "save_error")}</span>`
-            : nothing}
-          <span class="m3d-version" title=${this.t("version_hint", { backend: this.data.backendVersion ?? "?" })}>v${this.data.frontendVersion}</span>
-        </header>`}
+              </header>`
+        }
         ${this._clean && this._mode === "view" ? nothing : this.renderNotices()}
         ${this.data.error && !b ? html`<p class="m3d-message">${this.t("load_error")}: ${this.data.error}</p>` : nothing}
         ${!b && !this.data.error ? html`<p class="m3d-message">${this.t("loading")}</p>` : nothing}
-        ${b
-          ? this._mode === "editor" && this.isAdmin
-            ? this.renderEditor(b)
-            : this._mode === "extensions" && this.isAdmin
-              ? this.renderExtensions()
-              : this.renderView(this._site ? (this.siteBuilding() ?? b) : b)
-          : nothing}
+        ${
+          b
+            ? this._mode === "editor" && this.isAdmin
+              ? this.renderEditor(b)
+              : this._mode === "extensions" && this.isAdmin
+                ? this.renderExtensions()
+                : this.renderView(this._site ? (this.siteBuilding() ?? b) : b)
+            : nothing
+        }
         ${this.renderGift()}
       </div>
     `;
@@ -1225,9 +1719,18 @@ export class Floorplan3dPanel extends LitElement {
     // a new id for the winter gift: who dismissed the Halloween one sees this one once
     const id = "fun_gifts_winter_2026";
     // only once the installed packs are known, so it never flashes up for whoever has both
-    if (!this.isAdmin || this._giftLater || this._shopConnected === null || !this.data.packsLoaded || UNRELEASED.includes("fun_winter") || (hasFeature("fun_winter") && hasFeature("fun_pets"))) return nothing;
+    if (
+      !this.isAdmin ||
+      this._giftLater ||
+      this._shopConnected === null ||
+      !this.data.packsLoaded ||
+      UNRELEASED.includes("fun_winter") ||
+      (hasFeature("fun_winter") && hasFeature("fun_pets"))
+    )
+      return nothing;
     try {
-      if (localStorage.getItem(`maison3d.news.${id}`) === "never") return nothing;
+      if (localStorage.getItem(`maison3d.news.${id}`) === "never")
+        return nothing;
     } catch {
       // no storage: shown each visit until "later"
     }
@@ -1240,17 +1743,42 @@ export class Floorplan3dPanel extends LitElement {
       this._giftLater = true;
     };
     const connected = this._shopConnected;
-    return html`<div class="m3d-gift-veil" @click=${(e: Event) => e.target === e.currentTarget && (this._giftLater = true)}>
-      <div class="m3d-gift" role="dialog" aria-label=${this.t(connected ? "gift_title" : "gift_title_free")}>
+    return html`<div
+      class="m3d-gift-veil"
+      @click=${(e: Event) => e.target === e.currentTarget && (this._giftLater = true)}
+    >
+      <div
+        class="m3d-gift"
+        role="dialog"
+        aria-label=${this.t(connected ? "gift_title" : "gift_title_free")}
+      >
         <div class="m3d-gift-pic">🎄 ❄️ 🐱 🐶</div>
         <h3>${this.t(connected ? "gift_title" : "gift_title_free")}</h3>
         <p>${this.t(connected ? "gift_text" : "gift_text_free")}</p>
         <div class="m3d-gift-actions">
-          ${connected
-            ? html`<button class="m3d-btn m3d-primary" @click=${() => ((this._giftLater = true), this.setMode("extensions"))}>⬇ ${this.t("gift_install")}</button>`
-            : html`<a class="m3d-btn m3d-primary" href=${registerUrl(this.hass?.language)} target="_blank" rel="noopener" @click=${() => (this._giftLater = true)}>🎁 ${this.t("gift_register")}</a>`}
-          <button class="m3d-btn" @click=${() => (this._giftLater = true)}>${this.t("news_later")}</button>
-          <button class="m3d-btn" @click=${never}>${this.t("news_never")}</button>
+          ${
+            connected
+              ? html`<button
+                  class="m3d-btn m3d-primary"
+                  @click=${() => ((this._giftLater = true), this.setMode("extensions"))}
+                >
+                  ⬇ ${this.t("gift_install")}
+                </button>`
+              : html`<a
+                  class="m3d-btn m3d-primary"
+                  href=${registerUrl(this.hass?.language)}
+                  target="_blank"
+                  rel="noopener"
+                  @click=${() => (this._giftLater = true)}
+                  >🎁 ${this.t("gift_register")}</a
+                >`
+          }
+          <button class="m3d-btn" @click=${() => (this._giftLater = true)}>
+            ${this.t("news_later")}
+          </button>
+          <button class="m3d-btn" @click=${never}>
+            ${this.t("news_never")}
+          </button>
         </div>
       </div>
     </div>`;
@@ -1266,8 +1794,16 @@ export class Floorplan3dPanel extends LitElement {
       if (!b) continue;
       notices.push(
         html`<div class="m3d-notice m3d-notice-error">
-          <span>⚠ ${this.t("plan_alert", { plan: planLabel(this.hass, d.plans, plan), text: alertText(this.hass, b, alert) })}</span>
-          <button class="m3d-btn" @click=${() => this.showElsewhere(plan, alert)}>${this.t("plan_alert_go")}</button>
+          <span
+            >⚠
+            ${this.t("plan_alert", { plan: planLabel(this.hass, d.plans, plan), text: alertText(this.hass, b, alert) })}</span
+          >
+          <button
+            class="m3d-btn"
+            @click=${() => this.showElsewhere(plan, alert)}
+          >
+            ${this.t("plan_alert_go")}
+          </button>
         </div>`,
       );
     }
@@ -1277,38 +1813,78 @@ export class Floorplan3dPanel extends LitElement {
         notices.push(
           html`<div class="m3d-notice m3d-notice-warn">
             ${this.t("needs_reload", { frontend: d.frontendVersion, backend: d.backendVersion ?? "?" })}
-            <button class="m3d-btn" @click=${() => location.reload()}>${this.t("reload_page")}</button>
+            <button class="m3d-btn" @click=${() => location.reload()}>
+              ${this.t("reload_page")}
+            </button>
           </div>`,
         );
-      else notices.push(html`<div class="m3d-notice m3d-notice-warn">${d.backendVersion ? this.t("needs_restart", { version: d.backendVersion, frontend: d.frontendVersion }) : this.t("needs_restart_old")}</div>`);
+      else
+        notices.push(
+          html`<div class="m3d-notice m3d-notice-warn">
+            ${d.backendVersion ? this.t("needs_restart", { version: d.backendVersion, frontend: d.frontendVersion }) : this.t("needs_restart_old")}
+          </div>`,
+        );
     }
     if (this._trialNote && this._trial && this.isAdmin) {
       const ended = this._trialNote === "ended";
-      const date = this._trial.until ? trialDate(this._trial.until, this.hass?.language) : "";
+      const date = this._trial.until
+        ? trialDate(this._trial.until, this.hass?.language)
+        : "";
       notices.push(
         html`<div class="m3d-notice" role="note">
-          <span>${ended ? this.t("trial_note_ended") : this.t("trial_note_ending", { date })}</span>
-          ${ended
-            ? html`<a class="m3d-btn m3d-primary" style="text-decoration:none" href=${shopUrl(this.hass?.language)} target="_blank" rel="noopener" @click=${() => (this._trialNote = null)}>${this.t("pro_shop")}</a>`
-            : html`<button class="m3d-btn m3d-primary" @click=${() => ((this._trialNote = null), this.setMode("extensions"))}>${this.t("ext_tab")}</button>`}
-          <button class="m3d-btn" @click=${() => (this._trialNote = null)}>${this.t("close")}</button>
+          <span
+            >${ended ? this.t("trial_note_ended") : this.t("trial_note_ending", { date })}</span
+          >
+          ${
+            ended
+              ? html`<a
+                  class="m3d-btn m3d-primary"
+                  style="text-decoration:none"
+                  href=${shopUrl(this.hass?.language)}
+                  target="_blank"
+                  rel="noopener"
+                  @click=${() => (this._trialNote = null)}
+                  >${this.t("pro_shop")}</a
+                >`
+              : html`<button
+                  class="m3d-btn m3d-primary"
+                  @click=${() => ((this._trialNote = null), this.setMode("extensions"))}
+                >
+                  ${this.t("ext_tab")}
+                </button>`
+          }
+          <button class="m3d-btn" @click=${() => (this._trialNote = null)}>
+            ${this.t("close")}
+          </button>
         </div>`,
       );
     }
     if (d.saveState === "error" && d.saveError) {
-      notices.push(html`<div class="m3d-notice m3d-notice-error">${this.t("save_failed_detail", { error: d.saveError })}</div>`);
+      notices.push(
+        html`<div class="m3d-notice m3d-notice-error">
+          ${this.t("save_failed_detail", { error: d.saveError })}
+        </div>`,
+      );
     }
     if (d.draft && this.isAdmin) {
       const at = new Date(d.draft.savedAt).toLocaleString(this.hass?.language);
       notices.push(
         html`<div class="m3d-notice">
-          <span>${this.t(d.draft.conflict ? "draft_conflict" : "draft_found", { time: at })}</span>
-          <button class="m3d-btn m3d-primary" @click=${() => d.restoreDraft()}>${this.t("draft_restore")}</button>
-          <button class="m3d-btn" @click=${() => d.discardDraft()}>${this.t("draft_discard")}</button>
+          <span
+            >${this.t(d.draft.conflict ? "draft_conflict" : "draft_found", { time: at })}</span
+          >
+          <button class="m3d-btn m3d-primary" @click=${() => d.restoreDraft()}>
+            ${this.t("draft_restore")}
+          </button>
+          <button class="m3d-btn" @click=${() => d.discardDraft()}>
+            ${this.t("draft_discard")}
+          </button>
         </div>`,
       );
     }
-    return notices.length ? html`<div class="m3d-notices">${notices}</div>` : nothing;
+    return notices.length
+      ? html`<div class="m3d-notices">${notices}</div>`
+      : nothing;
   }
 
   /** The extensions page (shop connection, Pro add-ons, packs); it comes with the editor bundle. */
@@ -1362,7 +1938,10 @@ export class Floorplan3dPanel extends LitElement {
         this._voiceHere = voiceOnHere();
         this._screen = screenName();
       }}
-      @mic-probe=${() => loadVoice().then(() => (this._micProbe = true)).catch(() => undefined)}
+      @mic-probe=${() =>
+        loadVoice()
+          .then(() => (this._micProbe = true))
+          .catch(() => undefined)}
       @open-extensions=${this.openExtensions}
       @building-changed=${(e: CustomEvent<{ building: Building }>) => this.data.edit(e.detail.building)}
     ></m3d-editor>`;
@@ -1398,7 +1977,8 @@ export class Floorplan3dPanel extends LitElement {
 
   private mirrorFullscreen(): void {
     const el = this.renderRoot.querySelector<HTMLElement>(".m3d-mirror");
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    if (document.fullscreenElement)
+      void document.exitFullscreen().catch(() => undefined);
     else void el?.requestFullscreen?.().catch(() => undefined);
   }
 
@@ -1408,7 +1988,11 @@ export class Floorplan3dPanel extends LitElement {
     const b = this._mirrorDoc ?? this.data.building;
     if (!b) return html`<p class="m3d-message">${this.t("loading")}</p>`;
     const house = !!v && houseTool(v.tool);
-    const note = this._mirrorGone ? this.t("mirror_gone") : !v ? this.t("mirror_wait") : null;
+    const note = this._mirrorGone
+      ? this.t("mirror_gone")
+      : !v
+        ? this.t("mirror_wait")
+        : null;
     return html`<div class="m3d-app m3d-clean m3d-mirror">
       <m3d-view3d
         class="m3d-body"
@@ -1454,13 +2038,31 @@ export class Floorplan3dPanel extends LitElement {
       ></m3d-view3d>
       ${note ? html`<div class="m3d-mirror-note">${note}</div>` : nothing}
       <div class="m3d-mirror-bar">
-        ${v && !house && !this._mirrorGone
-          ? html`<div class="m3d-seg">
-              <button aria-pressed=${v.wallMode === "auto"} @click=${() => this.toEditor({ type: "walls", mode: "auto" })}>${this.t("walls_auto")}</button>
-              <button aria-pressed=${v.wallMode === "cut"} @click=${() => this.toEditor({ type: "walls", mode: "cut" })}>${this.t("walls_cut")}</button>
-            </div>`
-          : nothing}
-        <button class="m3d-btn" title=${this.t("mirror_fullscreen_hint")} @click=${() => this.mirrorFullscreen()}>${this.t("mirror_fullscreen")}</button>
+        ${
+          v && !house && !this._mirrorGone
+            ? html`<div class="m3d-seg">
+                <button
+                  aria-pressed=${v.wallMode === "auto"}
+                  @click=${() => this.toEditor({ type: "walls", mode: "auto" })}
+                >
+                  ${this.t("walls_auto")}
+                </button>
+                <button
+                  aria-pressed=${v.wallMode === "cut"}
+                  @click=${() => this.toEditor({ type: "walls", mode: "cut" })}
+                >
+                  ${this.t("walls_cut")}
+                </button>
+              </div>`
+            : nothing
+        }
+        <button
+          class="m3d-btn"
+          title=${this.t("mirror_fullscreen_hint")}
+          @click=${() => this.mirrorFullscreen()}
+        >
+          ${this.t("mirror_fullscreen")}
+        </button>
       </div>
     </div>`;
   }
@@ -1478,10 +2080,17 @@ export class Floorplan3dPanel extends LitElement {
     if (!b.floors.length || !b.floors.some((f) => f.rooms.length)) {
       return html`<div class="m3d-empty">
         <p>${this.t(this.isAdmin ? "no_building_admin" : "no_building")}</p>
-        ${this.isAdmin
-          ? html`<button class="m3d-btn m3d-primary" @click=${() => this.setMode("editor")}>${this.t("open_editor")}</button>
-              <p class="m3d-phone-only">${this.t("phone_hint")}</p>`
-          : nothing}
+        ${
+          this.isAdmin
+            ? html`<button
+                  class="m3d-btn m3d-primary"
+                  @click=${() => this.setMode("editor")}
+                >
+                  ${this.t("open_editor")}
+                </button>
+                <p class="m3d-phone-only">${this.t("phone_hint")}</p>`
+            : nothing
+        }
       </div>`;
     }
     const floor = b.floors.find((f) => f.id === this._floorId);
@@ -1497,63 +2106,94 @@ export class Floorplan3dPanel extends LitElement {
     // with the room bar the rooms live at the bottom: the top keeps only the floors (nothing at all with one floor)
     const roomChips = barMode === "off";
     return html`
-      ${this._clean || this.phoneOn || (!roomChips && b.floors.length < 2) ? nothing : html`<nav class="m3d-nav ${this._navWrap ? "m3d-nav-wrap" : ""}" @wheel=${this.onNavWheel}>
-        ${b.floors.length > 1
-          ? html`<button class="m3d-chip" aria-pressed=${this._floorId === null} @click=${() => {
-                this._floorId = null;
-                this._roomId = null;
-              }}>
-                ${this.t("all_floors")}
-              </button>
-              ${[...b.floors].reverse().map(
-                (f) => html`<button
-                  class="m3d-chip"
-                  aria-pressed=${f.id === this._floorId}
-                  @click=${() => {
-                    this._floorId = f.id;
-                    this._roomId = null;
-                  }}
-                >
-                  ${f.name}
-                </button>`,
-              )}
-              ${roomChips ? html`<span class="m3d-sep"></span>` : nothing}`
-          : nothing}
-        ${(roomChips ? roomFloors : []).flatMap((f) => [
-          // in the house view the rooms of every floor follow a small floor label; a room without a name has
-          // no button (an empty chip would only take space, #370)
-          roomFloors.length > 1 && zonesOf(f).some((r) => r.name.trim()) ? html`<span class="m3d-nav-floor">${f.name}</span>` : nothing,
-          // the rooms, then the outdoor areas acting as rooms (garden, terrace – #100)
-          // several areas of one garden (front and back lawn with the same area and name) share one chip
-          ...zonesOf(f)
-            .filter((r, i, all) => r.name.trim() && !(r.outdoor && all.findIndex((x) => x.outdoor && x.area_id === r.area_id && x.name === r.name) < i))
-            .map(
-            (r) => html`<button
-              class="m3d-chip m3d-room-chip"
-              aria-pressed=${r.id === this._roomId}
-              @click=${() => {
-                if (b.floors.length > 1) this._floorId = f.id;
-                this._roomId = r.id === this._roomId ? null : r.id;
-              }}
+      ${
+        this._clean || this.phoneOn || (!roomChips && b.floors.length < 2)
+          ? nothing
+          : html`<nav
+              class="m3d-nav ${this._navWrap ? "m3d-nav-wrap" : ""}"
+              @wheel=${this.onNavWheel}
             >
-              ${r.name}
-            </button>`,
-          ),
-        ])}
-        <button
-          class="m3d-chip m3d-nav-toggle"
-          title=${this.t(this._navWrap ? "nav_row" : "nav_wrap")}
-          aria-label=${this.t(this._navWrap ? "nav_row" : "nav_wrap")}
-          aria-pressed=${this._navWrap}
-          @click=${() => {
-            this._navWrap = !this._navWrap;
-            prefs.set("nav_wrap", this._navWrap ? "1" : "0");
-          }}
-        >
-          ${this._navWrap ? "\u2194" : "\u2261"}
-        </button>
-      </nav>`}
-      <div class="m3d-stage-wrap ${this._roomId ? "m3d-room-open" : ""} ${this._controlsRight ? "m3d-side-right" : ""} ${tt ? "m3d-tt" : ""} ${roomBar ? "m3d-has-bar" : ""} ${now ? `m3d-phone m3d-now-${this._nowMode}` : ""}">
+              ${
+                b.floors.length > 1
+                  ? html`<button
+                        class="m3d-chip"
+                        aria-pressed=${this._floorId === null}
+                        @click=${() => {
+                          this._floorId = null;
+                          this._roomId = null;
+                        }}
+                      >
+                        ${this.t("all_floors")}
+                      </button>
+                      ${[...b.floors].reverse().map(
+                        (f) =>
+                          html`<button
+                            class="m3d-chip"
+                            aria-pressed=${f.id === this._floorId}
+                            @click=${() => {
+                              this._floorId = f.id;
+                              this._roomId = null;
+                            }}
+                          >
+                            ${f.name}
+                          </button>`,
+                      )}
+                      ${roomChips ? html`<span class="m3d-sep"></span>` : nothing}`
+                  : nothing
+              }
+              ${(roomChips ? roomFloors : []).flatMap((f) => [
+                // in the house view the rooms of every floor follow a small floor label; a room without a name has
+                // no button (an empty chip would only take space, #370)
+                roomFloors.length > 1 && zonesOf(f).some((r) => r.name.trim())
+                  ? html`<span class="m3d-nav-floor">${f.name}</span>`
+                  : nothing,
+                // the rooms, then the outdoor areas acting as rooms (garden, terrace – #100)
+                // several areas of one garden (front and back lawn with the same area and name) share one chip
+                ...zonesOf(f)
+                  .filter(
+                    (r, i, all) =>
+                      r.name.trim() &&
+                      !(
+                        r.outdoor &&
+                        all.findIndex(
+                          (x) =>
+                            x.outdoor &&
+                            x.area_id === r.area_id &&
+                            x.name === r.name,
+                        ) < i
+                      ),
+                  )
+                  .map(
+                    (r) =>
+                      html`<button
+                        class="m3d-chip m3d-room-chip"
+                        aria-pressed=${r.id === this._roomId}
+                        @click=${() => {
+                          if (b.floors.length > 1) this._floorId = f.id;
+                          this._roomId = r.id === this._roomId ? null : r.id;
+                        }}
+                      >
+                        ${r.name}
+                      </button>`,
+                  ),
+              ])}
+              <button
+                class="m3d-chip m3d-nav-toggle"
+                title=${this.t(this._navWrap ? "nav_row" : "nav_wrap")}
+                aria-label=${this.t(this._navWrap ? "nav_row" : "nav_wrap")}
+                aria-pressed=${this._navWrap}
+                @click=${() => {
+                  this._navWrap = !this._navWrap;
+                  prefs.set("nav_wrap", this._navWrap ? "1" : "0");
+                }}
+              >
+                ${this._navWrap ? "\u2194" : "\u2261"}
+              </button>
+            </nav>`
+      }
+      <div
+        class="m3d-stage-wrap ${this._roomId ? "m3d-room-open" : ""} ${this._controlsRight ? "m3d-side-right" : ""} ${tt ? "m3d-tt" : ""} ${roomBar ? "m3d-has-bar" : ""} ${now ? `m3d-phone m3d-now-${this._nowMode}` : ""}"
+      >
         <m3d-view3d
           class="m3d-body"
           @walk-change=${(e: CustomEvent<{ walking: boolean }>) => (this._walking = e.detail.walking)}
@@ -1603,6 +2243,7 @@ export class Floorplan3dPanel extends LitElement {
           .prayers=${this._prayers}
           .m3dWeather=${this._m3dWeather}
           .m3dCameras=${this._m3dCameras}
+          .m3dDirector=${this._m3dDirector}
           .accent=${this._accent}
           ?furnish=${this._furnish && !tt}
           .selectedFurniture=${this._selFurniture}
@@ -1621,201 +2262,387 @@ export class Floorplan3dPanel extends LitElement {
           }}
           @back=${() => this.back()}
         ></m3d-view3d>
-        ${this._roomId && !this._walking && !(now && this._nowMode === "check")
-          ? html`<m3d-room-panel
-              ?walk=${true}
-              @walk-here=${() => this.view3d()?.walkHere()}
-              class="m3d-room-panel"
-              ?collapsible=${this.phoneOn}
-              @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
-              .hass=${this.tt.hass(this.hass)}
-              ?readOnly=${tt}
-              .room=${b.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === this._roomId) ?? null}
-              .floor=${b.floors.find((f) => zonesOf(f).some((r) => r.id === this._roomId)) ?? null}
-              .building=${b}
-              .confirmEntities=${confirmEntities(this.hass, b.floors, b.settings.roof?.windows)}
-              .sheets=${this._roomId ? (this.view3d()?.roomSheets(this._roomId) ?? null) : null}
-              @sheet-open=${(e: CustomEvent<{ id: string }>) => this._roomId && this.view3d()?.openRoomSheet(this._roomId, e.detail.id)}
-              @close=${() => (this._roomId = null)}
-            ></m3d-room-panel>`
-          : nothing}
-        ${now
-          ? html`<m3d-phone-shell
-              .hass=${this.hass}
-              .building=${b}
-              .view=${() => this.view3d()}
-              .floorId=${this._floorId}
-              .roomId=${this._roomId}
-              .solo=${this._solo}
-              .extras=${this.phoneExtras()}
-              .watts=${(w: number) => formatPower(this.hass, w)}
-              @phone-mode=${(e: CustomEvent<NowMode>) => (this._nowMode = e.detail)}
-              @phone-room=${(e: CustomEvent<{ floorId: string | null; roomId: string | null }>) => {
-                // into the room (or onto the whole floor): the house flies there, the room's panel comes up
-                this._floorId = b.floors.length > 1 || e.detail.roomId ? e.detail.floorId : null;
-                this._roomId = e.detail.roomId;
-              }}
-              @phone-solo=${(e: CustomEvent<boolean>) => {
-                this._solo = e.detail;
-                prefs.set("phone_solo", this._solo ? "1" : "0");
-              }}
-              @phone-more=${(e: CustomEvent<string>) => this.phoneMore(e.detail)}
-            ></m3d-phone-shell>`
-          : nothing}
-        ${this._phoneAsk && !tt
-          ? html`<div class="m3d-now-ask" role="dialog">
-              <span>${this.t("now_try")}</span>
-              <button class="m3d-chip" @click=${() => this.setPhone(true)}>${this.t("now_try_yes")}</button>
-              <button class="m3d-chip" @click=${() => this.setPhone(false)}>${this.t("now_try_no")}</button>
-            </div>`
-          : nothing}
-        ${roomBar
-          ? html`<m3d-room-bar
-              class="m3d-room-bar"
-              .hass=${this.hass}
-              .building=${b}
-              .floorId=${b.floors.length > 1 ? this._floorId : (b.floors[0]?.id ?? null)}
-              .roomId=${this._roomId}
-              ?favorites=${barMode === "all"}
-              @room-pick=${(e: CustomEvent<{ floorId: string; roomId: string }>) => {
-                // straight into the room, also from the house view or another floor
-                if (b.floors.length > 1) this._floorId = e.detail.floorId;
-                this._roomId = e.detail.roomId === this._roomId ? null : e.detail.roomId;
-              }}
-            ></m3d-room-bar>`
-          : nothing}
+        ${
+          this._roomId && !this._walking && !(now && this._nowMode === "check")
+            ? html`<m3d-room-panel
+                ?walk=${true}
+                @walk-here=${() => this.view3d()?.walkHere()}
+                class="m3d-room-panel"
+                ?collapsible=${this.phoneOn}
+                @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
+                .hass=${this.tt.hass(this.hass)}
+                ?readOnly=${tt}
+                .room=${b.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === this._roomId) ?? null}
+                .floor=${b.floors.find((f) => zonesOf(f).some((r) => r.id === this._roomId)) ?? null}
+                .building=${b}
+                .confirmEntities=${confirmEntities(this.hass, b.floors, b.settings.roof?.windows)}
+                .sheets=${this._roomId ? (this.view3d()?.roomSheets(this._roomId) ?? null) : null}
+                @sheet-open=${(e: CustomEvent<{ id: string }>) => this._roomId && this.view3d()?.openRoomSheet(this._roomId, e.detail.id)}
+                @close=${() => (this._roomId = null)}
+              ></m3d-room-panel>`
+            : nothing
+        }
+        ${
+          now
+            ? html`<m3d-phone-shell
+                .hass=${this.hass}
+                .building=${b}
+                .view=${() => this.view3d()}
+                .floorId=${this._floorId}
+                .roomId=${this._roomId}
+                .solo=${this._solo}
+                .extras=${this.phoneExtras()}
+                .watts=${(w: number) => formatPower(this.hass, w)}
+                @phone-mode=${(e: CustomEvent<NowMode>) => (this._nowMode = e.detail)}
+                @phone-room=${(
+                  e: CustomEvent<{
+                    floorId: string | null;
+                    roomId: string | null;
+                  }>,
+                ) => {
+                  // into the room (or onto the whole floor): the house flies there, the room's panel comes up
+                  this._floorId =
+                    b.floors.length > 1 || e.detail.roomId
+                      ? e.detail.floorId
+                      : null;
+                  this._roomId = e.detail.roomId;
+                }}
+                @phone-solo=${(e: CustomEvent<boolean>) => {
+                  this._solo = e.detail;
+                  prefs.set("phone_solo", this._solo ? "1" : "0");
+                }}
+                @phone-more=${(e: CustomEvent<string>) => this.phoneMore(e.detail)}
+              ></m3d-phone-shell>`
+            : nothing
+        }
+        ${
+          this._phoneAsk && !tt
+            ? html`<div class="m3d-now-ask" role="dialog">
+                <span>${this.t("now_try")}</span>
+                <button class="m3d-chip" @click=${() => this.setPhone(true)}>
+                  ${this.t("now_try_yes")}
+                </button>
+                <button class="m3d-chip" @click=${() => this.setPhone(false)}>
+                  ${this.t("now_try_no")}
+                </button>
+              </div>`
+            : nothing
+        }
+        ${
+          roomBar
+            ? html`<m3d-room-bar
+                class="m3d-room-bar"
+                .hass=${this.hass}
+                .building=${b}
+                .floorId=${b.floors.length > 1 ? this._floorId : (b.floors[0]?.id ?? null)}
+                .roomId=${this._roomId}
+                ?favorites=${barMode === "all"}
+                @room-pick=${(
+                  e: CustomEvent<{ floorId: string; roomId: string }>,
+                ) => {
+                  // straight into the room, also from the house view or another floor
+                  if (b.floors.length > 1) this._floorId = e.detail.floorId;
+                  this._roomId =
+                    e.detail.roomId === this._roomId ? null : e.detail.roomId;
+                }}
+              ></m3d-room-bar>`
+            : nothing
+        }
         ${this.tt.session ? html`<m3d-time-bar .session=${this.tt.session}></m3d-time-bar>` : nothing}
-        ${this._clean || (now && !this._showOpen) ? nothing : html`<div class="m3d-overlay">
-          <div class="m3d-show-wrap">
-            <button class="m3d-chip" aria-haspopup="true" aria-expanded=${this._showOpen} @click=${() => (this._showOpen = !this._showOpen)}>${this.t("show_menu")} <span class="m3d-caret">▾</span></button>
-            ${this._showOpen
-              ? html`<div class="m3d-show-veil" @click=${() => (this._showOpen = false)}></div>
-                  <div class="m3d-show-panel">
-          <div class="m3d-seg">
-            <button aria-pressed=${this._wallMode === "auto"} @click=${() => this.setWallMode("auto")}>${this.t("walls_auto")}</button>
-            <button aria-pressed=${this._wallMode === "cut"} @click=${() => this.setWallMode("cut")}>${this.t("walls_cut")}</button>
-          </div>
-          <div class="m3d-seg" title=${this.t("plain_hint")}>
-            <button aria-pressed=${!this._plain} @click=${() => this.setPlain(false)}>${this.t("plain_off")}</button>
-            <button aria-pressed=${this._plain} @click=${() => this.setPlain(true)}>${this.t("plain_on")}</button>
-          </div>
-          ${released("room_bar")
-            ? html`<div class="m3d-seg" title=${this.t("room_bar_hint")}>
-                <button aria-pressed=${this._roomBar === "off"} @click=${() => this.setRoomBar("off")}>${this.t("room_bar_none")}</button>
-                <button aria-pressed=${this._roomBar === "rooms"} @click=${() => this.setRoomBar("rooms")}>${this.t("room_bar_rooms")}</button>
-                <button aria-pressed=${this._roomBar === "all"} @click=${() => this.setRoomBar("all")}>${this.t("room_bar_all")}</button>
-              </div>`
-            : nothing}
-          ${b.floors.length > 1 && !this._floorId
-            ? html`<div class="m3d-seg">
-                <button aria-pressed=${this._explode} @click=${() => this.setExplode(true)}>${this.t("floors_apart")}</button>
-                <button aria-pressed=${!this._explode} @click=${() => this.setExplode(false)}>${this.t("floors_stacked")}</button>
-              </div>`
-            : nothing}
-          ${!this._floorId && b.settings.roof.type !== "none"
-            ? html`<div class="m3d-seg">
-                <button aria-pressed=${this._keepRoof} title=${this.t("roof_keep_hint")} @click=${() => this.setKeepRoof(!this._keepRoof)}>${this.t("roof_keep")}</button>
-              </div>`
-            : nothing}
-          ${b.floors.length > 1 && this._floorId
-            ? html`<div class="m3d-seg" role="group" aria-label=${this.t("card_floor_stack")}>
-                ${(["dim", "stacked", "single"] as FloorStack[]).map(
-                  (m) =>
-                    html`<button
-                      aria-pressed=${this._floorStack === m}
-                      @click=${() => {
-                        this._floorStack = m;
-                        prefs.set("floor_stack", m);
-                      }}
-                    >
-                      ${this.t(`floor_stack_short_${m}` as I18nKey)}
-                    </button>`,
-                )}
-              </div>`
-            : nothing}
-          <div class="m3d-seg" role="group" aria-label=${this.t("heatmap")}>
-            ${(["none", "temperature", "humidity", "co2", "pm25", "values"] as HeatMode[]).map(
-              (m) =>
-                html`<button
-                  aria-pressed=${this._heat === m}
-                  @click=${() => {
-                    this._heat = m;
-                    prefs.set("heat", m);
-                  }}
+        ${
+          this._clean || (now && !this._showOpen)
+            ? nothing
+            : html`<div class="m3d-overlay">
+                <div class="m3d-show-wrap">
+                  <button
+                    class="m3d-chip"
+                    aria-haspopup="true"
+                    aria-expanded=${this._showOpen}
+                    @click=${() => (this._showOpen = !this._showOpen)}
+                  >
+                    ${this.t("show_menu")} <span class="m3d-caret">▾</span>
+                  </button>
+                  ${
+                    this._showOpen
+                      ? html`<div
+                            class="m3d-show-veil"
+                            @click=${() => (this._showOpen = false)}
+                          ></div>
+                          <div class="m3d-show-panel">
+                            <div class="m3d-seg">
+                              <button
+                                aria-pressed=${this._wallMode === "auto"}
+                                @click=${() => this.setWallMode("auto")}
+                              >
+                                ${this.t("walls_auto")}
+                              </button>
+                              <button
+                                aria-pressed=${this._wallMode === "cut"}
+                                @click=${() => this.setWallMode("cut")}
+                              >
+                                ${this.t("walls_cut")}
+                              </button>
+                            </div>
+                            <div class="m3d-seg" title=${this.t("plain_hint")}>
+                              <button
+                                aria-pressed=${!this._plain}
+                                @click=${() => this.setPlain(false)}
+                              >
+                                ${this.t("plain_off")}
+                              </button>
+                              <button
+                                aria-pressed=${this._plain}
+                                @click=${() => this.setPlain(true)}
+                              >
+                                ${this.t("plain_on")}
+                              </button>
+                            </div>
+                            ${
+                              released("room_bar")
+                                ? html`<div
+                                    class="m3d-seg"
+                                    title=${this.t("room_bar_hint")}
+                                  >
+                                    <button
+                                      aria-pressed=${this._roomBar === "off"}
+                                      @click=${() => this.setRoomBar("off")}
+                                    >
+                                      ${this.t("room_bar_none")}
+                                    </button>
+                                    <button
+                                      aria-pressed=${this._roomBar === "rooms"}
+                                      @click=${() => this.setRoomBar("rooms")}
+                                    >
+                                      ${this.t("room_bar_rooms")}
+                                    </button>
+                                    <button
+                                      aria-pressed=${this._roomBar === "all"}
+                                      @click=${() => this.setRoomBar("all")}
+                                    >
+                                      ${this.t("room_bar_all")}
+                                    </button>
+                                  </div>`
+                                : nothing
+                            }
+                            ${
+                              b.floors.length > 1 && !this._floorId
+                                ? html`<div class="m3d-seg">
+                                    <button
+                                      aria-pressed=${this._explode}
+                                      @click=${() => this.setExplode(true)}
+                                    >
+                                      ${this.t("floors_apart")}
+                                    </button>
+                                    <button
+                                      aria-pressed=${!this._explode}
+                                      @click=${() => this.setExplode(false)}
+                                    >
+                                      ${this.t("floors_stacked")}
+                                    </button>
+                                  </div>`
+                                : nothing
+                            }
+                            ${
+                              !this._floorId && b.settings.roof.type !== "none"
+                                ? html`<div class="m3d-seg">
+                                    <button
+                                      aria-pressed=${this._keepRoof}
+                                      title=${this.t("roof_keep_hint")}
+                                      @click=${() => this.setKeepRoof(!this._keepRoof)}
+                                    >
+                                      ${this.t("roof_keep")}
+                                    </button>
+                                  </div>`
+                                : nothing
+                            }
+                            ${
+                              b.floors.length > 1 && this._floorId
+                                ? html`<div
+                                    class="m3d-seg"
+                                    role="group"
+                                    aria-label=${this.t("card_floor_stack")}
+                                  >
+                                    ${(
+                                      [
+                                        "dim",
+                                        "stacked",
+                                        "single",
+                                      ] as FloorStack[]
+                                    ).map(
+                                      (m) =>
+                                        html`<button
+                                          aria-pressed=${this._floorStack === m}
+                                          @click=${() => {
+                                            this._floorStack = m;
+                                            prefs.set("floor_stack", m);
+                                          }}
+                                        >
+                                          ${this.t(`floor_stack_short_${m}` as I18nKey)}
+                                        </button>`,
+                                    )}
+                                  </div>`
+                                : nothing
+                            }
+                            <div
+                              class="m3d-seg"
+                              role="group"
+                              aria-label=${this.t("heatmap")}
+                            >
+                              ${(
+                                [
+                                  "none",
+                                  "temperature",
+                                  "humidity",
+                                  "co2",
+                                  "pm25",
+                                  "values",
+                                ] as HeatMode[]
+                              ).map(
+                                (m) =>
+                                  html`<button
+                                    aria-pressed=${this._heat === m}
+                                    @click=${() => {
+                                      this._heat = m;
+                                      prefs.set("heat", m);
+                                    }}
+                                  >
+                                    ${this.t(m === "none" ? "heat_off" : (`heat_short_${m}` as I18nKey))}
+                                  </button>`,
+                              )}
+                            </div>
+                            <button
+                              class="m3d-chip"
+                              aria-pressed=${this._roomNames}
+                              @click=${() => {
+                                this._roomNames = !this._roomNames;
+                                prefs.set(
+                                  "room_names",
+                                  this._roomNames ? "1" : "0",
+                                );
+                              }}
+                            >
+                              ${this.t("room_names_short")}
+                            </button>
+                            <button
+                              class="m3d-chip"
+                              aria-pressed=${this._trail}
+                              title=${this.t("trail_hint")}
+                              @click=${() => {
+                                this._trail = !this._trail;
+                                prefs.set("trail", this._trail ? "1" : "0");
+                              }}
+                            >
+                              ${hasFeature("camera_cockpit") ? "" : "🔒 "}${this.t("trail_short")}
+                            </button>
+                            <button
+                              class="m3d-chip"
+                              aria-pressed=${this._cameraWall}
+                              title=${this.t("camera_wall_hint")}
+                              @click=${() => (this._cameraWall = !this._cameraWall)}
+                            >
+                              ${hasFeature("camera_cockpit") ? "" : "🔒 "}${this.t("cameras_short")}
+                            </button>
+                            <button
+                              class="m3d-chip"
+                              aria-pressed=${this._weather}
+                              title=${this.t("weather_hint")}
+                              @click=${() => {
+                                this._weather = !this._weather;
+                                prefs.set("weather", this._weather ? "1" : "0");
+                              }}
+                            >
+                              ${hasFeature("weather") ? "" : "🔒 "}${this.t("weather_short")}
+                            </button>
+                          </div>`
+                      : nothing
+                  }
+                </div>
+                <button
+                  class="m3d-chip m3d-tt-chip"
+                  aria-pressed=${tt}
+                  title=${this.t("tt_hint")}
+                  @click=${() => this.toggleTimeTravel()}
                 >
-                  ${this.t(m === "none" ? "heat_off" : (`heat_short_${m}` as I18nKey))}
-                </button>`,
-            )}
-          </div>
-          <button
-            class="m3d-chip"
-            aria-pressed=${this._roomNames}
-            @click=${() => {
-              this._roomNames = !this._roomNames;
-              prefs.set("room_names", this._roomNames ? "1" : "0");
-            }}
-          >
-            ${this.t("room_names_short")}
-          </button>
-          <button
-            class="m3d-chip"
-            aria-pressed=${this._trail}
-            title=${this.t("trail_hint")}
-            @click=${() => {
-              this._trail = !this._trail;
-              prefs.set("trail", this._trail ? "1" : "0");
-            }}
-          >
-            ${hasFeature("camera_cockpit") ? "" : "🔒 "}${this.t("trail_short")}
-          </button>
-          <button
-            class="m3d-chip"
-            aria-pressed=${this._cameraWall}
-            title=${this.t("camera_wall_hint")}
-            @click=${() => (this._cameraWall = !this._cameraWall)}
-          >
-            ${hasFeature("camera_cockpit") ? "" : "🔒 "}${this.t("cameras_short")}
-          </button>
-          <button
-            class="m3d-chip"
-            aria-pressed=${this._weather}
-            title=${this.t("weather_hint")}
-            @click=${() => {
-              this._weather = !this._weather;
-              prefs.set("weather", this._weather ? "1" : "0");
-            }}
-          >
-            ${hasFeature("weather") ? "" : "🔒 "}${this.t("weather_short")}
-          </button>
-                  </div>`
-              : nothing}
-          </div>
-          <button class="m3d-chip m3d-tt-chip" aria-pressed=${tt} title=${this.t("tt_hint")} @click=${() => this.toggleTimeTravel()}>
-            ${hasFeature("time_travel") ? "⏪" : "🔒"} ${this.t("tt_chip")}
-          </button>
-          ${this._roomId || (this._floorId && b.floors.length > 1)
-            ? html`<button class="m3d-chip" @click=${() => this.back()}>${this.t("back")}</button>`
-            : nothing}
-        </div>`}
-        ${this._furnish
-          ? html`<div class="m3d-furnish-bar">
-              ${this._selFurniture
-                ? html`<span>${this.furnitureName(this._selFurniture)}</span>
-                    ${this.renderSizeFields(this._selFurniture)}
-                    <button class="m3d-chip" @click=${() => this.turnFurniture(-45)}>↺ 45°</button>
-                    <button class="m3d-chip" @click=${() => this.turnFurniture(45)}>↻ 45°</button>
-                    <button class="m3d-chip" title=${this.t("furn_mirror_hint")} @click=${() => this.editFurniture(this._selFurniture!, (f) => (f.mirror = !f.mirror))}>⇋ ${this.t("furn_mirror")}</button>
-                    <button class="m3d-chip m3d-danger-chip" @click=${() => this.deleteFurniture()}>${this.t("delete")}</button>`
-                : this._selDevice
-                  ? html`<span>${entityName(this.hass, this._selDevice)}</span>
-                      ${this.renderDeviceFields(this._selDevice)}
-                      <button class="m3d-chip" @click=${() => this.turnDevice(-this.turnStep())}>↺ ${this.turnStep()}°</button>
-                      <button class="m3d-chip" @click=${() => this.turnDevice(this.turnStep())}>↻ ${this.turnStep()}°</button>
-                      <button class="m3d-chip m3d-danger-chip" @click=${() => this.deleteDevice()}>${this.t("delete")}</button>`
-                  : html`<span>${this.t("furnish_hint")}</span>`}
-              <button class="m3d-chip m3d-chip-on" @click=${() => ((this._furnish = false), (this._selFurniture = null), (this._selDevice = null))}>${this.t("done")}</button>
-            </div>`
-          : nothing}
+                  ${hasFeature("time_travel") ? "⏪" : "🔒"}
+                  ${this.t("tt_chip")}
+                </button>
+                ${
+                  this._roomId || (this._floorId && b.floors.length > 1)
+                    ? html`<button class="m3d-chip" @click=${() => this.back()}>
+                        ${this.t("back")}
+                      </button>`
+                    : nothing
+                }
+              </div>`
+        }
+        ${
+          this._furnish
+            ? html`<div class="m3d-furnish-bar">
+                ${
+                  this._selFurniture
+                    ? html`<span
+                          >${this.furnitureName(this._selFurniture)}</span
+                        >
+                        ${this.renderSizeFields(this._selFurniture)}
+                        <button
+                          class="m3d-chip"
+                          @click=${() => this.turnFurniture(-45)}
+                        >
+                          ↺ 45°
+                        </button>
+                        <button
+                          class="m3d-chip"
+                          @click=${() => this.turnFurniture(45)}
+                        >
+                          ↻ 45°
+                        </button>
+                        <button
+                          class="m3d-chip"
+                          title=${this.t("furn_mirror_hint")}
+                          @click=${() => this.editFurniture(this._selFurniture!, (f) => (f.mirror = !f.mirror))}
+                        >
+                          ⇋ ${this.t("furn_mirror")}
+                        </button>
+                        <button
+                          class="m3d-chip m3d-danger-chip"
+                          @click=${() => this.deleteFurniture()}
+                        >
+                          ${this.t("delete")}
+                        </button>`
+                    : this._selDevice
+                      ? html`<span
+                            >${entityName(this.hass, this._selDevice)}</span
+                          >
+                          ${this.renderDeviceFields(this._selDevice)}
+                          <button
+                            class="m3d-chip"
+                            @click=${() => this.turnDevice(-this.turnStep())}
+                          >
+                            ↺ ${this.turnStep()}°
+                          </button>
+                          <button
+                            class="m3d-chip"
+                            @click=${() => this.turnDevice(this.turnStep())}
+                          >
+                            ↻ ${this.turnStep()}°
+                          </button>
+                          <button
+                            class="m3d-chip m3d-danger-chip"
+                            @click=${() => this.deleteDevice()}
+                          >
+                            ${this.t("delete")}
+                          </button>`
+                      : html`<span>${this.t("furnish_hint")}</span>`
+                }
+                <button
+                  class="m3d-chip m3d-chip-on"
+                  @click=${() => ((this._furnish = false), (this._selFurniture = null), (this._selDevice = null))}
+                >
+                  ${this.t("done")}
+                </button>
+              </div>`
+            : nothing
+        }
       </div>
     `;
   }
@@ -1887,14 +2714,24 @@ export class Floorplan3dPanel extends LitElement {
         /* HA gives the custom panel's parent no explicit height, so 100% collapses. The parent may pad itself by the
            screen's safe areas (notches; some themes set them on every screen): those are taken off, or the panel is
            taller than the window and its bottom is cut off (#529). */
-        height: calc(100vh - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px));
+        height: calc(
+          100vh - var(--safe-area-inset-top, 0px) - var(
+              --safe-area-inset-bottom,
+              0px
+            )
+        );
         background: var(--m3d-bg);
       }
       /* dvh only where the browser knows it: a line with var() is not dropped while it is read, so a WebView without
          dvh (Chrome before 108, the Fire 7) lost the height altogether and the 3D view stayed empty (idea: CasaNeon) */
       @supports (height: 100dvh) {
         :host {
-          height: calc(100dvh - var(--safe-area-inset-top, 0px) - var(--safe-area-inset-bottom, 0px));
+          height: calc(
+            100dvh - var(--safe-area-inset-top, 0px) - var(
+                --safe-area-inset-bottom,
+                0px
+              )
+          );
         }
       }
       .m3d-app {
@@ -2168,7 +3005,8 @@ export class Floorplan3dPanel extends LitElement {
           padding-bottom: 3px;
         }
         .m3d-nav:not(.m3d-nav-wrap):hover {
-          scrollbar-color: color-mix(in srgb, var(--m3d-text) 35%, transparent) transparent;
+          scrollbar-color: color-mix(in srgb, var(--m3d-text) 35%, transparent)
+            transparent;
         }
       }
       /* wrapped (several lines, scrolling up and down): the thin scrollbar on hover as before */
@@ -2443,4 +3281,5 @@ export class Floorplan3dPanel extends LitElement {
   ];
 }
 
-if (!customElements.get("maison3d-panel")) customElements.define("maison3d-panel", Floorplan3dPanel);
+if (!customElements.get("maison3d-panel"))
+  customElements.define("maison3d-panel", Floorplan3dPanel);
