@@ -1541,6 +1541,11 @@ const de = {
   m3d_prayers_off: "Aus",
   m3d_prayers_next: "Nächstes",
   m3d_prayers_all: "Alle fünf",
+  m3d_look_blend: "Bild überblenden",
+  m3d_look_back: "Zurück zur Ansicht",
+  m3d_cameras: "Kameras",
+  m3d_weather: "Wetter draußen",
+  m3d_weather_entity: "Wetter-Entität",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3083,6 +3088,11 @@ const en: Record<keyof typeof de, string> = {
   m3d_prayers_off: "Off",
   m3d_prayers_next: "Next one",
   m3d_prayers_all: "All five",
+  m3d_look_blend: "Blend the picture",
+  m3d_look_back: "Back to the view",
+  m3d_cameras: "Cameras",
+  m3d_weather: "Weather outside",
+  m3d_weather_entity: "Weather entity",
 };
 
 export type I18nKey = Key;

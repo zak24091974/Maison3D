@@ -1,5 +1,6 @@
 // Lit wrapper around the lazily loaded 3D viewer.
 
+import { weatherKind as m3dWeatherKind } from "../viewer/m3d-weather-kind.ts";
 import { prayerTimes, untilText, PRAYER_KEYS, type PrayerMode } from "../prayers.ts";
 import { css, html, LitElement, nothing, svg, type PropertyValues } from "lit";
 import { linesField } from "./lines-field.ts";
@@ -148,7 +149,7 @@ import { load3d } from "../load3d.ts";
 import { loadFun } from "../load-fun.ts";
 import { detectionKind, scaleGlow, buildMarkers, cameraMotionSensors, openMoreInfo, setCameraSensors, stateText, toggleEntity } from "../markers.ts";
 import { activeSections, roofUnderAt, sectionAbove, sectionCutsBelow } from "../roof-sections.ts";
-import { centroid, furnitureFootprint, gangEntities, gangsOf, GANG_TYPES, STAIR_TYPES, TECH_TYPES, isLamp, setTerrain, poolFloorY, LAMP_MODEL, LIFT_SPOTS, outdoorGround, pointInPolygon, poolWaterY, spotDepth, surfaceHeight, zonesOf, type Building, type Floor, type Furniture, type Pet, type StartView } from "../model.ts";
+import { centroid, furnitureFootprint, gangEntities, gangsOf, GANG_TYPES, STAIR_TYPES, TECH_TYPES, isLamp, setTerrain, poolFloorY, LAMP_MODEL, LIFT_SPOTS, outdoorGround, pointInPolygon, poolWaterY, spotDepth, surfaceHeight, zonesOf, type Building, type Floor, type Furniture, type Pet, type Placement, type StartView } from "../model.ts";
 
 import { pathLength, pipePath, pointAlong, type P3 } from "../geometry/runs.ts";
 import { pipePieces, poolAreas, poolNodeAt, poolWallNormal, underBasin, PIPE_IDLE, type PipePiece } from "../pool-runs.ts";
@@ -322,6 +323,12 @@ export class Fp3dView3d extends LitElement {
     clock: { attribute: false },
     prayers: { attribute: false },
     prayerEntities: { attribute: false },
+    m3dWeather: { attribute: false },
+    m3dWeatherEntity: { attribute: false },
+    m3dCameras: { attribute: false },
+    _m3dLook: { state: true },
+    _m3dCamMenu: { state: true },
+    _m3dFlash: { state: true },
     _clockTick: { state: true },
     accent: { attribute: false },
     packs: { attribute: false },
@@ -493,6 +500,16 @@ export class Fp3dView3d extends LitElement {
   /** Maison 3D: the prayer times with the clock – the next one, all five, or none – and their sensors (null = found by name). */
   declare prayers: PrayerMode | null;
   declare prayerEntities: string[] | null;
+  /** Maison 3D: our weather outside (rain, snow, clouds, fog, lightning) from a weather entity (null = the first one). */
+  declare m3dWeather: boolean | null;
+  declare m3dWeatherEntity: string | null;
+  /** Maison 3D: our camera button – look through a placed camera with its live picture over the scene. */
+  declare m3dCameras: boolean | null;
+  private declare _m3dLook: { entity: string; back: ReturnType<FloorplanViewer["getView"]>; floorId: string | null; blend: number; full: boolean; ready: boolean } | null;
+  private declare _m3dCamMenu: boolean;
+  private declare _m3dFlash: boolean;
+  private m3dWxSig = "";
+  private m3dFlashTimer: ReturnType<typeof setTimeout> | undefined;
   private declare _clockTick: number;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
   /** Accent colour for the neon look ("#rrggbb"), null for the stock cyan. */
@@ -838,6 +855,12 @@ export class Fp3dView3d extends LitElement {
     this.clock = null;
     this.prayers = null;
     this.prayerEntities = null;
+    this.m3dWeather = null;
+    this.m3dWeatherEntity = null;
+    this.m3dCameras = null;
+    this._m3dLook = null;
+    this._m3dCamMenu = false;
+    this._m3dFlash = false;
     this._clockTick = 0;
     this.accent = null;
     this.furnish = false;
@@ -1193,6 +1216,7 @@ export class Fp3dView3d extends LitElement {
 
   protected updated(changed: PropertyValues): void {
     if (changed.has("hass") && this.live?.el) this.live.el.hass = this.hass;
+    if (changed.has("hass") || changed.has("m3dWeather") || changed.has("m3dWeatherEntity") || changed.has("building")) this.m3dSyncWeather();
     if (changed.has("_menu") && this._menu && !changed.get("_menu")) {
       // the menu opens under the finger that tapped: on Android the tap's own click arrives a moment later and would
       // land on the menu – on "up" or on its position slider, and the blind ran (#1208). It takes no touch at first
@@ -4398,7 +4422,7 @@ export class Fp3dView3d extends LitElement {
 
   /** Date and time in a corner (D631), kept current every half minute while shown. */
   private renderClock() {
-    const prayersOn = !!this.prayers && this.prayers !== "off";
+    const prayersOn = (!!this.prayers && this.prayers !== "off") || !!this.m3dWeather;
     // Maison 3D: the prayer times show in the clock's corner – top right when the clock itself is off
     const pos = this.clock && this.clock !== "off" ? this.clock : prayersOn ? "tr" : this.clock;
     const clockOn = !!this.clock && this.clock !== "off";
@@ -4422,8 +4446,117 @@ export class Fp3dView3d extends LitElement {
     };
     return html`<div class="m3d-clock m3d-clock-${pos}" aria-hidden="true">
       ${clockOn ? html`<b>${fmt({ hour: "2-digit", minute: "2-digit", ...hourCycle(this.hass) })}</b><span>${fmt({ weekday: "short", day: "numeric", month: "short" })}</span>` : nothing}
-      ${prayersOn ? this.renderPrayers(now.getTime(), lang, tz) : nothing}
+      ${this.m3dWeather ? this.renderM3dWeatherLine() : nothing} ${this.prayers && this.prayers !== "off" ? this.renderPrayers(now.getTime(), lang, tz) : nothing}
     </div>`;
+  }
+
+  /** Maison 3D: the weather entity that drives our weather (the one set, or the first there is). */
+  private m3dWeatherState(): HassEntity | undefined {
+    if (!this.hass) return undefined;
+    const id = this.m3dWeatherEntity ?? Object.keys(this.hass.states).find((e) => e.startsWith("weather."));
+    return id ? this.hass.states[id] : undefined;
+  }
+
+  /** Maison 3D: hands the weather to the 3D view when it changed, and lets lightning flash in a storm. */
+  private m3dSyncWeather(): void {
+    const v = this.viewer;
+    const st = this.m3dWeather ? this.m3dWeatherState() : undefined;
+    const kind = st ? m3dWeatherKind(st.state) : "clear";
+    const bearing = Number(st?.attributes.wind_bearing ?? 0) || 0;
+    const wind = Number(st?.attributes.wind_speed ?? 0) || 0;
+    const night = this.hass?.states["sun.sun"]?.state === "below_horizon";
+    const sig = `${kind}|${Math.round(bearing / 15)}|${Math.round(wind / 5)}|${night}|${!!v}`;
+    if (sig === this.m3dWxSig) return;
+    this.m3dWxSig = sig;
+    v?.setMaisonWeather(this.m3dWeather ? { kind, bearing, wind, night } : null);
+    clearTimeout(this.m3dFlashTimer);
+    if (kind === "storm") this.m3dFlashLater();
+  }
+
+  private m3dFlashLater(): void {
+    this.m3dFlashTimer = setTimeout(
+      () => {
+        if (!this.isConnected || !this.m3dWxSig.startsWith("storm")) return;
+        this._m3dFlash = true;
+        setTimeout(() => (this._m3dFlash = false), 180);
+        this.m3dFlashLater();
+      },
+      4000 + Math.random() * 9000,
+    );
+  }
+
+  /** Maison 3D: a small line with the weather under the clock. */
+  private renderM3dWeatherLine() {
+    const st = this.m3dWeatherState();
+    if (!st || !this.hass) return nothing;
+    const icon: Record<string, string> = { sunny: "☀️", "clear-night": "🌙", partlycloudy: "⛅", cloudy: "☁️", fog: "🌫️", rainy: "🌧️", pouring: "🌧️", snowy: "🌨️", "snowy-rainy": "🌨️", hail: "🌨️", lightning: "⛈️", "lightning-rainy": "⛈️", windy: "💨", "windy-variant": "💨" };
+    const t = Number(st.attributes.temperature);
+    const unit = String(st.attributes.temperature_unit ?? "°C");
+    return html`<div class="m3d-prayer-next">${icon[st.state] ?? "🌡️"} ${Number.isFinite(t) ? html`<b>${formatNumber(this.hass, t, 0)} ${unit}</b>` : nothing}</div>`;
+  }
+
+  /** Maison 3D: the cameras placed in the plan (camera.* entities), with their floor. */
+  private m3dCameraList(): { p: Placement; floor: Floor }[] {
+    const out: { p: Placement; floor: Floor }[] = [];
+    for (const f of this.building?.floors ?? []) for (const p of f.placements ?? []) if (p.entity_id.startsWith("camera.")) out.push({ p, floor: f });
+    return out;
+  }
+
+  /** Maison 3D: looks through a camera – its floor shown, the view at its spot, its live picture over the scene. */
+  private m3dLookThrough(p: Placement, floor: Floor): void {
+    const v = this.viewer;
+    if (!v) return;
+    const back = this._m3dLook?.back ?? v.getView();
+    const floorBefore = this._m3dLook ? this._m3dLook.floorId : this.floorId;
+    v.setFloor(floor.id, true);
+    v.m3dLook({ x: p.x, y: floor.elevation + (p.y ?? 2.2), z: p.z, rot: p.rotation ?? 0, tilt: p.tilt ?? 20, fov: p.fov && p.fov < 360 ? p.fov : 90 });
+    this._m3dCamMenu = false;
+    this._m3dLook = { entity: p.entity_id, back, floorId: floorBefore, blend: 0.75, full: false, ready: false };
+    // the picture comes once the flight has arrived
+    setTimeout(() => {
+      const cur = this._m3dLook;
+      if (cur && cur.entity === p.entity_id) this._m3dLook = { ...cur, ready: true };
+    }, 950);
+  }
+
+  private m3dLookBack(): void {
+    const look = this._m3dLook;
+    if (!look) return;
+    this._m3dLook = null;
+    this.viewer?.setFloor(look.floorId, true);
+    this.viewer?.m3dLookEnd(look.back);
+  }
+
+  /** Maison 3D: the camera button, its list, and the live picture while looking through. */
+  private renderM3dCameras() {
+    if (!this.m3dCameras || !this.hass) return nothing;
+    const cams = this.m3dCameraList();
+    if (!cams.length) return nothing;
+    const name = (id: string) => String(this.hass!.states[id]?.attributes.friendly_name ?? id.replace("camera.", ""));
+    const look = this._m3dLook;
+    const st = look ? this.hass.states[look.entity] : undefined;
+    const token = st?.attributes.access_token as string | undefined;
+    const src = look && token ? `/api/camera_proxy_stream/${look.entity}?token=${encodeURIComponent(token)}` : "";
+    return html`
+      ${look && look.ready && src
+        ? html`<img class="m3d-look-img ${look.full ? "m3d-look-full" : ""}" style="opacity:${look.full ? 1 : look.blend}" src=${src} alt="" @error=${(e: Event) => ((e.target as HTMLImageElement).style.visibility = "hidden")} />
+            <div class="m3d-look-bar">
+              <b>📷 ${name(look.entity)}</b>
+              <input type="range" min="0" max="1" step="0.05" .value=${String(look.blend)} aria-label=${translate(this.hass, "m3d_look_blend")} @input=${(e: Event) => (this._m3dLook = { ...look, blend: Number((e.target as HTMLInputElement).value), full: false })} />
+              <button @click=${() => (this._m3dLook = { ...look, full: !look.full })}>⛶</button>
+              <button @click=${() => this.m3dLookBack()}>${translate(this.hass, "m3d_look_back")}</button>
+            </div>`
+        : nothing}
+      ${look && !src && look.ready ? html`<div class="m3d-look-bar"><b>📷 ${name(look.entity)}</b><button @click=${() => this.m3dLookBack()}>${translate(this.hass, "m3d_look_back")}</button></div>` : nothing}
+      ${look
+        ? nothing
+        : html`<button class="m3d-cam-btn" @click=${() => (this._m3dCamMenu = !this._m3dCamMenu)} title=${translate(this.hass, "m3d_cameras")}>📷</button>
+            ${this._m3dCamMenu
+              ? html`<div class="m3d-cam-menu">
+                  ${cams.map(({ p, floor }) => html`<button @click=${() => this.m3dLookThrough(p, floor)}>📷 ${p.name ?? name(p.entity_id)} <small>${floor.name}</small></button>`)}
+                </div>`
+              : nothing}`}
+    `;
   }
 
   /** Maison 3D: the next prayer with how long until it (and its iqama), or the day's five with the next one marked. */
@@ -6812,7 +6945,7 @@ export class Fp3dView3d extends LitElement {
       ${this.renderZoomBackground()}
       ${this._error ? html`<p class="m3d-error">${this._error}</p>` : nothing} ${this.clean ? nothing : this.renderEnergy()} ${this.renderHologram()} ${this.clean ? nothing : this.renderLegend()}
       ${this.clean && this._find !== null && !this._walk ? this.renderFind() : nothing}
-      ${this.renderClock()} ${this.renderAlerts()} ${this.clean || this._walk ? nothing : html`${this.renderHousehold()} ${this.renderThumbs()} ${this.renderScenes()} ${this.renderFind()} ${this.renderCentral()}`} ${this.clean ? nothing : this.renderWalk()} ${this.renderSwipe()} ${this.renderInfo()} ${this.renderBinInfo()} ${this.renderGangMenu()} ${this.renderThrough()} ${this.renderCamPop()} ${this.renderCameraWall()} ${this.renderSheet()} ${this.renderModulePopup()} ${this.renderSettings()} ${this.renderNote()} ${this.renderTourStop()}
+      ${this.renderClock()} ${this.renderM3dCameras()} ${this._m3dFlash ? html`<div class="m3d-flash"></div>` : nothing} ${this.renderAlerts()} ${this.clean || this._walk ? nothing : html`${this.renderHousehold()} ${this.renderThumbs()} ${this.renderScenes()} ${this.renderFind()} ${this.renderCentral()}`} ${this.clean ? nothing : this.renderWalk()} ${this.renderSwipe()} ${this.renderInfo()} ${this.renderBinInfo()} ${this.renderGangMenu()} ${this.renderThrough()} ${this.renderCamPop()} ${this.renderCameraWall()} ${this.renderSheet()} ${this.renderModulePopup()} ${this.renderSettings()} ${this.renderNote()} ${this.renderTourStop()}
       ${this.clean ? nothing : this.renderProHint()} ${this.renderMenu()} ${this.renderEye()} ${this.building?.settings.surroundings?.on && this.surroundings ? html`<a class="m3d-osm-credit" href=${OSM_COPYRIGHT} target="_blank" rel="noopener">© OpenStreetMap</a>` : nothing}
       ${this.renderMic()} ${this.renderFlyIn()}
       ${this._spotHint ? html`<button class="m3d-spot-hint" @click=${() => this.viewer?.pickSpot(null)}>📍 ${this._spotHint} <span aria-hidden="true">✕</span></button>` : nothing}
@@ -7769,6 +7902,89 @@ export class Fp3dView3d extends LitElement {
       .m3d-clock span {
         font-size: 13px;
         color: var(--m3d-muted);
+      }
+      /* Maison 3D: lightning, the camera button and the look through a camera */
+      .m3d-flash {
+        position: absolute;
+        inset: 0;
+        background: rgba(235, 240, 255, 0.55);
+        pointer-events: none;
+        z-index: 6;
+      }
+      .m3d-cam-btn {
+        position: absolute;
+        right: 12px;
+        bottom: calc(118px + var(--m3d-bottom-inset, 0px));
+        z-index: 5;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(4, 16, 24, 0.6);
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .m3d-cam-menu {
+        position: absolute;
+        right: 60px;
+        bottom: calc(118px + var(--m3d-bottom-inset, 0px));
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 6px;
+        border-radius: 12px;
+        background: rgba(4, 16, 24, 0.85);
+      }
+      .m3d-cam-menu button {
+        text-align: left;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--m3d-text);
+        cursor: pointer;
+      }
+      .m3d-cam-menu small {
+        color: var(--m3d-muted);
+        margin-left: 6px;
+      }
+      .m3d-look-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        z-index: 4;
+        transition: opacity 0.2s;
+      }
+      .m3d-look-full {
+        object-fit: contain;
+        background: #000;
+        z-index: 7;
+      }
+      .m3d-look-bar {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(60px + var(--m3d-bottom-inset, 0px));
+        z-index: 8;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 14px;
+        background: rgba(4, 16, 24, 0.8);
+        color: var(--m3d-text);
+      }
+      .m3d-look-bar button {
+        border: 0;
+        border-radius: 8px;
+        padding: 6px 10px;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--m3d-text);
+        cursor: pointer;
       }
       /* Maison 3D: prayer times under the clock */
       .m3d-prayer-next {

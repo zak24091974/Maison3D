@@ -2738,5 +2738,10 @@
  "m3d_prayers": "Heures de prière",
  "m3d_prayers_off": "Masquées",
  "m3d_prayers_next": "La prochaine",
- "m3d_prayers_all": "Les cinq"
+ "m3d_prayers_all": "Les cinq",
+ "m3d_look_blend": "Fondu de l'image",
+ "m3d_look_back": "Retour à la vue",
+ "m3d_cameras": "Caméras",
+ "m3d_weather": "Météo extérieure",
+ "m3d_weather_entity": "Entité météo"
 }

@@ -5,6 +5,7 @@
 // flight into it). Each floor is a group with its own materials so its height and opacity can be
 // animated independently.
 
+import { MaisonWeather, type HouseBox, type WeatherState } from "./m3d-weather.ts";
 import { onModelReady } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
@@ -836,6 +837,9 @@ export class FloorplanViewer {
   private lightsHalo: PointsMaterial | null = null;
   /** The New Year's firework while it flies, its frame timer and the time of its last step. */
   private firework: Firework | null = null;
+  /** Maison 3D: our weather outside (rain, snow, clouds, fog), and its frame timer. */
+  private m3dWx: MaisonWeather | null = null;
+  private m3dWxTimer: ReturnType<typeof setTimeout> | undefined;
   private fireworkTimer: ReturnType<typeof setTimeout> | undefined;
   private fireworkAt = 0;
   private fireworkWanted = false;
@@ -2727,6 +2731,9 @@ export class FloorplanViewer {
 
   dispose(): void {
     this.offModels();
+    this.m3dWx?.dispose();
+    this.m3dWx = null;
+    clearTimeout(this.m3dWxTimer);
     setPlanItems(this.planSource, null);
     this.sky.dispose();
     this.projections.dispose();
@@ -6253,6 +6260,67 @@ export class FloorplanViewer {
     this.invalidate();
   }
 
+  /** Maison 3D: our weather outside – null takes it away. */
+  setMaisonWeather(state: WeatherState | null): void {
+    if (!state || state.kind === "clear" || !this.building) {
+      this.m3dWx?.dispose();
+      this.m3dWx = null;
+      this.invalidate();
+      return;
+    }
+    const box = this.m3dHouseBox();
+    if (!box) return;
+    if (!this.m3dWx) this.m3dWx = new MaisonWeather(this.scene, box);
+    else this.m3dWx.setBox(box);
+    this.m3dWx.set(state);
+    this.invalidate();
+  }
+
+  /** The house's footprint over all floors and the top of the highest one (scene metres). */
+  private m3dHouseBox(): HouseBox | null {
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let z0 = Infinity;
+    let z1 = -Infinity;
+    let top = 0;
+    for (const f of this.building?.floors ?? []) {
+      for (const r of f.rooms) {
+        if (r.points.length < 3) continue;
+        for (const [x, z] of r.points) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          z0 = Math.min(z0, z);
+          z1 = Math.max(z1, z);
+        }
+        top = Math.max(top, f.elevation + f.height);
+      }
+    }
+    return Number.isFinite(x0) ? { x0, x1, z0, z1, top } : null;
+  }
+
+  /**
+   * Maison 3D: our look through a camera – the view moves to the camera's spot (x, y, z in scene metres) and looks
+   * where it looks (rot: degrees, 0 = towards +z, 90 = towards −x; tilt: degrees down), with its field of view across.
+   */
+  m3dLook(cam: { x: number; y: number; z: number; rot: number; tilt: number; fov: number }): void {
+    const a = (cam.rot * Math.PI) / 180;
+    const t = (Math.max(8, Math.min(70, cam.tilt)) * Math.PI) / 180;
+    const dir = new Vector3(-Math.sin(a) * Math.cos(t), -Math.sin(t), Math.cos(a) * Math.cos(t));
+    const r = 3;
+    this.controls.flyTo({ target: new Vector3(cam.x, cam.y, cam.z).addScaledVector(dir, r), radius: r, theta: Math.atan2(-dir.x, -dir.z), phi: Math.acos(-dir.y) }, 900, true);
+    const across = (Math.max(40, Math.min(110, cam.fov)) * Math.PI) / 180;
+    const aspect = this.camera.aspect || 1;
+    this.fovTarget = Math.min(85, Math.max(BASE_FOV, (2 * Math.atan(Math.tan(across / 2) / aspect) * 180) / Math.PI));
+    this.invalidate();
+  }
+
+  /** Maison 3D: back from a look through a camera to the view before. */
+  m3dLookEnd(view: OrbitView | null): void {
+    this.fovTarget = BASE_FOV;
+    if (view) this.controls.flyTo(view, 800, true);
+    this.invalidate();
+  }
+
   /** The current view (a copy), to come back to it later with flyTo. */
   getView(): OrbitView {
     return { ...this.controls.view, target: this.controls.view.target.clone() };
@@ -6406,6 +6474,14 @@ export class FloorplanViewer {
     // how a dashboard card always shows it (#1196)
     this.sunFx.showShadow((this.floorId === null || this.building?.floors.length === 1) && this.shadowSig !== "");
     this.placeFog();
+    const m3dWxMoving = this.m3dWx ? this.m3dWx.step(now) : false;
+    if (m3dWxMoving && !moving && !this.m3dWxTimer && !document.hidden) {
+      // Maison 3D weather: about 30 frames a second (15 on the tablet level)
+      this.m3dWxTimer = setTimeout(() => {
+        this.m3dWxTimer = undefined;
+        this.invalidate();
+      }, this.lowQuality ? 66 : 33);
+    }
     if (this.firework) {
       this.firework.step((now - this.fireworkAt) / 1000);
       this.fireworkAt = now;
@@ -7193,6 +7269,7 @@ function makeGroundTexture(): CanvasTexture {
 
 export { furnitureFront, furniturePreview, type FrontPicture, type PreviewItem } from "./preview.ts";
 export { modelSize, checkModel } from "./models3d.ts";
+export { weatherKind, type WeatherState } from "./m3d-weather.ts";
 // the pictures above know a plan's own items only when told (the editor's wall view)
 export { setPlanItems };
 

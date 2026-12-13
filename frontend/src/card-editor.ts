@@ -272,7 +272,7 @@ export class Floorplan3dCardEditor extends LitElement {
   }
 
   private toggle(
-    key: "explode" | "roof_fade" | "roof" | "camera_wall" | "energy" | "room_panel" | "stats" | "fullscreen_button" | "room_names" | "surroundings" | "alerts" | "alert_jump" | "director" | "voice" | "scenes" | "idle_orbit" | "motion_trail" | "time_travel" | "household_card" | "weather" | "angle_lock" | "keep_view" | "walk" | "plain" | "room_bar" | "room_bar_favorites",
+    key: "explode" | "roof_fade" | "roof" | "camera_wall" | "energy" | "room_panel" | "stats" | "fullscreen_button" | "room_names" | "surroundings" | "alerts" | "alert_jump" | "director" | "voice" | "scenes" | "idle_orbit" | "motion_trail" | "time_travel" | "household_card" | "weather" | "angle_lock" | "keep_view" | "walk" | "plain" | "room_bar" | "room_bar_favorites" | "m3d_weather" | "m3d_cameras",
     label: I18nKey,
     hint?: I18nKey,
   ) {
@@ -793,6 +793,7 @@ export class Floorplan3dCardEditor extends LitElement {
           : nothing}
         ${this.select("clock", "clock", [["off", "clock_off"], ["tl", "clock_tl"], ["tr", "clock_tr"], ["bl", "clock_bl"], ["br", "clock_br"]], v.clock ?? "off")}
         ${this.select("prayers", "m3d_prayers", [["off", "m3d_prayers_off"], ["next", "m3d_prayers_next"], ["all", "m3d_prayers_all"]], v.prayers ?? "off")}
+        ${this.toggle("m3d_weather", "m3d_weather")} ${this.toggle("m3d_cameras", "m3d_cameras")}
         <label class="field"
           >${this.t("accent")}
           <input type="color" .value=${this._config.accent ?? "#37e0ff"} @input=${(e: Event) => this.set("accent", (e.target as HTMLInputElement).value)} />

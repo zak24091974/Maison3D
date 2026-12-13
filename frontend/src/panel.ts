@@ -112,6 +112,8 @@ export class Floorplan3dPanel extends LitElement {
     _zoomScope: { state: true },
     _clock: { state: true },
     _prayers: { state: true },
+    _m3dWeather: { state: true },
+    _m3dCameras: { state: true },
     _furnish: { state: true },
     _selFurniture: { state: true },
     _selDevice: { state: true },
@@ -203,6 +205,9 @@ export class Floorplan3dPanel extends LitElement {
   private declare _clock: ClockPos;
   /** Maison 3D: prayer times with the clock. */
   private declare _prayers: "off" | "next" | "all";
+  /** Maison 3D: our weather outside and camera button. */
+  private declare _m3dWeather: boolean;
+  private declare _m3dCameras: boolean;
   private declare _furnish: boolean;
   private declare _selFurniture: string | null;
   private declare _selDevice: string | null;
@@ -314,6 +319,8 @@ export class Floorplan3dPanel extends LitElement {
     this._clock = clock === "tl" || clock === "tr" || clock === "bl" || clock === "br" ? clock : "off";
     const prayers = prefs.get("prayers");
     this._prayers = prayers === "next" || prayers === "all" ? prayers : "off";
+    this._m3dWeather = prefs.get("m3d_weather") === "on";
+    this._m3dCameras = prefs.get("m3d_cameras") === "on";
     const accent = prefs.get("accent");
     this._accent = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : null;
     this._furnish = false;
@@ -1073,6 +1080,16 @@ export class Floorplan3dPanel extends LitElement {
                     </button>`,
                 )}
               </div>
+              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_weather")}>
+                <button aria-pressed=${this._m3dWeather} @click=${() => {
+                  this._m3dWeather = !this._m3dWeather;
+                  prefs.set("m3d_weather", this._m3dWeather ? "on" : "off");
+                }}>🌦 ${this.t("m3d_weather")}</button>
+                <button aria-pressed=${this._m3dCameras} @click=${() => {
+                  this._m3dCameras = !this._m3dCameras;
+                  prefs.set("m3d_cameras", this._m3dCameras ? "on" : "off");
+                }}>📷 ${this.t("m3d_cameras")}</button>
+              </div>
               <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_prayers")} title=${this.t("m3d_prayers")}>
                 <span class="m3d-seg-label" aria-hidden="true">🕌</span>
                 ${(["off", "next", "all"] as const).map(
@@ -1584,6 +1601,8 @@ export class Floorplan3dPanel extends LitElement {
           .zoomScope=${this._zoomScope}
           .clock=${this._clock}
           .prayers=${this._prayers}
+          .m3dWeather=${this._m3dWeather}
+          .m3dCameras=${this._m3dCameras}
           .accent=${this._accent}
           ?furnish=${this._furnish && !tt}
           .selectedFurniture=${this._selFurniture}

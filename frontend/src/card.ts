@@ -596,6 +596,9 @@ export class Floorplan3dCard extends LitElement {
               .clock=${this._config?.clock ?? null}
               .prayers=${this._config?.prayers ?? null}
               .prayerEntities=${this._config?.prayer_entities ?? null}
+              .m3dWeather=${this._config?.m3d_weather ?? false}
+              .m3dWeatherEntity=${this._config?.weather_entity ?? null}
+              .m3dCameras=${this._config?.m3d_cameras ?? false}
               .accent=${this._config?.accent ?? null}
               .showEnergy=${this._config?.energy ?? true}
               .flows=${this._config?.flows ?? null}

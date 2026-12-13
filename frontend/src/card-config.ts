@@ -98,6 +98,10 @@ export interface CardConfig {
   prayers?: "off" | "next" | "all";
   /** Maison 3D: the sensors with the prayer times (default: found by their names, e.g. Mawaqit's). */
   prayer_entities?: string[];
+  /** Maison 3D: our weather outside – rain, snow, clouds, fog, lightning around the house (default off); weather_entity picks the entity. */
+  m3d_weather?: boolean;
+  /** Maison 3D: our camera button – look through a placed camera with its live picture (default off). */
+  m3d_cameras?: boolean;
   /** Accent colour for the neon look and the card's chips ("#rrggbb"); leave out for the stock cyan. */
   accent?: string;
   /** Energy values at the top (default true). */
