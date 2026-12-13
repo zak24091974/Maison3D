@@ -2786,5 +2786,12 @@
  "m3d_outer_walls": "Murs extérieurs côté caméra",
  "m3d_outer_walls_glass": "transparents (par défaut)",
  "m3d_outer_walls_house": "pleins en vue maison, transparents dans un étage",
- "m3d_outer_walls_solid": "toujours pleins"
+ "m3d_outer_walls_solid": "toujours pleins",
+ "m3d_model_colour": "Couleurs",
+ "m3d_model_colour_own": "celles du modèle",
+ "m3d_model_colour_fabric": "Style : tissu (comme les canapés)",
+ "m3d_model_colour_wood": "Style : bois",
+ "m3d_model_colour_white": "Style : caisson / blanc (comme les meubles)",
+ "m3d_model_colour_metal": "Style : métal",
+ "m3d_model_colour_dark": "Style : foncé"
 }

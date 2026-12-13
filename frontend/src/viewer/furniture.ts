@@ -162,7 +162,7 @@ class Builder {
    * Maison 3D: an own model's triangles (positions in its own metres, centred, standing on 0), stretched to
    * w × h × d from its own size; colours are linear.
    */
-  raw(p: Float32Array, c: Float32Array, size: [number, number, number], w: number, d: number, h: number): void {
+  raw(p: Float32Array, c: Float32Array, size: [number, number, number], w: number, d: number, h: number, role: number | null = null, lum = 0.5): void {
     const sx = w / size[0];
     const sy = h / size[1];
     const sz = d / size[2];
@@ -177,6 +177,14 @@ class Builder {
       ca.setRGB(c[i], c[i + 1], c[i + 2]);
       cb.setRGB(c[i + 3], c[i + 4], c[i + 5]);
       cc.setRGB(c[i + 6], c[i + 7], c[i + 8]);
+      if (role !== null) {
+        // the look's colour for the role, a little lighter or darker where the model is (its seams, its feet)
+        for (const x of [ca, cb, cc]) {
+          const l = 0.2126 * x.r + 0.7152 * x.g + 0.0722 * x.b;
+          const k = Math.min(1.3, Math.max(0.55, lum > 0.001 ? 0.75 + 0.25 * (l / lum) : 1));
+          x.set(role).multiplyScalar(k);
+        }
+      }
       const a = [A[0], p[i + 1] * sy, A[1]];
       const bb = [B[0], p[i + 4] * sy, B[1]];
       const cv = [Cv[0], p[i + 7] * sy, Cv[1]];
@@ -2079,7 +2087,10 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
     case "model3d": {
       // an own model (GLB): its triangles once loaded, a light placeholder box until then
       const m = modelData(f.model ?? null);
-      if (m) b.raw(m.p, m.c, m.size, w, d, h);
+      if (m) {
+        const roles = { fabric: C.fabric, wood: C.wood, white: C.white, metal: C.metal, dark: C.dark } as const;
+        b.raw(m.p, m.c, m.size, w, d, h, f.m3d_colour ? roles[f.m3d_colour] : null, m.lum);
+      }
       else {
         b.box(-w / 2, w / 2, 0, h, -d / 2, d / 2, C.white, C.whiteTop, EDGE_FAINT);
         b.seg(-w / 2, 0, -d / 2, w / 2, h, d / 2, EDGE_FAINT);

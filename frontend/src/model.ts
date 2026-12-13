@@ -359,6 +359,11 @@ export interface Furniture {
   mirror?: boolean;
   /** Maison 3D: an own 3D model (GLB file, e.g. "/local/maison3d/kivik.glb"), stretched to the item's size. */
   model?: string | null;
+  /**
+   * Maison 3D: an own model's colours – its own (null) or a palette role ("fabric", "wood", "white", "metal",
+   * "dark") shaded by the model's own light and dark, so it follows the look and the item's finish like the others.
+   */
+  m3d_colour?: "fabric" | "wood" | "white" | "metal" | "dark" | null;
   /** LED strip: tilt about its length (°; 0 = lying flat, 90 = its face points sideways, e.g. along a roof slope). */
   tilt?: number;
   /** LED strip: rising along its length (°; up the stairs, a handrail; D539); its height above the floor is its middle. */

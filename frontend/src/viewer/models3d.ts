@@ -2,7 +2,7 @@
 // furniture. A model is loaded once per URL and turned into plain coloured triangles, so it is drawn, faded, picked
 // and themed like every other piece of furniture. Until it is there a light placeholder box stands in its place.
 
-import { Box3, Color, Mesh, SRGBColorSpace, Vector3, type BufferGeometry, type Material, type Object3D, type Texture } from "three";
+import { Box3, Color, DoubleSide, Mesh, SRGBColorSpace, Vector3, type BufferGeometry, type Material, type Object3D, type Texture } from "three";
 
 /** A model's triangles in its own metres: x and z centred, y from 0 up, front at +z (glTF's own axes). */
 export interface ModelData {
@@ -10,6 +10,8 @@ export interface ModelData {
   c: Float32Array;
   size: [number, number, number];
   tris: number;
+  /** The model's mean brightness (0–1): "style" colours shade each triangle around it. */
+  lum: number;
 }
 
 /** At most this many triangles are kept (a heavy model is thinned evenly beyond it). */
@@ -136,14 +138,35 @@ function flatten(root: Object3D): ModelData {
     const vc = g.getAttribute("color");
     const index = g.getIndex();
     const groups = g.groups.length ? g.groups : [{ start: 0, count: index ? index.count : p.count, materialIndex: 0 }];
+    // a mirrored node (negative scale) turns its triangles inside out
+    const flipped = mesh.matrixWorld.determinant() < 0;
     for (const grp of groups) {
       const mc = materialColour(mesh.material, grp.materialIndex ?? 0);
-      for (let k = grp.start; k < grp.start + grp.count; k++) {
-        const i = index ? index.getX(k) : k;
-        v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
-        pos.push(v.x, v.y, v.z);
-        if (vc) col.push(mc.r * vc.getX(i), mc.g * vc.getY(i), mc.b * vc.getZ(i));
-        else col.push(mc.r, mc.g, mc.b);
+      const raw = mesh.material as Material | Material[];
+      const mat = Array.isArray(raw) ? (raw[grp.materialIndex ?? 0] ?? raw[0]) : raw;
+      // SketchUp exports double-sided faces, many of them facing inwards: drawn one-sided they vanish (a sofa's
+      // chaise without its seat) – such faces get their back as well
+      const both = mat?.side === DoubleSide;
+      for (let k = grp.start; k + 2 < grp.start + grp.count; k += 3) {
+        const tri: number[] = [];
+        const tc: number[] = [];
+        for (let j = 0; j < 3; j++) {
+          const i = index ? index.getX(k + j) : k + j;
+          v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
+          tri.push(v.x, v.y, v.z);
+          if (vc) tc.push(mc.r * vc.getX(i), mc.g * vc.getY(i), mc.b * vc.getZ(i));
+          else tc.push(mc.r, mc.g, mc.b);
+        }
+        const order = flipped ? [0, 2, 1] : [0, 1, 2];
+        for (const j of order) {
+          pos.push(tri[j * 3], tri[j * 3 + 1], tri[j * 3 + 2]);
+          col.push(tc[j * 3], tc[j * 3 + 1], tc[j * 3 + 2]);
+        }
+        if (both)
+          for (const j of [order[0], order[2], order[1]]) {
+            pos.push(tri[j * 3], tri[j * 3 + 1], tri[j * 3 + 2]);
+            col.push(tc[j * 3], tc[j * 3 + 1], tc[j * 3 + 2]);
+          }
       }
     }
   });
@@ -173,5 +196,8 @@ function flatten(root: Object3D): ModelData {
     out[i + 2] = P[i + 2] - cz;
   }
   const size: [number, number, number] = [box.max.x - box.min.x || 0.01, box.max.y - box.min.y || 0.01, box.max.z - box.min.z || 0.01];
-  return { p: out, c: new Float32Array(Cc), size, tris };
+  let lum = 0;
+  for (let i = 0; i < Cc.length; i += 3) lum += 0.2126 * Cc[i] + 0.7152 * Cc[i + 1] + 0.0722 * Cc[i + 2];
+  lum = Cc.length ? lum / (Cc.length / 3) : 0.5;
+  return { p: out, c: new Float32Array(Cc), size, tris, lum };
 }

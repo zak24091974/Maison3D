@@ -1224,6 +1224,13 @@ export const deEditor = {
   m3d_outer_walls_glass: "durchsichtig (Standard)",
   m3d_outer_walls_house: "deckend in der Hausansicht, durchsichtig in einem Geschoss",
   m3d_outer_walls_solid: "immer deckend",
+  m3d_model_colour: "Farben",
+  m3d_model_colour_own: "die des Modells",
+  m3d_model_colour_fabric: "Stil: Stoff (wie die Sofas)",
+  m3d_model_colour_wood: "Stil: Holz",
+  m3d_model_colour_white: "Stil: Korpus / weiß (wie die Schränke)",
+  m3d_model_colour_metal: "Stil: Metall",
+  m3d_model_colour_dark: "Stil: dunkel",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2448,6 +2455,13 @@ const enEditor: Record<EditorKey, string> = {
   m3d_outer_walls_glass: "see-through (default)",
   m3d_outer_walls_house: "solid in the house view, see-through on a floor",
   m3d_outer_walls_solid: "always solid",
+  m3d_model_colour: "Colours",
+  m3d_model_colour_own: "the model's own",
+  m3d_model_colour_fabric: "Look: fabric (like the sofas)",
+  m3d_model_colour_wood: "Look: wood",
+  m3d_model_colour_white: "Look: carcass / white (like the cabinets)",
+  m3d_model_colour_metal: "Look: metal",
+  m3d_model_colour_dark: "Look: dark",
 };
 
 addTexts(deEditor, enEditor);

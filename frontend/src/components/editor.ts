@@ -24775,6 +24775,19 @@ export class Fp3dEditor extends LitElement {
       >
         📐 ${this.t("m3d_model_size")}
       </button>
+      <label class="m3d-field m3d-wide"
+        >${this.t("m3d_model_colour")}<select
+          ?disabled=${!admin}
+          @change=${(e: Event) => {
+            const v = (e.target as HTMLSelectElement).value;
+            this.updateFurniture({ m3d_colour: v ? (v as NonNullable<Furniture["m3d_colour"]>) : null });
+          }}
+        >
+          ${(["", "fabric", "wood", "white", "metal", "dark"] as const).map(
+            (v) => html`<option value=${v} ?selected=${(f.m3d_colour ?? "") === v}>${this.t(`m3d_model_colour_${v || "own"}`)}</option>`,
+          )}
+        </select></label
+      >
       <p class="m3d-sub m3d-wide">${this.t("m3d_model_hint")}</p>
     </div>`;
   }
