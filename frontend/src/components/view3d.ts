@@ -1649,6 +1649,7 @@ export class Fp3dView3d extends LitElement {
             : translate(this.hass, "floor_rooms", { n: floor.rooms.length }),
         onBack: () => this.fire("back", {}),
         onDeviceTap: (id, x, y) => this.onDeviceTap(id, x, y),
+        onRoofWindowTap: (id, x, y) => this.m3dRoofWindowTap(id, x, y),
         onDeviceHold: (id, x, y) => this.onDeviceHold(id, x, y),
         onRoomDoubleTap: (floorId, roomId) =>
           this.onRoomDoubleTap(floorId, roomId),
@@ -11379,6 +11380,22 @@ export class Fp3dView3d extends LitElement {
    * driven by a pulse switch or button presses it – asking first when the door is marked so (#677); a long press
    * opens the drive's details.
    */
+  /**
+   * Maison 3D: a tap on a roof window works like one on a wall window – its blind's menu (or its window motor's)
+   * opens right away; with only a contact its state shows.
+   */
+  private m3dRoofWindowTap(id: string, x: number, y: number): void {
+    const hass = this.hass;
+    const w = this.building?.settings.roof?.windows?.find((q) => q.id === id);
+    if (!hass || !w) return;
+    const ref = (e: string | null | undefined) => (e && e !== "none" && hass.states[e] ? e : null);
+    const drive = ref(w.cover) ?? ref(w.window);
+    const shown = drive ?? ref(w.contact) ?? ref(w.tilt);
+    if (!shown) return;
+    if (this.ro || !drive) return this.showInfo(shown, x, y);
+    this.onDeviceTap(drive, x, y);
+  }
+
   private onOpeningTap(
     openingId: string,
     x: number,

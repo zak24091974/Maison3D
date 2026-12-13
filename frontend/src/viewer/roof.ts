@@ -77,7 +77,7 @@ export interface RoofGeometry {
    * The roof windows of this part, apart from the roof: they stay when the roof fades out over a room, so the
    * room shows its windows in the slope, open or shut, the blind down or up (#482).
    */
-  win?: { solid: GeoBuffer; lines: LineBuffer; glass: GeoBuffer };
+  win?: WinBuffers;
   /**
    * A dormer's cheeks and front gable: walls of the room below it. In the floor view (the roof gone over the opened
    * floor) they stay like the windows; in the house view they lift and fade with the roof (#1167).
@@ -91,12 +91,27 @@ export interface RoofGeometry {
   /** The floor's rooms reach up under these slopes (an attic): only then are the dormer's cheeks its rooms' walls. */
   attic?: boolean;
   /** The roof windows that only show in the roof: they fade out with it (the default). */
-  winRoof?: { solid: GeoBuffer; lines: LineBuffer; glass: GeoBuffer };
+  winRoof?: WinBuffers;
   /**
    * Floating roof windows over a room of a LOWER floor (a slope reaching down over it, #482): they belong to that
    * floor and show with it, in its own heights (its floor at 0).
    */
-  winBelow?: Map<string, { floor: Floor; solid: GeoBuffer; lines: LineBuffer; glass: GeoBuffer }>;
+  winBelow?: Map<string, WinBuffers & { floor: Floor }>;
+}
+
+/** Maison 3D: which window drew which triangles of a buffer (s: solid, g: glass), so a tap on it finds it. */
+export interface WinRange {
+  id: string;
+  s0: number;
+  s1: number;
+  g0: number;
+  g1: number;
+}
+export interface WinBuffers {
+  solid: GeoBuffer;
+  lines: LineBuffer;
+  glass: GeoBuffer;
+  ranges?: WinRange[];
 }
 
 /** Dormer walls facing within about 1° of each other share a fold bucket (cosine). */
@@ -144,6 +159,8 @@ function pushRoofWindows(b: Building, parts: RoofGeometry[], states: ReadonlyMap
       : float
         ? (part.win ??= { solid: new GeoBuffer(), lines: new LineBuffer(), glass: new GeoBuffer() })
         : (part.winRoof ??= { solid: new GeoBuffer(), lines: new LineBuffer(), glass: new GeoBuffer() });
+    const range: WinRange = { id: w.id, s0: win.solid.count, s1: 0, g0: win.glass.count, g1: 0 };
+    (win.ranges ??= []).push(range);
     const up = (p: number[], k: number) => [p[0] + face.n[0] * k, p[1] + face.n[1] * k, p[2] + face.n[2] * k];
     const mix = (p: number[], q: number[], t: number) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
     // the fixed frame in the roof; it glows warm while the window is open or tilted
@@ -189,6 +206,8 @@ function pushRoofWindows(b: Building, parts: RoofGeometry[], states: ReadonlyMap
         win.lines.seg(up(mix(t0, b0, t), 0.004), up(mix(t1, b1, t), 0.004), WINDOW_SLAT);
       }
     }
+    range.s1 = win.solid.count;
+    range.g1 = win.glass.count;
   }
 }
 

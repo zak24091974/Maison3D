@@ -10,7 +10,7 @@ import { onModelReady } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
 import type { HassEntity } from "../types.ts";
-import { AdditiveBlending, CustomBlending, DstColorFactor, OneMinusDstColorFactor, NormalBlending, OneFactor, OneMinusSrcAlphaFactor, RingGeometry, Fog, CircleGeometry, Box3, CanvasTexture, ClampToEdgeWrapping, Color, BackSide, DoubleSide, FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MultiplyBlending, OrthographicCamera, PerspectiveCamera, Points, PointsMaterial, PlaneGeometry, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, type Texture, Float32BufferAttribute, Uint32BufferAttribute, DynamicDrawUsage, BufferGeometry as Geometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Material, BufferGeometry } from "three";
+import { AdditiveBlending, CustomBlending, DstColorFactor, OneMinusDstColorFactor, NormalBlending, OneFactor, OneMinusSrcAlphaFactor, RingGeometry, Fog, CircleGeometry, Box3, CanvasTexture, ClampToEdgeWrapping, Color, BackSide, DoubleSide, FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MultiplyBlending, OrthographicCamera, PerspectiveCamera, Points, PointsMaterial, PlaneGeometry, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, type Texture, Float32BufferAttribute, Uint32BufferAttribute, DynamicDrawUsage, BufferGeometry as Geometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Material, BufferGeometry, type Object3D } from "three";
 import type { Building, Floor, Furniture, Room, StartView, Vec2 } from "../model.ts";
 import { markLit, recolorLamps, SHADE_SENTINEL, shadeFactors } from "./lamp-colors.ts";
 import { centroid, GANG_TYPES, labelPoint, gateSpans, outdoorSurface, outdoorTopAt, outdoorZones, pointInPolygon, openingStyle, setTerrain, WALL_LAMP_Y, zonesOf } from "../model.ts";
@@ -49,7 +49,7 @@ export const funLib = { Group, Mesh, MeshBasicMaterial, CanvasTexture, Color, Pl
 export type { PipeTube };
 import { groundUnder, isCooktopZone, mountBase, packItem, packMotion, packSpinAxis, setPacks, setPlanItems, type FurniturePack } from "../packs.ts";
 import { withVehicles } from "../parking.ts";
-import { buildRoof, type RoofGeometry, type RoofWindowState } from "./roof.ts";
+import { buildRoof, type RoofGeometry, type RoofWindowState, type WinRange } from "./roof.ts";
 import { SunFx } from "./sun-fx.ts";
 import { blockShadows, houseShadow, shadowBox, sunEdge } from "./sun-shadow.ts";
 import { placedSurroundings, surroundKey } from "../surroundings.ts";
@@ -99,6 +99,8 @@ export interface ViewerOptions {
   onBack?: () => void;
   /** Short tap on a device marker. */
   onDeviceTap?: (entityId: string, x: number, y: number) => void;
+  /** Maison 3D: a tap on a roof window (its id in the roof settings). */
+  onRoofWindowTap?: (windowId: string, x: number, y: number) => void;
   /** Double tap on a room of the opened floor (without it, a double tap goes one level back). */
   onRoomDoubleTap?: (floorId: string, roomId: string) => void;
   /** Long press on a device marker. */
@@ -3626,6 +3628,15 @@ export class FloorplanViewer {
     const cheekGlass = makeFoldable(new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: DoubleSide, forceSinglePass: true }), cheekMask, "glass");
     const cheekDirs = geos.find((g) => g.cheekDirs)?.cheekDirs ?? [];
     const below: { floorId: string; win: Group }[] = [];
+    // Maison 3D: the roof windows' meshes, each knowing which window drew which triangles (a tap finds the window)
+    this.m3dWinMeshes = [];
+    const tag = <T extends Mesh>(m: T, ranges: WinRange[] | undefined, glass: boolean, inRoof: boolean): T => {
+      if (ranges?.length) {
+        m.userData.m3dWin = { ranges, glass, inRoof };
+        this.m3dWinMeshes.push(m);
+      }
+      return m;
+    };
     const parts = geos.map((geo) => {
       const part = new Group();
       part.add(new Mesh(geo.solid.geometry(), solid), new LineSegments(geo.lines.geometry(), lines));
@@ -3681,16 +3692,16 @@ export class FloorplanViewer {
         }
       }
       // roof windows that only show in the roof ride and fade with it
-      if (geo.winRoof?.solid.count) part.add(new Mesh(geo.winRoof.solid.geometry(), winSolid), new LineSegments(geo.winRoof.lines.geometry(), winLines));
+      if (geo.winRoof?.solid.count) part.add(tag(new Mesh(geo.winRoof.solid.geometry(), winSolid), geo.winRoof.ranges, false, true), new LineSegments(geo.winRoof.lines.geometry(), winLines));
       // their glass: as see-through as the windows in the walls, and it fades with the roof (#645)
-      if (geo.winRoof?.glass.count) part.add(new Mesh(geo.winRoof.glass.geometry(), roofWinGlass));
+      if (geo.winRoof?.glass.count) part.add(tag(new Mesh(geo.winRoof.glass.geometry(), roofWinGlass), geo.winRoof.ranges, true, true));
       part.renderOrder = 8;
       group.add(part);
       let win: Group | null = null;
       if (geo.win?.solid.count || geo.win?.glass.count) {
         win = new Group();
-        win.add(new Mesh(geo.win.solid.geometry(), winSolid), new LineSegments(geo.win.lines.geometry(), winLines));
-        if (geo.win.glass.count) win.add(new Mesh(geo.win.glass.geometry(), winGlass));
+        win.add(tag(new Mesh(geo.win.solid.geometry(), winSolid), geo.win.ranges, false, false), new LineSegments(geo.win.lines.geometry(), winLines));
+        if (geo.win.glass.count) win.add(tag(new Mesh(geo.win.glass.geometry(), winGlass), geo.win.ranges, true, false));
         wins.add(win);
       }
       // a dormer's cheeks: their own mesh, so the house view can lift them with the roof and the floor view keep them
@@ -3711,8 +3722,8 @@ export class FloorplanViewer {
       for (const [floorId, w] of geo.winBelow ?? []) {
         if (!w.solid.count && !w.glass.count) continue;
         const g = new Group();
-        g.add(new Mesh(w.solid.geometry(), winSolid), new LineSegments(w.lines.geometry(), winLines));
-        if (w.glass.count) g.add(new Mesh(w.glass.geometry(), winGlass));
+        g.add(tag(new Mesh(w.solid.geometry(), winSolid), w.ranges, false, false), new LineSegments(w.lines.geometry(), winLines));
+        if (w.glass.count) g.add(tag(new Mesh(w.glass.geometry(), winGlass), w.ranges, true, false));
         wins.add(g);
         below.push({ floorId, win: g });
       }
@@ -5220,6 +5231,26 @@ export class FloorplanViewer {
     return ray;
   }
 
+  private m3dWinMeshes: Mesh[] = [];
+
+  /** Maison 3D: the roof window under a screen point (only one that is drawn now), or null. */
+  private m3dPickRoofWindow(x: number, y: number): string | null {
+    const shown = (o: Object3D | null): boolean => {
+      for (let p = o; p; p = p.parent) if (!p.visible) return false;
+      return true;
+    };
+    const meshes = this.m3dWinMeshes.filter((m) => shown(m) && (!m.userData.m3dWin.inRoof || this.roofO > ROOF_OPACITY * 0.5));
+    if (!meshes.length) return null;
+    for (const hit of this.rayAt(x, y).intersectObjects(meshes, false)) {
+      if (hit.faceIndex == null) continue;
+      const info = hit.object.userData.m3dWin as { ranges: WinRange[]; glass: boolean };
+      const tri = hit.faceIndex;
+      const r = info.ranges.find((q) => (info.glass ? tri >= q.g0 && tri < q.g1 : tri >= q.s0 && tri < q.s1));
+      if (r) return r.id;
+    }
+    return null;
+  }
+
   private pick(x: number, y: number, devices = true): { entity: string } | { floorId: string; roomId: string | null } | null {
     const ray = this.rayAt(x, y);
     const floors = this.activeFloors();
@@ -5344,6 +5375,11 @@ export class FloorplanViewer {
       const p = fv ? this.floorPoint(fv, x, y) : null;
       cb(fv && p ? { floorId: fv.floor.id, x: p[0], z: p[1] } : null);
       return;
+    }
+    // Maison 3D: a roof window shown (in the slope or floating over its room) answers a tap like a wall window
+    if (!this.furnish && !this.tapOpens) {
+      const win = this.m3dPickRoofWindow(x, y);
+      if (win) return void this.options.onRoofWindowTap?.(win, x, y);
     }
     let hit = this.pick(x, y, !this.tapOpens);
     if (this.tapOpens) {
