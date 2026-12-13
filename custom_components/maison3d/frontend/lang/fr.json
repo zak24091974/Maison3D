@@ -2764,5 +2764,16 @@
  "m3d_cam_doorbell": "Sonnette",
  "m3d_auto": "automatique",
  "m3d_none": "aucun",
- "m3d_cameras_section": "Maison 3D : caméras"
+ "m3d_cameras_section": "Maison 3D : caméras",
+ "m3d_tt_title": "Voyage dans le temps",
+ "m3d_tt_range_6h": "6 heures",
+ "m3d_tt_range_24h": "24 heures",
+ "m3d_tt_range_7d": "7 jours",
+ "m3d_tt_loading": "Chargement de l'historique …",
+ "m3d_tt_error": "Historique indisponible :",
+ "m3d_tt_prev": "Événement précédent",
+ "m3d_tt_next": "Événement suivant",
+ "m3d_tt_speed": "Vitesse",
+ "m3d_tt_readonly": "lecture seule",
+ "m3d_tt_now": "Maintenant"
 }

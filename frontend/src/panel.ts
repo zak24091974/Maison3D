@@ -1,5 +1,6 @@
 // Sidebar page: 3D view and editor.
 
+import "./components/m3d-timebar.ts";
 import { formatImperial, lengthUnit, parseLength } from "./units.ts";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { BuildingController, startView } from "./building-controller.ts";
@@ -155,6 +156,8 @@ export class Floorplan3dPanel extends LitElement {
     _prayers: { state: true },
     _m3dWeather: { state: true },
     _m3dCameras: { state: true },
+    _m3dTT: { state: true },
+    _m3dTTHass: { state: true },
     _m3dDirector: { state: true },
     _furnish: { state: true },
     _selFurniture: { state: true },
@@ -255,6 +258,9 @@ export class Floorplan3dPanel extends LitElement {
   /** Maison 3D: our weather outside and camera button. */
   declare private _m3dWeather: boolean;
   declare private _m3dCameras: boolean;
+  /** Maison 3D: our own time travel is on, and the read-only hass of the moment it shows. */
+  declare private _m3dTT: boolean;
+  declare private _m3dTTHass: HomeAssistant | null;
   declare private _m3dDirector: boolean;
   declare private _furnish: boolean;
   declare private _selFurniture: string | null;
@@ -392,6 +398,8 @@ export class Floorplan3dPanel extends LitElement {
     this._prayers = prayers === "next" || prayers === "all" ? prayers : "off";
     this._m3dWeather = prefs.get("m3d_weather") === "on";
     this._m3dCameras = prefs.get("m3d_cameras") === "on";
+    this._m3dTT = false;
+    this._m3dTTHass = null;
     this._m3dDirector = prefs.get("m3d_director") === "on";
     const accent = prefs.get("accent");
     this._accent = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : null;
@@ -1010,7 +1018,13 @@ export class Floorplan3dPanel extends LitElement {
     const b = this.data.building;
     if (!view || !b || !this.hass) return;
     if (!hasFeature("time_travel")) {
-      view.proHint("time_travel");
+      // Maison 3D: without NeonPlan's Pro add-on, our own time travel
+      this._m3dTT = !this._m3dTT;
+      this._m3dTTHass = null;
+      if (this._m3dTT) {
+        this._furnish = false;
+        this._cameraWall = false;
+      }
       return;
     }
     this._furnish = false;
@@ -2198,7 +2212,7 @@ export class Floorplan3dPanel extends LitElement {
           class="m3d-body"
           @walk-change=${(e: CustomEvent<{ walking: boolean }>) => (this._walking = e.detail.walking)}
           .pivotMark=${this._pinHover}
-          .hass=${this.tt.hass(this.hass)}
+          .hass=${(this._m3dTT && this._m3dTTHass) || this.tt.hass(this.hass)}
           .replay=${this.tt.session?.replay ?? null}
           .building=${b}
           .planId=${this._site ? null : this.data.planId}
@@ -2263,6 +2277,20 @@ export class Floorplan3dPanel extends LitElement {
           @back=${() => this.back()}
         ></m3d-view3d>
         ${
+          this._m3dTT
+            ? html`<m3d-timebar
+                class="m3d-timebar"
+                .live=${this.hass}
+                .building=${b}
+                @m3d-tt-hass=${(e: CustomEvent<HomeAssistant>) => (this._m3dTTHass = e.detail)}
+                @m3d-tt-close=${() => {
+                  this._m3dTT = false;
+                  this._m3dTTHass = null;
+                }}
+              ></m3d-timebar>`
+            : nothing
+        }
+        ${
           this._roomId && !this._walking && !(now && this._nowMode === "check")
             ? html`<m3d-room-panel
                 ?walk=${true}
@@ -2270,8 +2298,8 @@ export class Floorplan3dPanel extends LitElement {
                 class="m3d-room-panel"
                 ?collapsible=${this.phoneOn}
                 @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
-                .hass=${this.tt.hass(this.hass)}
-                ?readOnly=${tt}
+                .hass=${(this._m3dTT && this._m3dTTHass) || this.tt.hass(this.hass)}
+                ?readOnly=${tt || this._m3dTT}
                 .room=${b.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === this._roomId) ?? null}
                 .floor=${b.floors.find((f) => zonesOf(f).some((r) => r.id === this._roomId)) ?? null}
                 .building=${b}
@@ -2559,11 +2587,11 @@ export class Floorplan3dPanel extends LitElement {
                 </div>
                 <button
                   class="m3d-chip m3d-tt-chip"
-                  aria-pressed=${tt}
+                  aria-pressed=${tt || this._m3dTT}
                   title=${this.t("tt_hint")}
                   @click=${() => this.toggleTimeTravel()}
                 >
-                  ${hasFeature("time_travel") ? "⏪" : "🔒"}
+                  ⏪
                   ${this.t("tt_chip")}
                 </button>
                 ${
@@ -3047,6 +3075,13 @@ export class Floorplan3dPanel extends LitElement {
         width: 1px;
         margin: 4px 4px;
         background: var(--m3d-line);
+      }
+      .m3d-timebar {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 64px;
+        z-index: 12;
       }
       .m3d-stage-wrap {
         position: relative;

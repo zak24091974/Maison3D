@@ -1,5 +1,6 @@
 // Lovelace card (loaded automatically by the integration, no resource needed).
 
+import "./components/m3d-timebar.ts";
 import { zonesOf, type Building } from "./model.ts";
 import { roomsOnly, shownRoomIds } from "./rooms-filter.ts";
 import { confirmEntities, haNavigate } from "./devices.ts";
@@ -84,6 +85,8 @@ export class Floorplan3dCard extends LitElement {
     _vh: { state: true },
     _top: { state: true },
     _cameraWall: { state: true },
+    _m3dTT: { state: true },
+    _m3dTTHass: { state: true },
     _clean: { state: true },
     _night: { state: true },
     _orbit: { state: true },
@@ -117,6 +120,9 @@ export class Floorplan3dCard extends LitElement {
   declare private _vh: number;
   declare private _top: number | null;
   declare private _cameraWall: boolean;
+  /** Maison 3D: our own time travel is on, and the read-only hass of the moment it shows. */
+  declare private _m3dTT: boolean;
+  declare private _m3dTTHass: HomeAssistant | null;
   /** Clean view: only the stage (card option controls_hidden, the eye, or the hide-after timer). */
   declare private _clean: boolean;
   private cleanTimer: ReturnType<typeof setTimeout> | undefined;
@@ -156,6 +162,8 @@ export class Floorplan3dCard extends LitElement {
     this._vh = window.innerHeight;
     this._upright = screenUpright(globalThis.screen);
     this._top = null;
+    this._m3dTT = false;
+    this._m3dTTHass = null;
     this._cameraWall = false;
     this._clean = false;
     this._night = false;
@@ -218,7 +226,10 @@ export class Floorplan3dCard extends LitElement {
     const b = this.data.building;
     if (!view || !b || !this.hass) return;
     if (!hasFeature("time_travel")) {
-      view.proHint("time_travel");
+      // Maison 3D: without NeonPlan's Pro add-on, our own time travel
+      this._m3dTT = !this._m3dTT;
+      this._m3dTTHass = null;
+      if (this._m3dTT) this._cameraWall = false;
       return;
     }
     this._cameraWall = false;
@@ -709,7 +720,7 @@ export class Floorplan3dCard extends LitElement {
         ${
           b && b.floors.some((f) => f.rooms.length)
             ? html`<m3d-view3d
-                .hass=${this.tt.hass(this.shownHass)}
+                .hass=${((this._m3dTT && this._m3dTTHass) || this.tt.hass(this.shownHass))}
                 .replay=${this.tt.session?.replay ?? null}
                 .building=${b}
                 .planId=${this.isSite ? null : this.data.planId}
@@ -833,6 +844,20 @@ export class Floorplan3dCard extends LitElement {
                 ${this.data.error ?? (b ? translate(this.hass, "no_building") : translate(this.hass, "loading"))}
               </p>`
         }
+        ${
+          this._m3dTT && b && this.hass
+            ? html`<m3d-timebar
+                class="m3d-timebar"
+                .live=${this.hass}
+                .building=${b}
+                @m3d-tt-hass=${(e: CustomEvent<HomeAssistant>) => (this._m3dTTHass = e.detail)}
+                @m3d-tt-close=${() => {
+                  this._m3dTT = false;
+                  this._m3dTTHass = null;
+                }}
+              ></m3d-timebar>`
+            : nothing
+        }
         ${b && c?.template && !cardTemplate(b, c.template) ? html`<div class="m3d-card-tpl-missing">${translate(this.hass, "card_template_missing", { name: c.template })}</div>` : nothing}
         ${
           roomBar
@@ -871,8 +896,8 @@ export class Floorplan3dCard extends LitElement {
                 @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
                 class="m3d-card-panel"
                 ?collapsible=${phone}
-                .hass=${this.tt.hass(this.shownHass)}
-                ?readOnly=${tt || c?.view_only === true}
+                .hass=${((this._m3dTT && this._m3dTTHass) || this.tt.hass(this.shownHass))}
+                ?readOnly=${tt || this._m3dTT || c?.view_only === true}
                 .room=${b.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === this._roomId) ?? null}
                 .floor=${b.floors.find((f) => zonesOf(f).some((r) => r.id === this._roomId)) ?? null}
                 .building=${b}
@@ -935,11 +960,11 @@ export class Floorplan3dCard extends LitElement {
                   c?.time_travel
                     ? html`<button
                         class="m3d-chip m3d-tt-chip"
-                        aria-pressed=${tt}
+                        aria-pressed=${tt || this._m3dTT}
                         title=${t("tt_hint")}
                         @click=${() => this.toggleTimeTravel()}
                       >
-                        ${hasFeature("time_travel") ? "⏪" : "🔒"}
+                        ⏪
                         ${t("tt_chip")}
                       </button>`
                     : nothing
@@ -1139,6 +1164,13 @@ export class Floorplan3dCard extends LitElement {
       /* night (kiosk): the whole card dimmed */
       ha-card.m3d-night .m3d-card-body {
         filter: brightness(0.55);
+      }
+      .m3d-timebar {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        bottom: 56px;
+        z-index: 12;
       }
       .m3d-card-body {
         position: relative;

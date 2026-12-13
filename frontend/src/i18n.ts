@@ -1567,6 +1567,17 @@ const de = {
   m3d_auto: "automatisch",
   m3d_none: "keiner",
   m3d_cameras_section: "Maison 3D: Kameras",
+  m3d_tt_title: "Zeitreise",
+  m3d_tt_range_6h: "6 Stunden",
+  m3d_tt_range_24h: "24 Stunden",
+  m3d_tt_range_7d: "7 Tage",
+  m3d_tt_loading: "Verlauf wird geladen …",
+  m3d_tt_error: "Verlauf nicht verfügbar:",
+  m3d_tt_prev: "Vorheriges Ereignis",
+  m3d_tt_next: "Nächstes Ereignis",
+  m3d_tt_speed: "Geschwindigkeit",
+  m3d_tt_readonly: "nur ansehen",
+  m3d_tt_now: "Jetzt",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3135,6 +3146,17 @@ const en: Record<keyof typeof de, string> = {
   m3d_auto: "automatic",
   m3d_none: "none",
   m3d_cameras_section: "Maison 3D: cameras",
+  m3d_tt_title: "Time travel",
+  m3d_tt_range_6h: "6 hours",
+  m3d_tt_range_24h: "24 hours",
+  m3d_tt_range_7d: "7 days",
+  m3d_tt_loading: "Loading the history …",
+  m3d_tt_error: "History unavailable:",
+  m3d_tt_prev: "Previous event",
+  m3d_tt_next: "Next event",
+  m3d_tt_speed: "Speed",
+  m3d_tt_readonly: "view only",
+  m3d_tt_now: "Now",
 };
 
 export type I18nKey = Key;
