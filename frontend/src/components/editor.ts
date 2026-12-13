@@ -12107,7 +12107,7 @@ export class Fp3dEditor extends LitElement {
       html`<label class="m3d-field"
         >${this.t(label)}
         <select ?disabled=${!admin} @change=${(e: Event) => set(Number((e.target as HTMLSelectElement).value))}>
-          ${[0, 1, 2, 3, 4, 5, 6].map((n) => html`<option value=${n} ?selected=${n === value}>${n}</option>`)}
+          ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12].map((n) => html`<option value=${n} ?selected=${n === value}>${n}</option>`)}
         </select></label
       >`;
     const door = o.type === "door";
@@ -12125,6 +12125,31 @@ export class Fp3dEditor extends LitElement {
         : nothing}
       ${glazed
         ? html`${count("m3d_bars_v", bars.v, (v) => this.updateOpening({ bars_v: v, bars_h: bars.h }))} ${count("m3d_bars_h", bars.h, (v) => this.updateOpening({ bars_v: bars.v, bars_h: v }))}`
+        : nothing}
+      ${o.type === "window" && o.style === "glass_wall"
+        ? html`<label class="m3d-field"
+            >${this.t("m3d_pane_width")}<input
+              type="number"
+              min="15"
+              max="300"
+              step="1"
+              ?disabled=${!admin}
+              .value=${String(Math.round((o.pane_width ?? 0.9) * 100))}
+              @change=${(e: Event) => {
+                const cm = Number((e.target as HTMLInputElement).value);
+                this.updateOpening({ pane_width: Number.isFinite(cm) && cm >= 15 ? cm / 100 : null });
+              }}
+          /></label>
+          <span class="m3d-sub">${this.t("m3d_panes")} : ${Math.max(1, Math.round((o.width - 0.08) / Math.max(0.15, o.pane_width ?? 0.9)))}</span>`
+        : nothing}
+      ${o.type === "window" && o.style !== "glass_wall" && o.style !== "slide"
+        ? html`<label class="m3d-field m3d-wide"
+            >${this.t("m3d_open_as")}
+            <select ?disabled=${!admin} @change=${(e: Event) => this.updateOpening({ open_as: (e.target as HTMLSelectElement).value === "tilt" ? "tilt" : null })}>
+              <option value="" ?selected=${o.open_as !== "tilt"}>${this.t("m3d_open_turn")}</option>
+              <option value="tilt" ?selected=${o.open_as === "tilt"}>${this.t("m3d_open_tilt")}</option>
+            </select></label
+          >`
         : nothing}
     </div>`;
   }

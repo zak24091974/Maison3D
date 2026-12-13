@@ -452,7 +452,9 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
       splitBox(frames, tf, fw, W - fw, mid - fd, mid + fd, S, S + 0.03, frameC, frameTop, cut, bucket);
       splitBox(frames, tf, fw, W - fw, mid - fd, mid + fd, T - fw, T, frameC, frameTop, cut, bucket);
       boardsOf(info, infos, frames, tf, mid, fd, frameTop, cut, bucket);
-      const n = Math.max(1, Math.round((W - 2 * fw) / 0.9));
+      // Maison 3D: the panes' width can be set (about 0.9 m otherwise)
+      const paneW = Math.max(0.15, Math.min(3, info.opening.pane_width ?? 0.9));
+      const n = Math.max(1, Math.round((W - 2 * fw) / paneW));
       const pane = (W - 2 * fw) / n;
       for (let k = 1; k < n; k++) {
         const x = fw + k * pane;

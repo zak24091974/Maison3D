@@ -1,5 +1,6 @@
 // Lit wrapper around the lazily loaded 3D viewer.
 
+import { prayerTimes, untilText, PRAYER_KEYS, type PrayerMode } from "../prayers.ts";
 import { css, html, LitElement, nothing, svg, type PropertyValues } from "lit";
 import { linesField } from "./lines-field.ts";
 import { carState, type CarState, heatSensorOn, roomClimateValue,
@@ -319,6 +320,8 @@ export class Fp3dView3d extends LitElement {
     zoomScope: { attribute: false },
     _styleOverride: { state: true },
     clock: { attribute: false },
+    prayers: { attribute: false },
+    prayerEntities: { attribute: false },
     _clockTick: { state: true },
     accent: { attribute: false },
     packs: { attribute: false },
@@ -487,6 +490,9 @@ export class Fp3dView3d extends LitElement {
   private declare _styleOverride: { style: string; until: number | null } | null;
   /** Date and time in a corner of the view (D631); null or "off": none. */
   declare clock: ClockPos | null;
+  /** Maison 3D: the prayer times with the clock – the next one, all five, or none – and their sensors (null = found by name). */
+  declare prayers: PrayerMode | null;
+  declare prayerEntities: string[] | null;
   private declare _clockTick: number;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
   /** Accent colour for the neon look ("#rrggbb"), null for the stock cyan. */
@@ -830,6 +836,8 @@ export class Fp3dView3d extends LitElement {
     this.heatMode = "none";
     this.theme = "neon";
     this.clock = null;
+    this.prayers = null;
+    this.prayerEntities = null;
     this._clockTick = 0;
     this.accent = null;
     this.furnish = false;
@@ -4390,7 +4398,10 @@ export class Fp3dView3d extends LitElement {
 
   /** Date and time in a corner (D631), kept current every half minute while shown. */
   private renderClock() {
-    const pos = this.clock;
+    const prayersOn = !!this.prayers && this.prayers !== "off";
+    // Maison 3D: the prayer times show in the clock's corner – top right when the clock itself is off
+    const pos = this.clock && this.clock !== "off" ? this.clock : prayersOn ? "tr" : this.clock;
+    const clockOn = !!this.clock && this.clock !== "off";
     if (!pos || pos === "off" || !this.hass) {
       if (this.clockTimer) {
         clearInterval(this.clockTimer);
@@ -4409,7 +4420,33 @@ export class Fp3dView3d extends LitElement {
         return now.toLocaleString(lang, o);
       }
     };
-    return html`<div class="m3d-clock m3d-clock-${pos}" aria-hidden="true"><b>${fmt({ hour: "2-digit", minute: "2-digit", ...hourCycle(this.hass) })}</b><span>${fmt({ weekday: "short", day: "numeric", month: "short" })}</span></div>`;
+    return html`<div class="m3d-clock m3d-clock-${pos}" aria-hidden="true">
+      ${clockOn ? html`<b>${fmt({ hour: "2-digit", minute: "2-digit", ...hourCycle(this.hass) })}</b><span>${fmt({ weekday: "short", day: "numeric", month: "short" })}</span>` : nothing}
+      ${prayersOn ? this.renderPrayers(now.getTime(), lang, tz) : nothing}
+    </div>`;
+  }
+
+  /** Maison 3D: the next prayer with how long until it (and its iqama), or the day's five with the next one marked. */
+  private renderPrayers(now: number, lang: string, tz: string | undefined) {
+    const times = prayerTimes(this.hass!, this.prayerEntities, now);
+    if (!times.length) return html`<span class="m3d-prayer-none">🕌 ${translate(this.hass, "m3d_prayers_none")}</span>`;
+    const hm = (ms: number) => {
+      const o: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", ...hourCycle(this.hass!) };
+      try {
+        return new Date(ms).toLocaleTimeString(lang, tz ? { ...o, timeZone: tz } : o);
+      } catch {
+        return new Date(ms).toLocaleTimeString(lang, o);
+      }
+    };
+    const name = (k: string) => translate(this.hass, `m3d_prayer_${k}` as I18nKey);
+    const next = times[0];
+    const head = html`<div class="m3d-prayer-next">🕌 <b>${name(next.key)}</b> ${hm(next.at)} <em>${translate(this.hass, "m3d_prayer_in")} ${untilText(next.at - now)}</em>${next.iqama ? html` · ${translate(this.hass, "m3d_prayer_iqama")} ${hm(next.iqama)}` : nothing}</div>`;
+    if (this.prayers !== "all") return head;
+    const day = [...times].sort((a, b) => PRAYER_KEYS.indexOf(a.key) - PRAYER_KEYS.indexOf(b.key));
+    return html`${head}
+      <div class="m3d-prayer-list">
+        ${day.map((p) => html`<span class=${p === next ? "m3d-prayer-on" : ""}>${name(p.key)} ${hm(p.at)}${p.iqama ? html` <small>(${hm(p.iqama)})</small>` : nothing}</span>`)}
+      </div>`;
   }
 
   private renderAlerts() {
@@ -7732,6 +7769,35 @@ export class Fp3dView3d extends LitElement {
       .m3d-clock span {
         font-size: 13px;
         color: var(--m3d-muted);
+      }
+      /* Maison 3D: prayer times under the clock */
+      .m3d-prayer-next {
+        font-size: 15px;
+        margin-top: 4px;
+      }
+      .m3d-clock .m3d-prayer-next b {
+        font-size: 15px;
+        letter-spacing: 0;
+      }
+      .m3d-prayer-next em {
+        font-style: normal;
+        color: var(--m3d-muted);
+        font-size: 13px;
+      }
+      .m3d-prayer-list {
+        display: grid;
+        grid-template-columns: auto auto;
+        column-gap: 12px;
+        row-gap: 1px;
+        margin-top: 4px;
+      }
+      .m3d-clock .m3d-prayer-list span {
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .m3d-clock .m3d-prayer-list span.m3d-prayer-on {
+        color: var(--m3d-accent, #4fd1ff);
+        font-weight: 700;
       }
       /* at the top it sits under the energy strip and the walk button */
       .m3d-clock-tl {

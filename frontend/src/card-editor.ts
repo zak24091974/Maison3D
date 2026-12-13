@@ -792,6 +792,7 @@ export class Floorplan3dCardEditor extends LitElement {
               <p class="hint">${this.t("zoom_style_hint")}</p>`
           : nothing}
         ${this.select("clock", "clock", [["off", "clock_off"], ["tl", "clock_tl"], ["tr", "clock_tr"], ["bl", "clock_bl"], ["br", "clock_br"]], v.clock ?? "off")}
+        ${this.select("prayers", "m3d_prayers", [["off", "m3d_prayers_off"], ["next", "m3d_prayers_next"], ["all", "m3d_prayers_all"]], v.prayers ?? "off")}
         <label class="field"
           >${this.t("accent")}
           <input type="color" .value=${this._config.accent ?? "#37e0ff"} @input=${(e: Event) => this.set("accent", (e.target as HTMLInputElement).value)} />

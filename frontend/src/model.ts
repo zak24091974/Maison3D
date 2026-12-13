@@ -174,6 +174,13 @@ export interface Opening {
   /** Maison 3D: the face of a door leaf – flat (null), raised panels, horizontal grooves, glazed upper part, or glazed in full height strips. */
   door_face?: DoorFace | null;
   /**
+   * Maison 3D: a tilt-and-turn window whose contact alone cannot tell tilted from open – "tilt" shows it tilted
+   * whenever the contact says open (the way it is mostly opened), "turn" (null) swung open as before.
+   */
+  open_as?: "tilt" | "turn" | null;
+  /** Maison 3D: a glass wall's panes – their width in metres (null = about 0.9 m). */
+  pane_width?: number | null;
+  /**
    * Windows: the window board inside and the sill outside. "auto" (default): both from a sill height of
    * 0.3 m, none for a window that sits directly on another opening of the same wall (a transom light, a
    * split floor-to-ceiling front, #655); "none", "inside" or "outside" force it.
@@ -2063,7 +2070,7 @@ export type DoorFace = (typeof DOOR_FACES)[number];
 
 /** Maison 3D: glazing bars of an opening – the counts set, or one of each for the "bars" style (clamped to 0 … 8). */
 export function glazingBars(o: Pick<Opening, "style" | "bars_v" | "bars_h">): { v: number; h: number } {
-  const clamp = (n: number | null | undefined) => Math.max(0, Math.min(8, Math.round(Number(n) || 0)));
+  const clamp = (n: number | null | undefined) => Math.max(0, Math.min(12, Math.round(Number(n) || 0)));
   if (o.bars_v == null && o.bars_h == null) return o.style === "bars" ? { v: 1, h: 1 } : { v: 0, h: 0 };
   return { v: clamp(o.bars_v), h: clamp(o.bars_h) };
 }

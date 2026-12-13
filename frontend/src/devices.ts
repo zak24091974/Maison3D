@@ -759,6 +759,8 @@ export interface OpeningEntities {
   lock?: string | null;
   /** The contacts report the other way round (on = closed). */
   contactInvert?: boolean;
+  /** Maison 3D: a tilt-and-turn window shown tilted while its contact (without a tilt sensor) says open. */
+  tiltWhenOpen?: boolean;
 }
 
 /** Pairs openings with entities in order; with `shared`, a single entity serves all openings. */
@@ -796,6 +798,7 @@ export function openingEntities(hass: HomeAssistant, floors: readonly Floor[]): 
       positionInverted: !!o.position_inverted,
       ...(o.slat_invert ? { slatInvert: true } : {}),
       tiltAngle: o.tilt_angle && o.tilt_angle !== "none" ? o.tilt_angle : null,
+      ...(o.open_as === "tilt" ? { tiltWhenOpen: true } : {}),
       tiltMax: o.tilt_max ?? null,
       tiltOffset: o.tilt_offset ?? null,
       tiltInvert: !!o.tilt_invert,
@@ -903,6 +906,11 @@ export function openingState(
     tiltFrac = Math.min(1, Math.max(0, angle / (e.tiltMax || 15)));
     if (tiltFrac < 0.08) tiltFrac = 0;
     tilted = tiltFrac > 0;
+  }
+  // Maison 3D: a tilt-and-turn window with only a contact, set to show "open" as tilted
+  if (e.tiltWhenOpen && !tilted && !e.tilt && !e.tiltAngle && pos(e.contact) === "open") {
+    tilted = true;
+    tiltFrac = 1;
   }
   const open = pos(e.contact) === "open" && !tilted ? 1 : 0;
   let cover: number | null = null;

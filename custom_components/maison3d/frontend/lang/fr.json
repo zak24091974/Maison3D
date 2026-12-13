@@ -2721,5 +2721,22 @@
  "m3d_model_failed": "Modèle non chargé",
  "m3d_model_hint": "SketchUp : Fichier › Exporter › Modèle 3D › glTF Binary (.glb), puis importe-le ici. L'avant du modèle = sa face avant dans SketchUp ; sinon tourne-le.",
  "m3d_model_upload": "Importer un fichier GLB …",
- "m3d_model_pick": "Déjà importés"
+ "m3d_model_pick": "Déjà importés",
+ "m3d_pane_width": "Largeur des vitres (cm)",
+ "m3d_panes": "Vitres",
+ "m3d_open_as": "Ouverture affichée",
+ "m3d_open_turn": "Battant (ouvert)",
+ "m3d_open_tilt": "Basculée (oscillo-battant, capteur simple)",
+ "m3d_prayers_none": "Aucun capteur d'heures de prière trouvé",
+ "m3d_prayer_in": "dans",
+ "m3d_prayer_iqama": "Iqama",
+ "m3d_prayer_fajr": "Fajr",
+ "m3d_prayer_dhuhr": "Dhohr",
+ "m3d_prayer_asr": "Asr",
+ "m3d_prayer_maghrib": "Maghrib",
+ "m3d_prayer_isha": "Icha",
+ "m3d_prayers": "Heures de prière",
+ "m3d_prayers_off": "Masquées",
+ "m3d_prayers_next": "La prochaine",
+ "m3d_prayers_all": "Les cinq"
 }

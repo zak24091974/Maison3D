@@ -94,6 +94,10 @@ export interface CardConfig {
   zoom_scope?: "all" | "room";
   /** Date and time in a corner of the view (default off). */
   clock?: ClockPos;
+  /** Maison 3D: prayer times in the clock's corner – the next one or all five (default off). */
+  prayers?: "off" | "next" | "all";
+  /** Maison 3D: the sensors with the prayer times (default: found by their names, e.g. Mawaqit's). */
+  prayer_entities?: string[];
   /** Accent colour for the neon look and the card's chips ("#rrggbb"); leave out for the stock cyan. */
   accent?: string;
   /** Energy values at the top (default true). */

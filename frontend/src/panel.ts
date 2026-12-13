@@ -111,6 +111,7 @@ export class Floorplan3dPanel extends LitElement {
     _zoomLate: { state: true },
     _zoomScope: { state: true },
     _clock: { state: true },
+    _prayers: { state: true },
     _furnish: { state: true },
     _selFurniture: { state: true },
     _selDevice: { state: true },
@@ -200,6 +201,8 @@ export class Floorplan3dPanel extends LitElement {
   /** Only the room zoomed into turns ("room") or all rooms ("all"). */
   private declare _zoomScope: string;
   private declare _clock: ClockPos;
+  /** Maison 3D: prayer times with the clock. */
+  private declare _prayers: "off" | "next" | "all";
   private declare _furnish: boolean;
   private declare _selFurniture: string | null;
   private declare _selDevice: string | null;
@@ -309,6 +312,8 @@ export class Floorplan3dPanel extends LitElement {
     this._zoomScope = prefs.get("zoom_scope") === "room" ? "room" : "all";
     const clock = prefs.get("clock");
     this._clock = clock === "tl" || clock === "tr" || clock === "bl" || clock === "br" ? clock : "off";
+    const prayers = prefs.get("prayers");
+    this._prayers = prayers === "next" || prayers === "all" ? prayers : "off";
     const accent = prefs.get("accent");
     this._accent = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : null;
     this._furnish = false;
@@ -1068,6 +1073,18 @@ export class Floorplan3dPanel extends LitElement {
                     </button>`,
                 )}
               </div>
+              <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_prayers")} title=${this.t("m3d_prayers")}>
+                <span class="m3d-seg-label" aria-hidden="true">🕌</span>
+                ${(["off", "next", "all"] as const).map(
+                  (p) =>
+                    html`<button aria-pressed=${this._prayers === p} @click=${() => {
+                      this._prayers = p;
+                      prefs.set("prayers", p);
+                    }}>
+                      ${this.t(`m3d_prayers_${p}`)}
+                    </button>`,
+                )}
+              </div>
               <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("markers")}>
                 ${(["none", "room", "important", "all"] as MarkerMode[]).map(
                   (m) =>
@@ -1566,6 +1583,7 @@ export class Floorplan3dPanel extends LitElement {
           .zoomLate=${this._zoomLate}
           .zoomScope=${this._zoomScope}
           .clock=${this._clock}
+          .prayers=${this._prayers}
           .accent=${this._accent}
           ?furnish=${this._furnish && !tt}
           .selectedFurniture=${this._selFurniture}

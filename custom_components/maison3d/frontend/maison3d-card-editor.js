@@ -342,6 +342,7 @@ var I=globalThis,D=I.ShadowRoot&&(I.ShadyCSS===void 0||I.ShadyCSS.nativeShadow)&
               </label>
               <p class="hint">${this.t("zoom_style_hint")}</p>`:u}
         ${this.select("clock","clock",[["off","clock_off"],["tl","clock_tl"],["tr","clock_tr"],["bl","clock_bl"],["br","clock_br"]],e.clock??"off")}
+        ${this.select("prayers","m3d_prayers",[["off","m3d_prayers_off"],["next","m3d_prayers_next"],["all","m3d_prayers_all"]],e.prayers??"off")}
         <label class="field"
           >${this.t("accent")}
           <input type="color" .value=${this._config.accent??"#37e0ff"} @input=${a=>this.set("accent",a.target.value)} />
