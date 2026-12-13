@@ -772,6 +772,7 @@ type SettingsTopic =
   | "locate"
   | "favorites"
   | "styles"
+  | "maison"
   | "backdrop"
   | "terrain"
   | "surroundings"
@@ -10108,6 +10109,7 @@ export class Fp3dEditor extends LitElement {
       {
         label: this.t("settings_group_look"),
         topics: [
+          topic("maison", `🏠 ${this.t("m3d_section")}`),
           topic("styles", this.t("styles_title")),
           topic("weather", this.t("settings_weather")),
           topic("favorites", this.t("favorites")),
@@ -10217,6 +10219,7 @@ export class Fp3dEditor extends LitElement {
       locate: this.t("locate"),
       favorites: this.t("favorites"),
       styles: this.t("styles_title"),
+      maison: `🏠 ${this.t("m3d_section")}`,
       backdrop: this.t("backdrop"),
       terrain: this.t("terrain"),
       surroundings: this.t("surround"),
@@ -10246,7 +10249,9 @@ export class Fp3dEditor extends LitElement {
                 ? this.renderVoice()
                 : topic === "favorites"
                   ? this.renderFavorites()
-                  : topic === "styles"
+                  : topic === "maison"
+                    ? this.renderMaisonSettings()
+                    : topic === "styles"
                     ? this.renderStyleSettings()
                     : topic === "backdrop"
                       ? this.renderBackdrop()
@@ -24649,7 +24654,7 @@ export class Fp3dEditor extends LitElement {
         </label>
         ${st.roof_color ? html`<button class="m3d-btn" ?disabled=${!admin} @click=${() => this.setSettings({ roof_color: null })}>${this.t("color_reset")}</button>` : nothing}
       </div>
-      ${this.renderMaisonSettings()}
+
     </div>`;
   }
 
