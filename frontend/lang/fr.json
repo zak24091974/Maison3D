@@ -2782,5 +2782,9 @@
  "m3d_shell_below_hint": "Nouvel étage sous la maison (sous-sol) avec ce contour",
  "m3d_shell_above_hint": "Nouvel étage au-dessus de la maison avec ce contour",
  "m3d_basement": "Sous-sol",
- "m3d_shell_none": "Les murs extérieurs de cet étage ne forment pas un contour fermé."
+ "m3d_shell_none": "Les murs extérieurs de cet étage ne forment pas un contour fermé.",
+ "m3d_outer_walls": "Murs extérieurs côté caméra",
+ "m3d_outer_walls_glass": "transparents (par défaut)",
+ "m3d_outer_walls_house": "pleins en vue maison, transparents dans un étage",
+ "m3d_outer_walls_solid": "toujours pleins"
 }

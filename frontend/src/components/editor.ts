@@ -24894,6 +24894,19 @@ export class Fp3dEditor extends LitElement {
                 }`
             : nothing
         }
+        <label class="m3d-field m3d-wide"
+          >${this.t("m3d_outer_walls")}<select
+            ?disabled=${!admin}
+            @change=${(e: Event) => {
+              const v = (e.target as HTMLSelectElement).value;
+              this.setSettings({ m3d_outer_walls: v === "glass" ? null : (v as "house" | "solid") });
+            }}
+          >
+            ${(["glass", "house", "solid"] as const).map(
+              (v) => html`<option value=${v} ?selected=${(st.m3d_outer_walls ?? "glass") === v}>${this.t(`m3d_outer_walls_${v}`)}</option>`,
+            )}
+          </select></label
+        >
         ${slider("m3d_below_opacity", st.below_opacity ?? 0.22, 0.05, (v) => this.setSettings({ below_opacity: v }))}
         ${slider("m3d_above_opacity", st.above_opacity ?? 0, 0, (v) => this.setSettings({ above_opacity: v > 0.02 ? v : null }))}
         <p class="m3d-sub">${this.t("m3d_opacity_hint")}</p>

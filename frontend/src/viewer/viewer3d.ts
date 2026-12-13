@@ -3766,14 +3766,18 @@ export class FloorplanViewer {
       const gap = part.lift ? apart * Math.max(ROOF_GAP, Math.min(clear, ride.floor.height + ROOF_CLEAR)) : 0;
       part.group.position.y = fv.floor.elevation + ride.y + part.base + this.roofLift() + gap;
       // the windows stay in the slope over their floor's rooms while the roof lifts away (not in the cut view)
+      // Maison 3D: with a floor under the roof chosen (the 1st floor under an attic), the attic flies away – its
+      // windows stayed with it, metres over the slope; they now keep to the floor the roof stands on
+      const sel = this.floorId ? this.floorMap.get(this.floorId) : undefined;
+      const away = !!sel && ride !== fv && ride.rank > sel.rank;
       if (part.win) {
-        part.win.position.y = fv.floor.elevation + ride.y + part.base + gap;
+        part.win.position.y = away ? fv.floor.elevation + fv.y + part.base : fv.floor.elevation + ride.y + part.base + gap;
         part.win.visible = fv.group.visible && fv.o > 0.5 && this.wallMode !== "cut";
       }
       // a dormer's cheeks: in the house view they go with the roof (lifted, gone once it has faded – a box stood in
       // the room below while the roof was lifted, #1167); in the floor view they stay as the room's walls
       if (part.cheeks) {
-        part.cheeks.position.y = house ? part.group.position.y : fv.floor.elevation + ride.y + part.base + gap;
+        part.cheeks.position.y = house ? part.group.position.y : away ? fv.floor.elevation + fv.y + part.base : fv.floor.elevation + ride.y + part.base + gap;
         // (only an attic's: over a floor with its own ceiling they stood in its rooms or floated over it, #1167 –
         // and only where they stand on the floor like walls: a dormer high up on the slope left its cheeks hanging
         // over the bed as slanting triangles once the slope around them was gone, #1315)
@@ -6596,13 +6600,16 @@ export class FloorplanViewer {
     const dx = cam.x - t.x;
     const dz = cam.z - t.z;
     const l = Math.hypot(dx, dz) || 1;
+    // Maison 3D: outer walls may stay solid (always, or in the house view only)
+    const outer = this.building?.settings.m3d_outer_walls ?? "glass";
+    const solid = outer === "solid" || (outer === "house" && this.floorId === null && this.roomId === null);
     for (const fv of this.floors) {
       // in a room, its floor's interior walls turn into glass as well
       const inRoom = this.roomId !== null && fv.floor.rooms.some((r) => r.id === this.roomId);
       const cut = this.wallMode === "cut";
       let glass = 0;
       fv.geo.buckets.forEach((normal, b) => {
-        const facing = normal ? (normal[0] * dx) / l + (normal[1] * dz) / l >= 0.25 : inRoom;
+        const facing = normal ? !solid && (normal[0] * dx) / l + (normal[1] * dz) / l >= 0.25 : inRoom;
         if (!cut && facing) glass |= 1 << b;
       });
       fv.mask.standing.value = cut ? 0 : 0xffff;
@@ -6613,7 +6620,7 @@ export class FloorplanViewer {
     if (roof) {
       let glass = 0;
       roof.cheekDirs.forEach((n, b) => {
-        if (this.wallMode !== "cut" && (n[0] * dx) / l + (n[1] * dz) / l >= 0.25) glass |= 1 << b;
+        if (this.wallMode !== "cut" && !solid && (n[0] * dx) / l + (n[1] * dz) / l >= 0.25) glass |= 1 << b;
       });
       roof.cheekMask.glass.value = glass;
     }

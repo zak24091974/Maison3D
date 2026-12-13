@@ -800,6 +800,11 @@ export interface BuildingSettings extends StylePlan {
   m3d_director_ring?: boolean | null;
   m3d_director_person?: boolean | null;
   m3d_director_back?: number | null;
+  /**
+   * Maison 3D: the outer walls facing the camera – "glass" (see-through, the default), "house" (solid in the house
+   * view, see-through once a floor or a room is chosen) or "solid" (never see-through).
+   */
+  m3d_outer_walls?: "glass" | "house" | "solid" | null;
   /** Maison 3D: the floors above the one shown stay as a ghost of this opacity instead of flying away (null/0 = they fly away). */
   above_opacity?: number | null;
   /** Own styles: built-in ones adjusted and named (listed with the others everywhere). */

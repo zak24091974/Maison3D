@@ -1585,6 +1585,10 @@ const de = {
   m3d_shell_above_hint: "Neues Geschoss oben auf dem Haus mit diesem Umriss",
   m3d_basement: "Keller",
   m3d_shell_none: "Die Außenwände dieses Geschosses bilden keinen geschlossenen Umriss.",
+  m3d_outer_walls: "Außenwände zur Kamera",
+  m3d_outer_walls_glass: "durchsichtig (Standard)",
+  m3d_outer_walls_house: "deckend in der Hausansicht, durchsichtig in einem Geschoss",
+  m3d_outer_walls_solid: "immer deckend",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3171,6 +3175,10 @@ const en: Record<keyof typeof de, string> = {
   m3d_shell_above_hint: "New floor on top of the house with this outline",
   m3d_basement: "Basement",
   m3d_shell_none: "This floor's outer walls do not form a closed outline.",
+  m3d_outer_walls: "Outer walls facing the camera",
+  m3d_outer_walls_glass: "see-through (default)",
+  m3d_outer_walls_house: "solid in the house view, see-through on a floor",
+  m3d_outer_walls_solid: "always solid",
 };
 
 export type I18nKey = Key;

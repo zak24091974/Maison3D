@@ -1220,6 +1220,10 @@ export const deEditor = {
   m3d_shell_from: "Vom Umriss eines Geschosses (Außenwände, ohne Innenwände und Räume):",
   m3d_state_colors: "Türen, Fenster und Rollläden mit Sensor: geschlossen grün, offen rot",
   m3d_shell_none: "Die Außenwände dieses Geschosses bilden keinen geschlossenen Umriss.",
+  m3d_outer_walls: "Außenwände zur Kamera",
+  m3d_outer_walls_glass: "durchsichtig (Standard)",
+  m3d_outer_walls_house: "deckend in der Hausansicht, durchsichtig in einem Geschoss",
+  m3d_outer_walls_solid: "immer deckend",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2440,6 +2444,10 @@ const enEditor: Record<EditorKey, string> = {
   m3d_shell_from: "From a floor's outline (outer walls, no inner walls or rooms):",
   m3d_state_colors: "Doors, windows and blinds with a sensor: green when shut, red when open",
   m3d_shell_none: "This floor's outer walls do not form a closed outline.",
+  m3d_outer_walls: "Outer walls facing the camera",
+  m3d_outer_walls_glass: "see-through (default)",
+  m3d_outer_walls_house: "solid in the house view, see-through on a floor",
+  m3d_outer_walls_solid: "always solid",
 };
 
 addTexts(deEditor, enEditor);
