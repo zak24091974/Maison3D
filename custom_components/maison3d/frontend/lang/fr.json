@@ -2775,5 +2775,12 @@
  "m3d_tt_next": "Événement suivant",
  "m3d_tt_speed": "Vitesse",
  "m3d_tt_readonly": "lecture seule",
- "m3d_tt_now": "Maintenant"
+ "m3d_tt_now": "Maintenant",
+ "m3d_shell_from": "À partir du contour d'un étage (murs extérieurs, sans murs intérieurs ni pièces) :",
+ "m3d_shell_below": "en dessous",
+ "m3d_shell_above": "au-dessus",
+ "m3d_shell_below_hint": "Nouvel étage sous la maison (sous-sol) avec ce contour",
+ "m3d_shell_above_hint": "Nouvel étage au-dessus de la maison avec ce contour",
+ "m3d_basement": "Sous-sol",
+ "m3d_shell_none": "Les murs extérieurs de cet étage ne forment pas un contour fermé."
 }

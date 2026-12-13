@@ -1578,6 +1578,13 @@ const de = {
   m3d_tt_speed: "Geschwindigkeit",
   m3d_tt_readonly: "nur ansehen",
   m3d_tt_now: "Jetzt",
+  m3d_shell_from: "Vom Umriss eines Geschosses (Außenwände, ohne Innenwände und Räume):",
+  m3d_shell_below: "darunter",
+  m3d_shell_above: "oben drauf",
+  m3d_shell_below_hint: "Neues Geschoss unter dem Haus (Keller) mit diesem Umriss",
+  m3d_shell_above_hint: "Neues Geschoss oben auf dem Haus mit diesem Umriss",
+  m3d_basement: "Keller",
+  m3d_shell_none: "Die Außenwände dieses Geschosses bilden keinen geschlossenen Umriss.",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3157,6 +3164,13 @@ const en: Record<keyof typeof de, string> = {
   m3d_tt_speed: "Speed",
   m3d_tt_readonly: "view only",
   m3d_tt_now: "Now",
+  m3d_shell_from: "From a floor's outline (outer walls, no inner walls or rooms):",
+  m3d_shell_below: "below",
+  m3d_shell_above: "on top",
+  m3d_shell_below_hint: "New floor under the house (basement) with this outline",
+  m3d_shell_above_hint: "New floor on top of the house with this outline",
+  m3d_basement: "Basement",
+  m3d_shell_none: "This floor's outer walls do not form a closed outline.",
 };
 
 export type I18nKey = Key;

@@ -1,6 +1,7 @@
 // 2D editor: floors, rooms (rectangles and free shapes), snapping, undo, background template.
 
 // the texts only the editor needs come with its bundle (added to the translations on load)
+import { shellFloor } from "../m3d-floors.ts";
 import { batterySensorOf, detectorsOf } from "../m3d-cameras.ts";
 import "../i18n-editor.ts";
 import { SIGN_DEFAULT } from "../neon-sign.ts";
@@ -5619,6 +5620,44 @@ export class Fp3dEditor extends LitElement {
     this.fit();
   }
 
+  /** Maison 3D: "start from the outline of …" – one row per floor with rooms, a floor under it or over the house. */
+  private renderShellChoices(close: () => void) {
+    const floors = this._doc.floors.filter((f) => f.rooms.length);
+    if (!floors.length) return nothing;
+    return html`<div class="m3d-shell">
+      <small>${this.t("m3d_shell_from")}</small>
+      ${floors.map(
+        (f) => html`<div class="m3d-shell-row">
+          <span>${f.name}</span>
+          <button class="m3d-chip" title=${this.t("m3d_shell_below_hint")} @click=${() => (close(), this.addShellFloor(f.id, true))}>⬇ ${this.t("m3d_shell_below")}</button>
+          <button class="m3d-chip" title=${this.t("m3d_shell_above_hint")} @click=${() => (close(), this.addShellFloor(f.id, false))}>⬆ ${this.t("m3d_shell_above")}</button>
+        </div>`,
+      )}
+    </div>`;
+  }
+
+  /** Maison 3D: a new floor with another floor's outer walls as its one room (no inner walls, rooms or furniture). */
+  private addShellFloor(sourceId: string, below: boolean): void {
+    const floors = this._doc.floors;
+    const lowest = Math.min(...floors.map((f) => f.elevation));
+    const name = below && lowest >= 0 ? this.t("m3d_basement") : this.t("new_floor", { n: floors.length });
+    const id = uid("floor");
+    const floor = shellFloor(this._doc, sourceId, below, id, uid("room"), name);
+    if (!floor) {
+      this._floorMenu = false;
+      alert(this.t("m3d_shell_none"));
+      return;
+    }
+    const next = structuredClone(this._doc);
+    const at = next.floors.findIndex((f) => f.elevation > floor.elevation);
+    next.floors.splice(at < 0 ? next.floors.length : at, 0, floor);
+    this.setDoc(next);
+    this._floorId = id;
+    this._roomId = floor.rooms[0].id;
+    this._floorMenu = false;
+    this.fit();
+  }
+
   /** One room tile per unplaced area of the floor's Home Assistant floor, to drag into place. */
   private addAreaRooms(floor: Floor): void {
     const areas = this.unplacedAreas(floor);
@@ -9699,10 +9738,10 @@ export class Fp3dEditor extends LitElement {
                           <button
                             role="menuitem"
                             class="m3d-menu-item"
-                            aria-expanded=${this.freeHaFloors.length ? this._floorMenu : nothing}
-                            @click=${() => (this.freeHaFloors.length ? (this._floorMenu = !this._floorMenu) : (close(), this.addFloor()))}
+                            aria-expanded=${this._floorMenu}
+                            @click=${() => (this._floorMenu = !this._floorMenu)}
                           >
-                            ${this.t("add_floor")}${this.freeHaFloors.length ? html`<span class="m3d-menu-more">${this._floorMenu ? "▾" : "▸"}</span>` : nothing}
+                            ${this.t("add_floor")}<span class="m3d-menu-more">${this._floorMenu ? "▾" : "▸"}</span>
                           </button>
                           ${
                             this._floorMenu
@@ -9714,6 +9753,7 @@ export class Fp3dEditor extends LitElement {
                                   >
                                     ${this.t("floor_empty")}
                                   </button>
+                                  ${this.renderShellChoices(close)}
                                 </div>`
                               : nothing
                           }
@@ -27851,6 +27891,30 @@ export class Fp3dEditor extends LitElement {
         height: 1px;
         margin: 4px 6px;
         background: var(--m3d-line, rgba(120, 190, 255, 0.22));
+      }
+      .m3d-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 100%;
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .m3d-shell small {
+        opacity: 0.75;
+      }
+      .m3d-shell-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .m3d-shell-row span {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .m3d-menu-sub {
         display: flex;
