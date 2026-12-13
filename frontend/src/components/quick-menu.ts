@@ -93,7 +93,7 @@ export class Fp3dQuickMenu extends LitElement {
         ${src ? html`<img src=${src} alt=${entityName(this.hass, this.entity)} />` : html`<span class="qm-note">${stateText(this.hass, st)}</span>`}
       </button>
       <button class="qm-details qm-look" @click=${() => this.dispatchEvent(new CustomEvent("camera-look", { detail: { entity: this.entity }, bubbles: true, composed: true }))}>
-        ${this.pro ? "" : "🔒 "}${this.t("through_camera")}
+        📷 ${this.t("through_camera")}
       </button>`;
   }
 

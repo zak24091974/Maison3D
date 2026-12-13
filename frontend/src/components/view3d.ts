@@ -6538,8 +6538,8 @@ export class Fp3dView3d extends LitElement {
   private watchTrail(): void {
     clearInterval(this.trailTimer);
     this.trailTimer = undefined;
-    if (this.trail && !hasFeature("camera_cockpit"))
-      this._proHint = "camera_cockpit";
+    // Maison 3D: without NeonPlan's Pro add-on the "Trail" chip switches our own motion trail
+    if (!hasFeature("camera_cockpit") && !!this.trail !== this._m3dTrail) this.m3dToggleTrail();
     // time travel brings its own rows (see trailNow)
     if (!this.trail || !hasFeature("camera_cockpit") || this.replay) {
       this.trailRows = {};
@@ -7772,13 +7772,13 @@ export class Fp3dView3d extends LitElement {
   }
 
   /** Maison 3D: every placed camera's still, refreshed every 5 s; a tap looks through it. */
-  private renderM3dWall() {
-    if (!this._m3dWall || !this.hass) return nothing;
+  private renderM3dWall(shown = this._m3dWall, onClose?: () => void) {
+    if (!shown || !this.hass) return nothing;
     const cams = placedCameras(this.building);
     const cols = Math.max(1, Math.ceil(Math.sqrt(cams.length)));
     const hass = this.hass;
     return html`<div
-        class="m3d-wall"
+        class="m3dw-wall"
         style="grid-template-columns:repeat(${cols}, 1fr)"
       >
         ${cams.map(({ p, floor }) => {
@@ -7788,9 +7788,10 @@ export class Fp3dView3d extends LitElement {
             (d) => hass.states[d.id]?.state === "on",
           );
           return html`<figure
-            class=${motion ? "m3d-wall-motion" : ""}
+            class=${motion ? "m3dw-wall-motion" : ""}
             @click=${() => {
-              this.m3dToggleWall();
+              if (onClose) onClose();
+              else this.m3dToggleWall();
               this.m3dLookThrough(p, floor);
             }}
           >
@@ -7801,7 +7802,7 @@ export class Fp3dView3d extends LitElement {
           </figure>`;
         })}
       </div>
-      <button class="m3d-wall-close" @click=${() => this.m3dToggleWall()}>
+      <button class="m3dw-wall-close" @click=${() => (onClose ? onClose() : this.m3dToggleWall())}>
         ✕
       </button>`;
   }
@@ -7906,7 +7907,8 @@ export class Fp3dView3d extends LitElement {
 
   /** Maison 3D: the camera button, its list, and the live picture while looking through. */
   private renderM3dCameras() {
-    if (!this.m3dCameras || !this.hass) return nothing;
+    // a look started from a room panel or a device menu shows its bar even with our camera button off
+    if (!this.hass || (!this.m3dCameras && !this._m3dLook)) return nothing;
     const cams = placedCameras(this.building);
     if (!cams.length) return nothing;
     const name = (id: string) =>
@@ -7955,7 +7957,7 @@ export class Fp3dView3d extends LitElement {
       }
       ${look && !src && look.ready ? html`<div class="m3d-look-bar"><b>📷 ${name(look.entity)}</b><button @click=${() => this.m3dLookBack()}>${translate(this.hass, "m3d_look_back")}</button></div>` : nothing}
       ${
-        look
+        look || !this.m3dCameras
           ? nothing
           : html`<button
                 class="m3d-cam-btn"
@@ -10746,8 +10748,11 @@ export class Fp3dView3d extends LitElement {
     const b = this.building;
     if (!v || !b || this.ro) return;
     if (!hasFeature("camera_cockpit")) {
+      // Maison 3D: without NeonPlan's Pro add-on the button looks through the camera our own way
       this._menu = null;
-      this._proHint = "camera_cockpit";
+      const floor = b.floors.find((f) => f.placements.some((p) => p.entity_id === entityId));
+      const p = floor?.placements.find((q) => q.entity_id === entityId);
+      if (floor && p) this.m3dLookThrough(p, floor);
       return;
     }
     const floorId = b.floors.find((f) =>
@@ -10854,17 +10859,8 @@ export class Fp3dView3d extends LitElement {
         new CustomEvent("camera-wall-close", { bubbles: true, composed: true }),
       );
     };
-    if (!hasFeature("camera_cockpit")) {
-      return html`<div class="m3d-wall">
-        <div class="m3d-wall-head">
-          <span>${translate(hass, "camera_wall_title")}</span
-          ><button class="m3d-chip" @click=${close}>✕</button>
-        </div>
-        <p class="m3d-wall-pro">
-          🔒 ${translate(hass, "pro_feature_camera_cockpit")}
-        </p>
-      </div>`;
-    }
+    // Maison 3D: without NeonPlan's Pro add-on, our own camera wall
+    if (!hasFeature("camera_cockpit")) return this.renderM3dWall(true, close);
     const cameras = [
       ...new Set(
         this.building.floors
@@ -14628,7 +14624,7 @@ export class Fp3dView3d extends LitElement {
         color: var(--m3d-tone);
         font-weight: 700;
       }
-      .m3d-wall {
+      .m3dw-wall {
         position: absolute;
         inset: 8px;
         z-index: 9;
@@ -14639,7 +14635,7 @@ export class Fp3dView3d extends LitElement {
         background: rgba(4, 10, 16, 0.92);
         overflow: auto;
       }
-      .m3d-wall figure {
+      .m3dw-wall figure {
         position: relative;
         margin: 0;
         border-radius: 10px;
@@ -14648,16 +14644,16 @@ export class Fp3dView3d extends LitElement {
         cursor: pointer;
         min-height: 120px;
       }
-      .m3d-wall figure.m3d-wall-motion {
+      .m3dw-wall figure.m3dw-wall-motion {
         outline: 3px solid #cc5446;
       }
-      .m3d-wall img {
+      .m3dw-wall img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
       }
-      .m3d-wall figcaption {
+      .m3dw-wall figcaption {
         position: absolute;
         left: 8px;
         bottom: 6px;
@@ -14667,7 +14663,7 @@ export class Fp3dView3d extends LitElement {
         color: #fff;
         font-size: 13px;
       }
-      .m3d-wall-close {
+      .m3dw-wall-close {
         position: absolute;
         top: 14px;
         right: 16px;

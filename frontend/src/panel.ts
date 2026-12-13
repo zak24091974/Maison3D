@@ -2532,7 +2532,7 @@ export class Floorplan3dPanel extends LitElement {
                                 prefs.set("trail", this._trail ? "1" : "0");
                               }}
                             >
-                              ${hasFeature("camera_cockpit") ? "" : "🔒 "}${this.t("trail_short")}
+                              ${this.t("trail_short")}
                             </button>
                             <button
                               class="m3d-chip"
@@ -2540,7 +2540,7 @@ export class Floorplan3dPanel extends LitElement {
                               title=${this.t("camera_wall_hint")}
                               @click=${() => (this._cameraWall = !this._cameraWall)}
                             >
-                              ${hasFeature("camera_cockpit") ? "" : "🔒 "}${this.t("cameras_short")}
+                              ${this.t("cameras_short")}
                             </button>
                             <button
                               class="m3d-chip"
