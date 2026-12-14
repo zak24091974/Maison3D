@@ -23379,17 +23379,33 @@ export class Fp3dEditor extends LitElement {
         run: m.onTap,
       };
     });
-    const mine = glbs.map((m): LibraryEntry => {
+    // a model named like a lamp (lampe, applique, suspension …) is a lamp, in "Luminaires", lit by its light
+    const lampOf = (name: string): string | null =>
+      /applique|sconce|wall.?light/i.test(name)
+        ? "lamp_wall"
+        : /suspension|pendant|lustre|chandelier/i.test(name)
+          ? "lamp_pendant"
+          : /lampadaire|floor.?lamp/i.test(name)
+            ? "lamp_floor"
+            : /lampe.?de.?chevet|chevet|table.?lamp|desk.?lamp|lampe.?a.?poser/i.test(name)
+              ? "lamp_table"
+              : /\bspot/i.test(name)
+                ? "lamp_spot"
+                : /lamp|lampe|plafonnier|luminaire|ceiling.?light|light/i.test(name)
+                  ? "lamp_ceiling"
+                  : null;
+    const mine = glbs.flatMap((m): LibraryEntry[] => {
       const label = m.name.replace(/\.glb$/i, "").replace(/[_-]+/g, " ");
-      return {
-        type: `glb:${m.url}`,
-        key: `glb:${m.url}`,
+      const lampType = lampOf(m.name);
+      const entry = (lamp: string | null): LibraryEntry => ({
+        type: `glb:${lamp ?? ""}:${m.url}`,
+        key: `glb:${lamp ?? ""}:${m.url}`,
         label,
-        search: `${label} ${m.name} glb sketchup ${this.t("lib_kind_mine" as I18nKey)}`,
-        kind: "mine" as LibraryEntry["kind"],
+        search: `${label} ${m.name} glb sketchup ${this.t((lamp ? "lib_kind_lamp" : "lib_kind_mine") as I18nKey)}`,
+        kind: (lamp ? "lamp" : "mine") as LibraryEntry["kind"],
         rooms: [],
-        electric: false,
-        light: false,
+        electric: !!lamp,
+        light: !!lamp,
         outdoor: false,
         size: [0.6, 0.6, 0.6],
         pack: null,
@@ -23397,9 +23413,31 @@ export class Fp3dEditor extends LitElement {
         packRelease: 0,
         family: null,
         variant: null,
-        pic: "model3d",
-        run: () => void this.addOwnModel(m.url),
-      };
+        pic: lamp ?? "model3d",
+        run: () => void this.addOwnModel(m.url, lamp),
+      });
+      // in "Mes meubles" always; a lamp also in "Luminaires"
+      return lampType ? [entry(lampType), entry(null)] : [entry(null)];
+    });
+    // "my lamp (GLB)": a ceiling light to give an own model to, in "Luminaires"
+    mine.push({
+      type: "glb:lamp-new",
+      key: "glb:lamp-new",
+      label: this.t("m3d_lib_own_lamp"),
+      search: `${this.t("m3d_lib_own_lamp")} glb sketchup ${this.t("lib_kind_lamp" as I18nKey)}`,
+      kind: "lamp" as LibraryEntry["kind"],
+      rooms: [],
+      electric: true,
+      light: true,
+      outdoor: false,
+      size: [0.4, 0.4, 0.3],
+      pack: null,
+      packLabel: "GLB",
+      packRelease: 0,
+      family: null,
+      variant: null,
+      pic: "lamp_ceiling",
+      run: () => this.addFurniture("lamp_ceiling"),
     });
     const entries = own.concat(mine).concat(
       buildIndex({
@@ -23418,19 +23456,18 @@ export class Fp3dEditor extends LitElement {
   }
 
   /** Maison 3D: places an uploaded model (GLB) in the room shown, at its real size. */
-  private async addOwnModel(url: string): Promise<void> {
-    this.addFurniture("model3d");
+  private async addOwnModel(url: string, lamp: string | null = null): Promise<void> {
+    this.addFurniture(lamp ?? "model3d");
     const id = this._furnitureId;
     if (!id) return;
     this.updateFurniture({ model: url });
     const mod = await load3d();
     const check = await mod.checkModel(url);
-    if (check.ok && check.size && this._furnitureId === id)
-      this.updateFurniture({
-        w: Math.round(check.size[0] * 100) / 100,
-        d: Math.round(check.size[1] * 100) / 100,
-        h: Math.round(check.size[2] * 100) / 100,
-      });
+    if (check.ok && check.size && this._furnitureId === id) {
+      const r = (v: number) => Math.round(v * 100) / 100;
+      // a pendant keeps its drop (its height under the ceiling); the others take the model's height
+      this.updateFurniture(lamp === "lamp_pendant" ? { w: r(check.size[0]), d: r(check.size[1]) } : { w: r(check.size[0]), d: r(check.size[1]), h: r(check.size[2]) });
+    }
   }
 
   /** A card's picture: drawn by the 3D bundle like the hover preview, smaller. */

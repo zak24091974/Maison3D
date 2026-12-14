@@ -1346,6 +1346,7 @@ export const deEditor = {
   m3d_lit_ends: "oben und unten",
   m3d_lit_all: "alles",
   m3d_make_lamp: "Ist eine Leuchte (mit einem Licht verbinden)",
+  m3d_lib_own_lamp: "Eigene Leuchte (GLB) …",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2692,6 +2693,7 @@ const enEditor: Record<EditorKey, string> = {
   m3d_lit_ends: "top and bottom",
   m3d_lit_all: "all of it",
   m3d_make_lamp: "It is a lamp (link it to a light)",
+  m3d_lib_own_lamp: "My own lamp (GLB) …",
 };
 
 addTexts(deEditor, enEditor);
