@@ -1,6 +1,7 @@
 // 2D editor: floors, rooms (rectangles and free shapes), snapping, undo, background template.
 
 // the texts only the editor needs come with its bundle (added to the translations on load)
+import { printPlan } from "../m3d-print.ts";
 import { FLOOR_PRESETS, shellFloor, WALL_TILE_PRESETS } from "../m3d-floors.ts";
 import { batterySensorOf, detectorsOf } from "../m3d-cameras.ts";
 import "../i18n-editor.ts";
@@ -24621,6 +24622,9 @@ export class Fp3dEditor extends LitElement {
       <div class="m3d-actions">
         <button class="m3d-btn" @click=${() => this.exportPlan(false)}>
           ${this.t("backup_export")}
+        </button>
+        <button class="m3d-btn" title=${this.t("m3d_print_hint")} @click=${() => printPlan(this._doc, this.t("m3d_print_title"), { door: this.t("opening_door"), window: this.t("opening_window"), area: "m²" })}>
+          🖨 ${this.t("m3d_print")}
         </button>
         <button
           class="m3d-btn"

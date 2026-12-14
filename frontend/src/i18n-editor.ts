@@ -1320,6 +1320,9 @@ export const deEditor = {
   m3d_car_closed: "alles zu",
   m3d_car_actions: "Tasten des Autobildschirms",
   m3d_car_hint: "Autobildschirm: das Panel mit …/maison3d?car=1 öffnen (2D-Plan, große Tasten, wenig Grafiklast).",
+  m3d_print: "Bemaßter Plan (PDF)",
+  m3d_print_title: "Grundriss",
+  m3d_print_hint: "Eine Seite je Geschoss mit Maßen; im Druckdialog „Als PDF speichern“.",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2640,6 +2643,9 @@ const enEditor: Record<EditorKey, string> = {
   m3d_car_closed: "all shut",
   m3d_car_actions: "Car screen buttons",
   m3d_car_hint: "Car screen: open the panel at …/maison3d?car=1 (2D plan, big buttons, light on graphics).",
+  m3d_print: "Dimensioned plan (PDF)",
+  m3d_print_title: "Floor plan",
+  m3d_print_hint: "One page per floor with dimensions; choose “Save as PDF” in the print dialog.",
 };
 
 addTexts(deEditor, enEditor);

@@ -2892,5 +2892,8 @@
  "m3d_car_open": "{n} ouvert(s)",
  "m3d_car_closed": "tout est fermé",
  "m3d_car_actions": "Boutons de l'écran voiture",
- "m3d_car_hint": "Écran voiture : ouvrir le panneau à l'adresse …/maison3d?car=1 (plan 2D, gros boutons, léger pour l'autoradio)."
+ "m3d_car_hint": "Écran voiture : ouvrir le panneau à l'adresse …/maison3d?car=1 (plan 2D, gros boutons, léger pour l'autoradio).",
+ "m3d_print": "Plan coté (PDF)",
+ "m3d_print_title": "Plan",
+ "m3d_print_hint": "Une page par étage avec les cotes ; choisir « Enregistrer en PDF » dans la fenêtre d'impression."
 }
