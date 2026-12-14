@@ -110,6 +110,8 @@ export interface CardConfig {
   m3d_cameras?: boolean;
   /** Maison 3D: this card is the director's screen (doorbell, person) – needs m3d_cameras. */
   m3d_director?: boolean;
+  /** Maison 3D: start on the flat house map (rooms, device buttons) instead of the 3D view. */
+  m3d_map?: boolean;
   /** Maison 3D: minutes without a touch before the card tours the rooms (screensaver; 0/none: never). */
   m3d_tour?: number;
   /** Accent colour for the neon look and the card's chips ("#rrggbb"); leave out for the stock cyan. */

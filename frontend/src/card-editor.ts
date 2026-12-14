@@ -402,7 +402,8 @@ export class Floorplan3dCardEditor extends LitElement {
       | "room_bar_favorites"
       | "m3d_weather"
       | "m3d_cameras"
-      | "m3d_director",
+      | "m3d_director"
+      | "m3d_map",
     label: I18nKey,
     hint?: I18nKey,
   ) {
@@ -1272,7 +1273,7 @@ export class Floorplan3dCardEditor extends LitElement {
           )}
           ${this.toggle("m3d_weather", "m3d_weather")}
           ${this.toggle("m3d_cameras", "m3d_cameras")}
-          ${this.toggle("m3d_director", "m3d_director")}
+          ${this.toggle("m3d_director", "m3d_director")} ${this.toggle("m3d_map", "m3d_map")}
           <label class="field"
             >${this.t("accent")}
             <input

@@ -763,6 +763,7 @@ export class Floorplan3dCard extends LitElement {
                 .m3dCameras=${this._config?.m3d_cameras ?? false}
                 .m3dDirector=${this._config?.m3d_director ?? false}
                 .m3dTour=${this._config?.m3d_tour ?? 0}
+                .m3dMapStart=${this._config?.m3d_map ?? false}
                 .accent=${this._config?.accent ?? null}
                 .showEnergy=${this._config?.energy ?? true}
                 .flows=${this._config?.flows ?? null}

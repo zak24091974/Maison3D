@@ -1,5 +1,6 @@
 // Lit wrapper around the lazily loaded 3D viewer.
 
+import "./m3d-map.ts";
 import {
   batteryLevel,
   batterySensorOf,
@@ -708,6 +709,8 @@ export class Fp3dView3d extends LitElement {
     m3dDirector: { attribute: false },
     m3dTour: { attribute: false },
     m3dCar: { attribute: false },
+    m3dMapStart: { attribute: false },
+    _m3dMap: { state: true },
     _m3dCarList: { state: true },
     _m3dTrail: { state: true },
     _m3dFlat: { state: true },
@@ -907,6 +910,10 @@ export class Fp3dView3d extends LitElement {
   declare m3dTour: number | null;
   /** Maison 3D: the car screen – the 2D plan, a bar with the time, the weather, what stands open and big buttons. */
   declare m3dCar: boolean;
+  /** Maison 3D: start on the house map (panel ?map=1, card option m3d_map). */
+  declare m3dMapStart: boolean;
+  declare private _m3dMap: boolean;
+  private m3dMapStarted = false;
   declare private _m3dCarList: boolean;
   private m3dIdleTimer: ReturnType<typeof setTimeout> | undefined;
   private m3dTourTimer: ReturnType<typeof setTimeout> | undefined;
@@ -1340,6 +1347,8 @@ export class Fp3dView3d extends LitElement {
     this.m3dDirector = null;
     this.m3dTour = null;
     this.m3dCar = false;
+    this.m3dMapStart = false;
+    this._m3dMap = false;
     this._m3dCarList = false;
     this._m3dTrail = false;
     this._m3dFlat = false;
@@ -1794,6 +1803,10 @@ export class Fp3dView3d extends LitElement {
       this.m3dRunningNow = running;
     }
     if (changed.has("m3dTour")) this.m3dWake();
+    if (this.m3dMapStart && !this.m3dMapStarted) {
+      this.m3dMapStarted = true;
+      this._m3dMap = true;
+    }
     // the car screen starts in the 2D plan
     if (this.m3dCar && this.viewer && !this._m3dFlat && !this.m3dCarStarted) {
       this.m3dCarStarted = true;
@@ -7802,7 +7815,16 @@ export class Fp3dView3d extends LitElement {
     >
       ${this._m3dFlat ? "3D" : "2D"}
     </button>
-    <button class="m3d-flat-btn m3d-snap-btn" title=${translate(this.hass, "m3d_snapshot")} @click=${() => this.m3dSnapshot()}>📸</button>`;
+    <button class="m3d-flat-btn m3d-snap-btn" title=${translate(this.hass, "m3d_snapshot")} @click=${() => this.m3dSnapshot()}>📸</button>
+    <button class="m3d-flat-btn m3d-map-btn" title=${translate(this.hass, "m3d_map")} @click=${() => (this._m3dMap = true)}>🗺</button>
+    ${
+      this._m3dMap
+        ? html`<div class="m3d-map-layer">
+            <m3d-map .hass=${this.hass} .building=${this.building} .floorId=${this.floorId}></m3d-map>
+            <button class="m3d-map-close" title=${translate(this.hass, "m3d_flat_off")} @click=${() => (this._m3dMap = false)}>3D</button>
+          </div>`
+        : nothing
+    }`;
   }
 
   /** Maison 3D: saves a high-definition picture of the view (3D or 2D plan). */
@@ -13089,6 +13111,28 @@ export class Fp3dView3d extends LitElement {
         font: inherit;
         font-weight: 800;
         font-size: 14px;
+        cursor: pointer;
+      }
+      .m3d-map-btn {
+        bottom: calc(262px + var(--m3d-bottom-inset, 0px));
+        font-size: 17px;
+      }
+      .m3d-map-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 11;
+      }
+      .m3d-map-close {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        border: 0;
+        border-radius: 12px;
+        padding: 8px 14px;
+        background: #36d6ff;
+        color: #00222c;
+        font: inherit;
+        font-weight: 800;
         cursor: pointer;
       }
       .m3d-snap-btn {

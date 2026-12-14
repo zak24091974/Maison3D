@@ -553,7 +553,7 @@ var I=globalThis,D=I.ShadowRoot&&(I.ShadyCSS===void 0||I.ShadyCSS.nativeShadow)&
           ${this.select("prayers","m3d_prayers",[["off","m3d_prayers_off"],["next","m3d_prayers_next"],["all","m3d_prayers_all"]],e.prayers??"off")}
           ${this.toggle("m3d_weather","m3d_weather")}
           ${this.toggle("m3d_cameras","m3d_cameras")}
-          ${this.toggle("m3d_director","m3d_director")}
+          ${this.toggle("m3d_director","m3d_director")} ${this.toggle("m3d_map","m3d_map")}
           <label class="field"
             >${this.t("accent")}
             <input

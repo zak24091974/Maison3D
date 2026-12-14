@@ -1723,6 +1723,8 @@ const de = {
   m3d_make_lamp: "Ist eine Leuchte (mit einem Licht verbinden)",
   m3d_lib_own_lamp: "Eigene Leuchte (GLB) …",
   m3d_car_running: "{n} in Betrieb",
+  m3d_map: "Hauskarte",
+  m3d_map_empty: "Noch keine Räume gezeichnet.",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3447,6 +3449,8 @@ const en: Record<keyof typeof de, string> = {
   m3d_make_lamp: "It is a lamp (link it to a light)",
   m3d_lib_own_lamp: "My own lamp (GLB) …",
   m3d_car_running: "{n} running",
+  m3d_map: "House map",
+  m3d_map_empty: "No rooms drawn yet.",
 };
 
 export type I18nKey = Key;

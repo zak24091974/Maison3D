@@ -2281,6 +2281,7 @@ export class Floorplan3dPanel extends LitElement {
           .m3dCameras=${this._m3dCameras}
           .m3dDirector=${this._m3dDirector}
           .m3dCar=${this._m3dCar}
+          .m3dMapStart=${new URLSearchParams(location.search).has("map")}
           .m3dTour=${this._m3dTour}
           .accent=${this._accent}
           ?furnish=${this._furnish && !tt}
