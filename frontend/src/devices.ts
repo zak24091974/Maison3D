@@ -806,7 +806,7 @@ export function openingEntities(hass: HomeAssistant, floors: readonly Floor[]): 
       tiltInvert: !!o.tilt_invert,
       shut: !!o.shut,
       ...(o.contact_invert ? { contactInvert: true } : {}),
-      curtain: o.m3d_curtain?.entity && o.m3d_curtain.entity !== "none" ? o.m3d_curtain.entity : null,
+      ...(o.m3d_curtain?.entity && o.m3d_curtain.entity !== "none" ? { curtain: o.m3d_curtain.entity } : {}),
     };
   };
   for (const floor of floors) {
