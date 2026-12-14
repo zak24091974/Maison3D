@@ -706,6 +706,7 @@ export class Fp3dView3d extends LitElement {
     _m3dCamMenu: { state: true },
     _m3dFlash: { state: true },
     m3dDirector: { attribute: false },
+    m3dTour: { attribute: false },
     _m3dTrail: { state: true },
     _m3dFlat: { state: true },
     _m3dWall: { state: true },
@@ -900,6 +901,11 @@ export class Fp3dView3d extends LitElement {
   declare private _m3dFlash: boolean;
   /** Maison 3D director on this screen: flies to the camera when the doorbell rings or a person is seen. */
   declare m3dDirector: boolean | null;
+  /** Maison 3D: after this many minutes without a touch the view tours the rooms (0/null: never). */
+  declare m3dTour: number | null;
+  private m3dIdleTimer: ReturnType<typeof setTimeout> | undefined;
+  private m3dTourTimer: ReturnType<typeof setTimeout> | undefined;
+  private m3dTouring = false;
   declare private _m3dTrail: boolean;
   /** Maison 3D: the 2D view (straight from above) is on. */
   declare private _m3dFlat: boolean;
@@ -1327,6 +1333,7 @@ export class Fp3dView3d extends LitElement {
     this._m3dCamMenu = false;
     this._m3dFlash = false;
     this.m3dDirector = null;
+    this.m3dTour = null;
     this._m3dTrail = false;
     this._m3dFlat = false;
     this._m3dWall = false;
@@ -1435,6 +1442,7 @@ export class Fp3dView3d extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    for (const ev of ["pointerdown", "wheel", "keydown"]) this.addEventListener(ev, this.m3dWake, { passive: true });
     this.listenReplay();
     // the opt-in reports sample the frame rate the viewer measures for its stats anyway
     this.unwatchDiag = watchDiagnostics((on) =>
@@ -1527,6 +1535,9 @@ export class Fp3dView3d extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    for (const ev of ["pointerdown", "wheel", "keydown"]) this.removeEventListener(ev, this.m3dWake);
+    clearTimeout(this.m3dIdleTimer);
+    clearTimeout(this.m3dTourTimer);
     this.watchWinter(false);
     document.removeEventListener("visibilitychange", this.onVisible);
     this.stopWalk();
@@ -1749,6 +1760,7 @@ export class Fp3dView3d extends LitElement {
     )
       this.m3dSyncWeather();
     if (changed.has("hass") && this.m3dCameras) this.m3dDirect();
+    if (changed.has("m3dTour")) this.m3dWake();
     if (changed.has("m3dCameras") && changed.get("m3dCameras") !== undefined)
       this.syncDevices(true);
     if (changed.has("_menu") && this._menu && !changed.get("_menu")) {
@@ -7630,6 +7642,34 @@ export class Fp3dView3d extends LitElement {
     </div>`;
   }
 
+  /** Maison 3D: a touch ends the tour and starts the wait for the next one again. */
+  private m3dWake = (): void => {
+    clearTimeout(this.m3dIdleTimer);
+    clearTimeout(this.m3dTourTimer);
+    if (this.m3dTouring) {
+      this.m3dTouring = false;
+      this.fire("floor-tap", { floorId: null });
+    }
+    const min = this.m3dTour ?? 0;
+    if (min > 0) this.m3dIdleTimer = setTimeout(() => this.m3dTourStep(0), min * 60_000);
+  };
+
+  /** Maison 3D: the tour – every room in turn, a few seconds each, then the whole house, and again. */
+  private m3dTourStep(i: number): void {
+    const b = this.building;
+    if (!b || this._m3dLook || this._walk) return this.m3dWake();
+    const rooms = b.floors.flatMap((f) => f.rooms.filter((r) => r.points.length >= 3).map((r) => ({ floorId: f.id, roomId: r.id })));
+    if (!rooms.length) return;
+    this.m3dTouring = true;
+    if (i >= rooms.length) {
+      this.fire("floor-tap", { floorId: null });
+      this.m3dTourTimer = setTimeout(() => this.m3dTourStep(0), 15_000);
+      return;
+    }
+    this.fire("room-tap", rooms[i]);
+    this.m3dTourTimer = setTimeout(() => this.m3dTourStep(i + 1), 9_000);
+  }
+
   /** Maison 3D: the 2D / 3D switch (bottom right, above the cameras' button). */
   private renderM3dFlat() {
     if (!this.viewer || this._m3dLook) return nothing;
@@ -7640,7 +7680,21 @@ export class Fp3dView3d extends LitElement {
       @click=${() => this.m3dToggleFlat()}
     >
       ${this._m3dFlat ? "3D" : "2D"}
-    </button>`;
+    </button>
+    <button class="m3d-flat-btn m3d-snap-btn" title=${translate(this.hass, "m3d_snapshot")} @click=${() => this.m3dSnapshot()}>📸</button>`;
+  }
+
+  /** Maison 3D: saves a high-definition picture of the view (3D or 2D plan). */
+  private m3dSnapshot(): void {
+    const url = this.viewer?.m3dSnapshot(3);
+    if (!url) return;
+    const a = document.createElement("a");
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+    a.href = url;
+    a.download = `maison3d-${this._m3dFlat ? "plan" : "vue"}-${stamp}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
 
   private m3dToggleFlat(): void {
@@ -12839,6 +12893,10 @@ export class Fp3dView3d extends LitElement {
         font-weight: 800;
         font-size: 14px;
         cursor: pointer;
+      }
+      .m3d-snap-btn {
+        bottom: calc(214px + var(--m3d-bottom-inset, 0px));
+        font-size: 17px;
       }
       .m3d-flat-btn[aria-pressed="true"] {
         background: #36d6ff;

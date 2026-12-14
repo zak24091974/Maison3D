@@ -6473,6 +6473,21 @@ export class FloorplanViewer {
     this.invalidate();
   }
 
+  /**
+   * Maison 3D: a picture of the view now, `scale` times the screen's pixels (a poster, a plan for a tradesman) – PNG
+   * data URL. The canvas is drawn once at that size and given back its own.
+   */
+  m3dSnapshot(scale = 3): string {
+    const r = this.renderer;
+    const ratio = r.getPixelRatio();
+    r.setPixelRatio(Math.min(4, (window.devicePixelRatio || 1) * scale));
+    r.render(this.scene, this.camera);
+    const url = r.domElement.toDataURL("image/png");
+    r.setPixelRatio(ratio);
+    this.invalidate();
+    return url;
+  }
+
   /** Maison 3D: whether the 2D view is on. */
   get m3dIsFlat(): boolean {
     return this.m3dFlatState !== null;

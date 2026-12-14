@@ -81,7 +81,7 @@ export interface CardConfig {
    */
   device_actions?: Record<string, DeviceActions>;
   /** Heatmap of the rooms: none | temperature | humidity | co2 | values (the numbers at the room names). */
-  heatmap?: "none" | "temperature" | "humidity" | "co2" | "pm25" | "values";
+  heatmap?: "none" | "temperature" | "humidity" | "co2" | "pm25" | "power" | "values";
   /**
    * The style: a style id (neon, blueprint, day, focus, synth, cozy, evening, winter, model, pastel, warm), "auto"
    * (Day while the sun is up, Neon at night) or "house" (the house's plan for day, evening and night).
@@ -110,6 +110,8 @@ export interface CardConfig {
   m3d_cameras?: boolean;
   /** Maison 3D: this card is the director's screen (doorbell, person) – needs m3d_cameras. */
   m3d_director?: boolean;
+  /** Maison 3D: minutes without a touch before the card tours the rooms (screensaver; 0/none: never). */
+  m3d_tour?: number;
   /** Accent colour for the neon look and the card's chips ("#rrggbb"); leave out for the stock cyan. */
   accent?: string;
   /** Energy values at the top (default true). */
@@ -197,6 +199,7 @@ export const CARD_CONTROLS = [
   "humidity",
   "co2",
   "pm25",
+  "power",
 ] as const;
 export type CardControl = (typeof CARD_CONTROLS)[number];
 

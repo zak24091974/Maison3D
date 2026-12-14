@@ -159,6 +159,7 @@ export class Floorplan3dPanel extends LitElement {
     _m3dTT: { state: true },
     _m3dTTHass: { state: true },
     _m3dDirector: { state: true },
+    _m3dTour: { state: true },
     _furnish: { state: true },
     _selFurniture: { state: true },
     _selDevice: { state: true },
@@ -262,6 +263,8 @@ export class Floorplan3dPanel extends LitElement {
   declare private _m3dTT: boolean;
   declare private _m3dTTHass: HomeAssistant | null;
   declare private _m3dDirector: boolean;
+  /** Maison 3D: minutes without a touch before the rooms tour (0: off), per screen. */
+  declare private _m3dTour: number;
   declare private _furnish: boolean;
   declare private _selFurniture: string | null;
   declare private _selDevice: string | null;
@@ -377,6 +380,7 @@ export class Floorplan3dPanel extends LitElement {
       heat === "humidity" ||
       heat === "co2" ||
       heat === "pm25" ||
+      heat === "power" ||
       heat === "values"
         ? heat
         : "none";
@@ -401,6 +405,7 @@ export class Floorplan3dPanel extends LitElement {
     this._m3dTT = false;
     this._m3dTTHass = null;
     this._m3dDirector = prefs.get("m3d_director") === "on";
+    this._m3dTour = Number(prefs.get("m3d_tour") ?? 0) || 0;
     const accent = prefs.get("accent");
     this._accent = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : null;
     this._furnish = false;
@@ -1535,6 +1540,17 @@ export class Floorplan3dPanel extends LitElement {
                             >
                               🎬 ${this.t("m3d_director")}
                             </button>
+                            <button
+                              aria-pressed=${this._m3dTour > 0}
+                              title=${this.t("m3d_tour_hint")}
+                              @click=${() => {
+                                // off → after 2 min → after 5 min → off
+                                this._m3dTour = this._m3dTour === 0 ? 2 : this._m3dTour === 2 ? 5 : 0;
+                                prefs.set("m3d_tour", String(this._m3dTour));
+                              }}
+                            >
+                              🎞 ${this.t("m3d_tour")}${this._m3dTour ? ` · ${this._m3dTour} min` : ""}
+                            </button>
                           </div>
                           <div
                             class="m3d-seg m3d-quality"
@@ -2258,6 +2274,7 @@ export class Floorplan3dPanel extends LitElement {
           .m3dWeather=${this._m3dWeather}
           .m3dCameras=${this._m3dCameras}
           .m3dDirector=${this._m3dDirector}
+          .m3dTour=${this._m3dTour}
           .accent=${this._accent}
           ?furnish=${this._furnish && !tt}
           .selectedFurniture=${this._selFurniture}
@@ -2523,6 +2540,7 @@ export class Floorplan3dPanel extends LitElement {
                                   "humidity",
                                   "co2",
                                   "pm25",
+                                  "power",
                                   "values",
                                 ] as HeatMode[]
                               ).map(

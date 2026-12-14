@@ -1662,6 +1662,14 @@ const de = {
   m3d_stair_rail_color: "Geländer",
   m3d_stair_model: "Eigenes Treppenmodell (GLB)",
   m3d_stair_hint: "Größe = Grundfläche; die Treppe steigt von vorn nach hinten, Spiegeln dreht die Richtung. Die Deckenöffnung folgt der Grundfläche.",
+  m3d_tour: "Rundgang",
+  m3d_tour_hint: "Nach einigen Minuten ohne Berührung zeigt der Bildschirm einen Raum nach dem anderen (Bildschirmschoner); eine Berührung beendet ihn.",
+  m3d_snapshot: "Bild in hoher Auflösung speichern",
+  heat_power: "Verbrauch (W)",
+  heat_short_power: "Watt",
+  heat_short_pm25: "PM2.5",
+  card_control_power: "Verbrauch",
+  card_control_pm25: "Feinstaub",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3325,6 +3333,14 @@ const en: Record<keyof typeof de, string> = {
   m3d_stair_rail_color: "Railing",
   m3d_stair_model: "Own stair model (GLB)",
   m3d_stair_hint: "Size = footprint; the stair rises from the front to the back, mirroring turns it. The ceiling opening follows the footprint.",
+  m3d_tour: "Tour",
+  m3d_tour_hint: "After a few minutes without a touch the screen shows one room after another (screensaver); a touch ends it.",
+  m3d_snapshot: "Save a high-definition picture",
+  heat_power: "Power use (W)",
+  heat_short_power: "Watts",
+  heat_short_pm25: "PM2.5",
+  card_control_power: "Power use",
+  card_control_pm25: "Fine particles",
 };
 
 export type I18nKey = Key;

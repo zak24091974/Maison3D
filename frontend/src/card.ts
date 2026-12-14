@@ -664,7 +664,7 @@ export class Floorplan3dCard extends LitElement {
     const shows = (x: CardControl) =>
       c?.controls === true ||
       (Array.isArray(c?.controls) && c.controls.includes(x));
-    const heats = (["temperature", "humidity", "co2", "pm25"] as const).filter(
+    const heats = (["temperature", "humidity", "co2", "pm25", "power"] as const).filter(
       (m) => shows(m),
     );
     const walls = this._walls ?? c?.walls ?? "auto";
@@ -762,6 +762,7 @@ export class Floorplan3dCard extends LitElement {
                 .m3dWeatherEntity=${this._config?.weather_entity ?? null}
                 .m3dCameras=${this._config?.m3d_cameras ?? false}
                 .m3dDirector=${this._config?.m3d_director ?? false}
+                .m3dTour=${this._config?.m3d_tour ?? 0}
                 .accent=${this._config?.accent ?? null}
                 .showEnergy=${this._config?.energy ?? true}
                 .flows=${this._config?.flows ?? null}

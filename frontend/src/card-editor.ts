@@ -1348,6 +1348,7 @@ export class Floorplan3dCardEditor extends LitElement {
               ["humidity", "heat_humidity"],
               ["co2", "heat_co2"],
               ["pm25", "heat_pm25"],
+              ["power", "heat_power"],
               ["values", "heat_values"],
             ],
             v.heatmap,

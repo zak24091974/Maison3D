@@ -23311,7 +23311,10 @@ export class Fp3dEditor extends LitElement {
         : [];
     // a module's entries come first in their section; a tap on one runs the module
     const mods = this.hass ? moduleLibraryEntries(this.editorHost()) : [];
-    const key = `${lang}|${libPacksVersion()}|${this.packs?.length ?? 0}|${extra.length}|${this.libPreviews?.items.length ?? 0}|${mods.map((m) => m.label + m.picture)}`;
+    // Maison 3D: every model uploaded (GLB) is a piece of "Mes meubles", placed with its real size
+    if (this.m3dModels === null) void this.loadModels();
+    const glbs = (this.m3dModels ?? []).filter((m) => m.name.toLowerCase().endsWith(".glb"));
+    const key = `${lang}|${libPacksVersion()}|${this.packs?.length ?? 0}|${extra.length}|${this.libPreviews?.items.length ?? 0}|${mods.map((m) => m.label + m.picture)}|${glbs.map((m) => m.url)}`;
     if (this.libIndex?.key === key) return this.libIndex.entries;
     const own = mods.map((m): LibraryEntry => {
       // (the picture in the key: a piece built in a module's workshop gets a new picture with every change)
@@ -23336,7 +23339,29 @@ export class Fp3dEditor extends LitElement {
         run: m.onTap,
       };
     });
-    const entries = own.concat(
+    const mine = glbs.map((m): LibraryEntry => {
+      const label = m.name.replace(/\.glb$/i, "").replace(/[_-]+/g, " ");
+      return {
+        type: `glb:${m.url}`,
+        key: `glb:${m.url}`,
+        label,
+        search: `${label} ${m.name} glb sketchup ${this.t("lib_kind_mine" as I18nKey)}`,
+        kind: "mine" as LibraryEntry["kind"],
+        rooms: [],
+        electric: false,
+        light: false,
+        outdoor: false,
+        size: [0.6, 0.6, 0.6],
+        pack: null,
+        packLabel: "GLB",
+        packRelease: 0,
+        family: null,
+        variant: null,
+        pic: "model3d",
+        run: () => void this.addOwnModel(m.url),
+      };
+    });
+    const entries = own.concat(mine).concat(
       buildIndex({
         packs: this.packs ?? [],
         basics: basicTypes(extra),
@@ -23350,6 +23375,22 @@ export class Fp3dEditor extends LitElement {
     );
     this.libIndex = { key, entries };
     return entries;
+  }
+
+  /** Maison 3D: places an uploaded model (GLB) in the room shown, at its real size. */
+  private async addOwnModel(url: string): Promise<void> {
+    this.addFurniture("model3d");
+    const id = this._furnitureId;
+    if (!id) return;
+    this.updateFurniture({ model: url });
+    const mod = await load3d();
+    const check = await mod.checkModel(url);
+    if (check.ok && check.size && this._furnitureId === id)
+      this.updateFurniture({
+        w: Math.round(check.size[0] * 100) / 100,
+        d: Math.round(check.size[1] * 100) / 100,
+        h: Math.round(check.size[2] * 100) / 100,
+      });
   }
 
   /** A card's picture: drawn by the 3D bundle like the hover preview, smaller. */

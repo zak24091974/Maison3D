@@ -2859,5 +2859,13 @@
  "m3d_stair_structure": "Structure",
  "m3d_stair_rail_color": "Garde-corps",
  "m3d_stair_model": "Modèle d'escalier perso (GLB)",
- "m3d_stair_hint": "Taille = emprise au sol ; l'escalier monte de l'avant vers l'arrière, « Miroir » inverse le sens. La trémie suit l'emprise."
+ "m3d_stair_hint": "Taille = emprise au sol ; l'escalier monte de l'avant vers l'arrière, « Miroir » inverse le sens. La trémie suit l'emprise.",
+ "m3d_tour": "Visite auto",
+ "m3d_tour_hint": "Après quelques minutes sans toucher l'écran, la vue passe de pièce en pièce (économiseur d'écran) ; un toucher l'arrête.",
+ "m3d_snapshot": "Enregistrer une image haute définition",
+ "heat_power": "Consommation (W)",
+ "heat_short_power": "Conso",
+ "heat_short_pm25": "PM2,5",
+ "card_control_power": "Consommation",
+ "card_control_pm25": "Particules fines"
 }
