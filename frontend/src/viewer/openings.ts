@@ -337,21 +337,23 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
       const ownAngle = info.opening.open_angle;
       for (const [atStart, openness] of leaves) {
         const open = Math.min(1, Math.max(0, openness));
+        // Maison 3D: a pocket door ("à galandage") slides into the wall itself, in its middle
+        const pocket = style === "pocket";
         const theta =
-          style === "sliding"
+          style === "sliding" || pocket
             ? 0
             : ownAngle != null && ownAngle > 0
               ? (st.sensed ? open : Math.min(1, open / SENSORLESS_OPEN)) * Math.min(170, ownAngle) * (Math.PI / 180)
               : open * DOOR_ANGLE;
         // a sliding leaf runs along the wall face past the hinge side instead of turning
-        const slide = style === "sliding" ? open * lw : 0;
+        const slide = style === "sliding" || pocket ? open * lw : 0;
         const leafTf: Tf = (u, n, y) => {
           const along = u * Math.cos(theta) - n * Math.sin(theta) - slide;
-          const nn = face + s * (n * Math.cos(theta) + u * Math.sin(theta) + (slide ? 0.05 : 0));
+          const nn = pocket ? mid + s * (n + thick / 2) : face + s * (n * Math.cos(theta) + u * Math.sin(theta) + (slide ? 0.05 : 0));
           return tf(atStart ? x0 + along : x1 - along, nn, y);
         };
         // an open leaf leaves its wall: keep it visible when the wall folds away
-        const leafBucket = open > 0.05 ? ALWAYS : bucket;
+        const leafBucket = open > 0.05 && !pocket ? ALWAYS : bucket;
         // Maison 3D: green while a sensor says shut, red while open; an own leaf colour otherwise
         const ajar = maisonColours().on ? !!st.sensed && open > 0.05 : markClosed ? open >= 0.05 : open > 0.9;
         const tint = stateTint(ajar, !!st.sensed, markClosed, OPEN_WARM);

@@ -20,6 +20,28 @@ export interface RoomClimate {
 /** A wall height on a room edge, or one per part of a split edge. */
 export type WallHeight = number | null | (number | null)[];
 
+/** Maison 3D: how a floor is laid. */
+export const M3D_FLOOR_PATTERNS = ["straight", "offset", "offset_third", "diagonal", "herringbone", "chevron"] as const;
+export type M3dFloorPattern = (typeof M3D_FLOOR_PATTERNS)[number];
+/** Maison 3D: a laid floor – tile or plank size, pattern, joints, colour or an image of one tile (or plank). */
+export interface M3dFloor {
+  pattern: M3dFloorPattern;
+  /** Tile or plank width and length (m); a square tile has both alike. */
+  tile_w: number;
+  tile_l: number;
+  /** Joint width (m) and colour. */
+  joint?: number | null;
+  joint_color?: string | null;
+  /** Colour of the tiles (without an image, or tinting it); "#rrggbb". */
+  color?: string | null;
+  /** How much tiles differ from each other in brightness (0–0.3), like real wood or stone. */
+  vary?: number | null;
+  /** An image of one tile or plank (uploaded, /maison3d_models/…), stretched over each. */
+  image?: string | null;
+  /** Turns the whole pattern (°). */
+  angle?: number | null;
+}
+
 export interface Room {
   /** An outdoor area acting as a room (made by outdoorZones, never stored among the rooms). */
   outdoor?: boolean;
@@ -73,6 +95,8 @@ export interface Room {
   wall_color?: string | null;
   /** Colour of the room's floor over its material ("#rrggbb", null = the material's own), shown in the homely styles. */
   floor_color?: string | null;
+  /** Maison 3D: a laid floor – tiles or planks in a pattern, an own colour or an image per tile (overrides the material). */
+  m3d_floor?: M3dFloor | null;
   /**
    * Split points on each edge (index = edge): distances in metres from points[i] where the wall is cut
    * into parts of their own (each with its own height), e.g. a 2.5 m wall next to a 1.7 m one in line.
@@ -2082,7 +2106,7 @@ export const OPENING_DEFAULTS = {
 
 /** Kinds of openings offered when placing one; a terrace door is a window down to the floor. */
 /** Door looks: room doors, front doors (with glass, one or two sidelights), a glass door, a sliding door. */
-export const DOOR_STYLES = ["interior", "front", "front_glass", "sidelight", "sidelights", "glass", "sliding", "passage"] as const;
+export const DOOR_STYLES = ["interior", "front", "front_glass", "sidelight", "sidelights", "glass", "sliding", "pocket", "passage"] as const;
 /** "glass_wall": fixed floor-to-ceiling glazing without sashes, slim mullions (an indoor glass wall, #163). */
 /** "slide": a lift-and-slide door or sliding window – one pane fixed, the other slides in front of it (#397, #361). */
 export const WINDOW_STYLES = ["standard", "bars", "glass_wall", "slide"] as const;

@@ -291,9 +291,12 @@ export function buildFloorGeometry(
   for (const room of floor.rooms) {
     if (room.points.length < 3) continue;
     const poly = ccw(room.points);
-    const look = FLOOR_LOOK[room.floor_material] ?? FLOOR_LOOK.wood;
+    const laid = naturalPalette() && !!room.m3d_floor;
+    // Maison 3D: a laid floor (tiles, planks) lies over it in the homely styles – the floor beneath shows only in the
+    // joints, in the joints' colour, and without the material's pattern (atlas cell 9: none)
+    const look = laid ? { color: 0x9a948c, tile: [9, 9] as [number, number] } : (FLOOR_LOOK[room.floor_material] ?? FLOOR_LOOK.wood);
     // the homely styles: the room's own floor colour over its material's pattern
-    const tint = (naturalPalette() ? hexColor(room.floor_color) : null) ?? look.color;
+    const tint = laid ? (hexColor(room.m3d_floor?.joint_color) ?? look.color) : ((naturalPalette() ? hexColor(room.floor_color) : null) ?? look.color);
     const top = new Color(tint);
     // an opening snapped to the room's edge is still cut, a few millimetres in from it
     // an opening across a room line is cut in every room it covers: here, the part inside this room (#353)

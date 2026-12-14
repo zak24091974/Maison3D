@@ -53,3 +53,19 @@ async def test_big_upload_arrives_whole(hass: HomeAssistant, hass_client, tmp_pa
     assert res.status == 200
     assert (tmp_path / "www" / "maison3d" / "besta.glb").read_bytes() == big
     assert (await client.post("/api/maison3d/models?name=cut.glb", data=big[:100_000])).status == 400
+
+
+async def test_floor_texture_upload(hass: HomeAssistant, hass_client, tmp_path) -> None:
+    """Maison 3D: floor textures (images) go the same way; a file that is not the image it claims is refused."""
+    await _setup(hass)
+    hass.config.config_dir = str(tmp_path)
+    client = await hass_client()
+    png = b"\x89PNG\r\n\x1a\n" + b"\0" * 64
+    res = await client.post("/api/maison3d/models?name=Carrelage 60.png", data=png)
+    assert res.status == 200
+    assert (await res.json())["url"].startswith("/maison3d_models/Carrelage_60.png?v=")
+    served = await client.get("/maison3d_models/Carrelage_60.png")
+    assert served.status == 200
+    assert served.headers["Content-Type"].startswith("image/png")
+    assert (await client.post("/api/maison3d/models?name=x.jpg", data=png)).status == 400
+    assert safe_name("parquet.JPG") == "parquet.jpg"

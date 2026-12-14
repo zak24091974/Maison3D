@@ -87,9 +87,7 @@ def test_clients_and_errors_are_merged_and_limited() -> None:
             {"msg": "not ours", "where": "https://evil/app.js:1:2"},
         ],
     )
-    assert errors == [
-        {"msg": "TypeError at <entity>", "where": "maison3d-3d.js:1:23", "count": 3, "version": "1.17.0"}
-    ]
+    assert errors == [{"msg": "TypeError at <entity>", "where": "maison3d-3d.js:1:23", "count": 3, "version": "1.17.0"}]
     errors = diag.merge_errors([], [{"msg": f"E{i}", "where": "maison3d.js:1:1"} for i in range(30)])
     assert len(errors) == diag.MAX_ERRORS
 

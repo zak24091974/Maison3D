@@ -5,6 +5,7 @@
 // flight into it). Each floor is a group with its own materials so its height and opacity can be
 // animated independently.
 
+import { layFloor } from "./m3d-floor-tiles.ts";
 import { MaisonWeather, type HouseBox, type WeatherState } from "./m3d-weather.ts";
 import { onModelReady } from "./models3d.ts";
 import { hobZones } from "../model.ts";
@@ -61,7 +62,7 @@ import type { Firework } from "./firework.ts";
 import type { PoolPiece } from "./pool-water.ts";
 import { accentOnUniform, accentUniform, applyStyleUniforms, floorLevelUniform, LIT_ATTRIBUTE, makeMorphMask, makeStyleUniforms, MORPH_ATTRIBUTE, MORPH_MASK_GLSL, MORPH_POLY_MAX, morphMaskUniforms, parseAccent, lineBlending, setMorphDefine, STYLE_LOOK, themed, themeIndex, type Theme, type ThemeUniform } from "./theme.ts";
 import { styleById, type StyleDef } from "../looks.ts";
-import { hexColor, setNaturalPalette } from "./palette.ts";
+import { hexColor, naturalPalette, setNaturalPalette } from "./palette.ts";
 
 export type { Theme } from "./theme.ts";
 import { ALWAYS, DEG, GeoBuffer, LineBuffer, pushPrism, triangulate } from "./geo.ts";
@@ -3345,6 +3346,8 @@ export class FloorplanViewer {
       const materials = this.makeMaterials(mask);
       const group = new Group();
       const floorMesh = new Mesh(geo.floor, materials.floor);
+      // Maison 3D: laid floors (tiles, planks) over the rooms that have one, in the homely styles
+      const laid = naturalPalette() ? this.m3dLaidFloors(floor) : null;
       const shadowMesh = new Mesh(geo.shadow, materials.shadow);
       shadowMesh.renderOrder = 1;
       const pattern = new Mesh(geo.floor, materials.pattern);
@@ -3420,6 +3423,7 @@ export class FloorplanViewer {
         ? [new Mesh(earthGeo.earth.geometry(), materials.earth), new Mesh(earthGeo.wells.geometry(), materials.earthWell), new LineSegments(earthGeo.lines.geometry(), materials.earthLines)]
         : [];
       for (const m of earthParts) m.userData.earth = true;
+      if (laid) group.add(laid);
       group.add(
         floorMesh,
         shadowMesh,
@@ -5232,6 +5236,69 @@ export class FloorplanViewer {
   }
 
   private m3dWinMeshes: Mesh[] = [];
+  private m3dFloorTextures = new Map<string, Texture>();
+
+  /**
+   * Maison 3D: the laid floors of a floor's rooms – each tile or plank a piece of its own (its colour, a little
+   * lighter or darker, or its image), lit like the floor beneath, which shows only in the joints.
+   */
+  private m3dLaidFloors(floor: Floor): Group | null {
+    const rooms = floor.rooms.filter((r) => r.m3d_floor && r.points.length >= 3);
+    if (!rooms.length) return null;
+    const out = new Group();
+    const holes = stairHoleParts(this.building?.floors ?? [], floor);
+    for (const room of rooms) {
+      const f = room.m3d_floor!;
+      const tiles = layFloor(room.points, f);
+      if (!tiles.length) continue;
+      const base = new Color(f.image ? (f.color ?? "#ffffff") : (f.color ?? "#d9d4cc"));
+      const pos: number[] = [];
+      const uv: number[] = [];
+      const col: number[] = [];
+      for (const t of tiles) {
+        // a piece over a stairwell stays out (the hole shows)
+        const cx = t.pts.reduce((a, p) => a + p[0], 0) / t.pts.length;
+        const cz = t.pts.reduce((a, p) => a + p[1], 0) / t.pts.length;
+        if (holes.some((h) => pointInPolygon([cx, cz], h))) continue;
+        const c = base.clone().multiplyScalar(t.shade);
+        // a fan over the convex piece, facing up
+        for (let i = 1; i + 1 < t.pts.length; i++) {
+          for (const k of [0, i + 1, i]) {
+            pos.push(t.pts[k][0], 0, t.pts[k][1]);
+            uv.push(t.uv[k][0], t.uv[k][1]);
+            col.push(c.r, c.g, c.b);
+          }
+        }
+      }
+      if (!pos.length) continue;
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+      g.setAttribute("uv", new Float32BufferAttribute(uv, 2));
+      g.setAttribute("color", new Float32BufferAttribute(col, 3));
+      const mat = themed(
+        new MeshBasicMaterial({ vertexColors: true, map: f.image ? this.m3dFloorTexture(f.image) : null, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+        this.themeUniform,
+        false,
+        false,
+      );
+      const mesh = new Mesh(g, mat);
+      mesh.userData.m3dLaid = room.id;
+      out.add(mesh);
+    }
+    return out.children.length ? out : null;
+  }
+
+  /** Maison 3D: a floor image, loaded once (it draws once it has arrived). */
+  private m3dFloorTexture(url: string): Texture {
+    let tex = this.m3dFloorTextures.get(url);
+    if (!tex) {
+      tex = new TextureLoader().load(url, () => this.invalidate());
+      tex.colorSpace = SRGBColorSpace;
+      tex.anisotropy = 4;
+      this.m3dFloorTextures.set(url, tex);
+    }
+    return tex;
+  }
 
   /** Maison 3D: the roof window under a screen point (only one that is drawn now), or null. */
   private m3dPickRoofWindow(x: number, y: number): string | null {
@@ -7025,6 +7092,8 @@ function patternMaterial(texture: CanvasTexture, theme: ThemeUniform): MeshBasic
         // gradients of the unwrapped coordinates avoid mip seams at the tile borders
         vec4 sampledDiffuseColor = textureGrad(map, fp3dUv, dFdx(vMapUv) / vec2(3.0, 2.0), dFdy(vMapUv) / vec2(3.0, 2.0));
         diffuseColor *= sampledDiffuseColor;
+        // Maison 3D: a laid floor has no pattern of the material beneath it
+        if (vFp3dTile.x > 5.0) diffuseColor.rgb *= 0.0;
       #endif
       // zoom style "only the room": the neon pattern fades where the room turns into natural materials
       if (uMorphN > 0 && uMorphNatural > 0.5) diffuseColor *= 1.0 - fp3dMorphAt(vFp3dWorld);`,

@@ -1,7 +1,7 @@
 // 2D editor: floors, rooms (rectangles and free shapes), snapping, undo, background template.
 
 // the texts only the editor needs come with its bundle (added to the translations on load)
-import { shellFloor } from "../m3d-floors.ts";
+import { FLOOR_PRESETS, shellFloor } from "../m3d-floors.ts";
 import { batterySensorOf, detectorsOf } from "../m3d-cameras.ts";
 import "../i18n-editor.ts";
 import { SIGN_DEFAULT } from "../neon-sign.ts";
@@ -440,6 +440,8 @@ import {
   type Vec2,
   type Surroundings,
   M3D_VARIANTS,
+  M3D_FLOOR_PATTERNS,
+  type M3dFloor,
   DOOR_FACES,
   glazingBars,
   type DoorFace,
@@ -18245,7 +18247,7 @@ export class Fp3dEditor extends LitElement {
         symbol = svg`${paneLines}${
           style === "passage"
             ? svg`<line class="m3d-open-passage" x1=${q(p0, mid)[0]} y1=${q(p0, mid)[1]} x2=${q(p1, mid)[0]} y2=${q(p1, mid)[1]} />`
-            : style === "sliding"
+            : style === "sliding" || style === "pocket"
               ? svg`<line x1=${q(l0, face)[0]} y1=${q(l0, face)[1]} x2=${q(l1, face)[0]} y2=${q(l1, face)[1]} />`
               : two
                 ? svg`${arc(l0, midP)}${arc(l1, midP)}`
@@ -19150,6 +19152,7 @@ export class Fp3dEditor extends LitElement {
             }}
         /></label>
         ${admin && room.floor_color ? html`<button class="m3d-btn" title=${this.t("color_reset")} @click=${() => this.updateRoom({ floor_color: null })}>↺</button>` : nothing}
+        ${this.renderLaidFloor(room)}
         ${
           rect
             ? html`${this.len(this.t("x"), b.x0, (v) => this.setRect("x", v))}
@@ -24712,11 +24715,109 @@ export class Fp3dEditor extends LitElement {
     this.requestUpdate();
   }
 
+  /** Maison 3D: a laid floor – a ready-made one or its own pattern, sizes, joints, colours and image. */
+  private renderLaidFloor(room: Room) {
+    const admin = this.isAdmin;
+    const f = room.m3d_floor ?? null;
+    const set = (patch: Partial<M3dFloor>) => this.updateRoom({ m3d_floor: { ...(f ?? FLOOR_PRESETS.tile60), ...patch } });
+    const preset = f ? (Object.entries(FLOOR_PRESETS).find(([, p]) => JSON.stringify(p) === JSON.stringify(f))?.[0] ?? "own") : "";
+    if (f?.image && this.m3dModels === null) void this.loadModels();
+    const images = (this.m3dModels ?? []).filter((m) => /\.(png|jpe?g|webp)$/i.test(m.name));
+    const cm = (label: string, v: number, on: (v: number) => void, min = 1) =>
+      html`<label class="m3d-field"
+        >${label}<input type="number" min=${min} step="1" ?disabled=${!admin} .value=${String(Math.round(v * 1000) / 10)} @change=${(e: Event) => {
+          const n = Number((e.target as HTMLInputElement).value);
+          if (Number.isFinite(n) && n >= min) on(n / 100);
+        }}
+      /></label>`;
+    return html`<div class="m3d-form m3d-wide">
+      <b class="m3d-wide">🧱 ${this.t("m3d_laid")}</b>
+      <label class="m3d-field m3d-wide"
+        >${this.t("m3d_laid_kind")}<select
+          ?disabled=${!admin}
+          @change=${(e: Event) => {
+            const v = (e.target as HTMLSelectElement).value;
+            if (!v) this.updateRoom({ m3d_floor: null });
+            else if (v !== "own") this.updateRoom({ m3d_floor: { ...FLOOR_PRESETS[v] } });
+          }}
+        >
+          <option value="" ?selected=${preset === ""}>${this.t("m3d_laid_none")}</option>
+          ${Object.keys(FLOOR_PRESETS).map((k) => html`<option value=${k} ?selected=${preset === k}>${this.t(`m3d_laid_${k}` as I18nKey)}</option>`)}
+          ${preset === "own" ? html`<option value="own" selected>${this.t("m3d_laid_own")}</option>` : nothing}
+        </select></label
+      >
+      ${
+        f
+          ? html`<label class="m3d-field m3d-wide"
+                >${this.t("m3d_laid_pattern")}<select ?disabled=${!admin} @change=${(e: Event) => set({ pattern: (e.target as HTMLSelectElement).value as M3dFloor["pattern"], angle: null })}>
+                  ${M3D_FLOOR_PATTERNS.map((p) => html`<option value=${p} ?selected=${p === f.pattern}>${this.t(`m3d_pattern_${p}` as I18nKey)}</option>`)}
+                </select></label
+              >
+              ${cm(this.t("m3d_laid_w"), f.tile_w, (v) => set({ tile_w: v, tile_l: Math.max(v, f.tile_l) }))}
+              ${cm(this.t("m3d_laid_l"), f.tile_l, (v) => set({ tile_l: Math.max(v, f.tile_w) }))}
+              <label class="m3d-field"
+                >${this.t("m3d_laid_joint")}<input type="number" min="0" max="20" step="0.5" ?disabled=${!admin} .value=${String(Math.round((f.joint ?? 0.003) * 10000) / 10)} @change=${(e: Event) => set({ joint: Math.max(0, Number((e.target as HTMLInputElement).value) || 0) / 1000 })}
+              /></label>
+              <label class="m3d-field"
+                >${this.t("m3d_laid_joint_color")}<input type="color" ?disabled=${!admin} .value=${f.joint_color ?? "#9a948c"} @change=${(e: Event) => set({ joint_color: (e.target as HTMLInputElement).value })}
+              /></label>
+              <label class="m3d-field"
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!admin} .value=${f.color ?? "#d9d4cc"} @change=${(e: Event) => set({ color: (e.target as HTMLInputElement).value })}
+              /></label>
+              <label class="m3d-field"
+                >${this.t("m3d_laid_angle")}<input type="number" step="15" ?disabled=${!admin} .value=${String(f.angle ?? (f.pattern === "diagonal" || f.pattern === "herringbone" ? 45 : 0))} @change=${(e: Event) => set({ angle: Number((e.target as HTMLInputElement).value) || 0 })}
+              /></label>
+              <label class="m3d-field m3d-wide"
+                >${this.t("m3d_laid_vary")} · ${Math.round((f.vary ?? 0.06) * 100)} %<input type="range" min="0" max="30" step="1" ?disabled=${!admin} .value=${String(Math.round((f.vary ?? 0.06) * 100))} @change=${(e: Event) => set({ vary: Number((e.target as HTMLInputElement).value) / 100 })}
+              /></label>
+              <label class="m3d-btn m3d-wide" style="text-align:center;cursor:pointer"
+                >🖼 ${this.t("m3d_laid_upload")}<input type="file" accept="image/png,image/jpeg,image/webp" hidden ?disabled=${!admin} @change=${(e: Event) => {
+                  const file = (e.target as HTMLInputElement).files?.[0];
+                  if (file) void this.uploadFloorImage(file);
+                }}
+              /></label>
+              ${this.m3dFloorMsg ? html`<p class="m3d-sub m3d-wide">${this.m3dFloorMsg}</p>` : nothing}
+              <label class="m3d-field m3d-wide"
+                >${this.t("m3d_laid_image")}<select ?disabled=${!admin} @focus=${() => this.m3dModels === null && void this.loadModels()} @change=${(e: Event) => set({ image: (e.target as HTMLSelectElement).value || null })}>
+                  <option value="" ?selected=${!f.image}>${this.t("m3d_laid_no_image")}</option>
+                  ${images.map((m) => html`<option value=${m.url} ?selected=${!!f.image && f.image.split("?")[0] === m.url}>${m.name}</option>`)}
+                  ${f.image && !images.some((m) => f.image!.split("?")[0] === m.url) ? html`<option value=${f.image} selected>${f.image.split("/").pop()?.split("?")[0]}</option>` : nothing}
+                </select></label
+              >
+              <p class="m3d-sub m3d-wide">${this.t("m3d_laid_hint")}</p>`
+          : nothing
+      }
+    </div>`;
+  }
+
+  private m3dFloorMsg = "";
+
+  /** Maison 3D: uploads an image of one tile or plank and lays it in the room shown. */
+  private async uploadFloorImage(file: File): Promise<void> {
+    if (!this.hass?.fetchWithAuth) return;
+    const roomId = this._roomId;
+    this.m3dFloorMsg = `⏳ ${file.name}`;
+    this.requestUpdate();
+    try {
+      const r = await this.hass.fetchWithAuth(`/api/maison3d/models?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
+      const out = await r.json();
+      if (!r.ok) throw new Error(out?.message ?? r.statusText);
+      this.m3dFloorMsg = `✅ ${out.name}`;
+      this.m3dModels = null;
+      void this.loadModels();
+      const room = this.floor?.rooms.find((x) => x.id === roomId);
+      if (room && this._roomId === roomId) this.updateRoom({ m3d_floor: { ...(room.m3d_floor ?? FLOOR_PRESETS.tile60), image: out.url, color: "#ffffff" } });
+    } catch (e) {
+      this.m3dFloorMsg = `⚠ ${(e as Error).message}`;
+    }
+    this.requestUpdate();
+  }
+
   /** Maison 3D: an own 3D model – upload a GLB file or pick one already there, its real size. */
   private renderModelFields(f: Furniture) {
     const admin = this.isAdmin;
     if (this.m3dModels === null) void this.loadModels();
-    const models = this.m3dModels ?? [];
+    const models = (this.m3dModels ?? []).filter((m) => m.name.toLowerCase().endsWith(".glb"));
     return html`<div class="m3d-form">
       <label class="m3d-btn m3d-wide" style="text-align:center;cursor:pointer"
         >📤 ${this.t("m3d_model_upload")}<input

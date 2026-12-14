@@ -1,4 +1,5 @@
-"""Maison 3D: own 3D models (GLB files) - uploaded from the editor, kept in config/www/maison3d/, served at
+"""Maison 3D: own 3D models (GLB files) and floor textures (PNG, JPEG, WebP images) - uploaded from the editor,
+kept in config/www/maison3d/, served at
 /maison3d_models/<name>. Files copied there by hand show up too (also under /local/maison3d/ once www exists)."""
 
 from __future__ import annotations
@@ -14,7 +15,27 @@ from homeassistant.core import HomeAssistant
 
 MODELS_URL = "/maison3d_models"
 MAX_BYTES = 15 * 1024 * 1024
-_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.glb$")
+_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(glb|png|jpg|jpeg|webp)$")
+TYPES = {
+    ".glb": "model/gltf-binary",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+}
+
+
+def _looks_like(ext: str, data: bytes) -> bool:
+    """Whether the bytes are a file of that kind (by its first bytes)."""
+    if ext == ".glb":
+        return data[:4] == b"glTF"
+    if ext == ".png":
+        return data[:8] == b"\x89PNG\r\n\x1a\n"
+    if ext in (".jpg", ".jpeg"):
+        return data[:3] == b"\xff\xd8\xff"
+    if ext == ".webp":
+        return data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    return False
 
 
 def models_dir(hass: HomeAssistant) -> Path:
@@ -22,12 +43,13 @@ def models_dir(hass: HomeAssistant) -> Path:
 
 
 def safe_name(raw: str) -> str | None:
-    """A plain file name for an uploaded model (letters, digits, . _ -, ending in .glb), None when it cannot be one."""
+    """A plain file name for an upload (letters, digits, . _ -, ending in .glb or an image's), else None."""
     name = Path(raw or "").name.strip().replace(" ", "_")
     name = re.sub(r"[^A-Za-z0-9._-]", "", name)
-    if not name.lower().endswith(".glb"):
-        name += ".glb"
-    name = name[:-4] + ".glb"
+    stem, ext = Path(name).stem, Path(name).suffix.lower()
+    if ext not in TYPES:
+        stem, ext = name, ".glb"
+    name = stem + ext
     return name if _NAME.match(name) else None
 
 
@@ -37,7 +59,7 @@ def _list(folder: Path) -> list[dict]:
     return [
         {"name": f.name, "url": f"{MODELS_URL}/{f.name}", "size": f.stat().st_size}
         for f in sorted(folder.iterdir())
-        if f.is_file() and f.suffix.lower() == ".glb"
+        if f.is_file() and f.suffix.lower() in TYPES
     ]
 
 
@@ -76,9 +98,12 @@ class ModelsApiView(HomeAssistantView):
                 return self.json_message("file too large (15 MB at most)", HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
             chunks.append(chunk)
         data = b"".join(chunks)
-        if data[:4] != b"glTF":
-            return self.json_message("not a GLB file", HTTPStatus.BAD_REQUEST)
-        if len(data) >= 12 and int.from_bytes(data[8:12], "little") != len(data):
+        ext = Path(name).suffix.lower()
+        if not _looks_like(ext, data):
+            return self.json_message(
+                "not a GLB file" if ext == ".glb" else "not an image of that kind", HTTPStatus.BAD_REQUEST
+            )
+        if ext == ".glb" and len(data) >= 12 and int.from_bytes(data[8:12], "little") != len(data):
             return self.json_message("incomplete GLB file", HTTPStatus.BAD_REQUEST)
         await hass.async_add_executor_job(_write, models_dir(hass), name, data)
         # a new address per upload, so a browser that knew the old file loads the new one
@@ -100,4 +125,5 @@ class ModelFileView(HomeAssistantView):
         file = models_dir(hass) / name
         if not await hass.async_add_executor_job(file.is_file):
             raise web.HTTPNotFound
-        return web.FileResponse(file, headers={"Cache-Control": "no-cache", "Content-Type": "model/gltf-binary"})
+        kind = TYPES.get(file.suffix.lower(), "application/octet-stream")
+        return web.FileResponse(file, headers={"Cache-Control": "no-cache", "Content-Type": kind})

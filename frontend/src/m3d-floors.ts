@@ -5,6 +5,7 @@ import {
   newFloor,
   type Building,
   type Floor,
+  type M3dFloor,
   type Room,
   type Vec2,
 } from "./model.ts";
@@ -68,3 +69,82 @@ export function shellFloor(
   floor.rooms = [room];
   return floor;
 }
+
+/** Ready-made floors offered in the editor (sizes in m). */
+export const FLOOR_PRESETS: Record<string, M3dFloor> = {
+  tile60: {
+    pattern: "straight",
+    tile_w: 0.6,
+    tile_l: 0.6,
+    joint: 0.003,
+    joint_color: "#9a948c",
+    color: "#d9d4cc",
+    vary: 0.04,
+  },
+  tile30x60: {
+    pattern: "offset",
+    tile_w: 0.3,
+    tile_l: 0.6,
+    joint: 0.003,
+    joint_color: "#8f8a83",
+    color: "#cfc9c0",
+    vary: 0.04,
+  },
+  tile120x60: {
+    pattern: "offset_third",
+    tile_w: 0.6,
+    tile_l: 1.2,
+    joint: 0.002,
+    joint_color: "#8d8a86",
+    color: "#bdb9b3",
+    vary: 0.03,
+  },
+  tile_diag: {
+    pattern: "diagonal",
+    tile_w: 0.45,
+    tile_l: 0.45,
+    joint: 0.003,
+    joint_color: "#9a948c",
+    color: "#e2ddd5",
+    vary: 0.04,
+    angle: 45,
+  },
+  terracotta: {
+    pattern: "straight",
+    tile_w: 0.2,
+    tile_l: 0.2,
+    joint: 0.005,
+    joint_color: "#c9bfb3",
+    color: "#b4643f",
+    vary: 0.12,
+  },
+  oak_planks: {
+    pattern: "offset_third",
+    tile_w: 0.18,
+    tile_l: 1.2,
+    joint: 0.001,
+    joint_color: "#6b4d33",
+    color: "#c09468",
+    vary: 0.12,
+  },
+  oak_herringbone: {
+    pattern: "herringbone",
+    tile_w: 0.09,
+    tile_l: 0.54,
+    joint: 0.001,
+    joint_color: "#6b4d33",
+    color: "#c39a6e",
+    vary: 0.14,
+    angle: 45,
+  },
+  oak_chevron: {
+    pattern: "chevron",
+    tile_w: 0.1,
+    tile_l: 0.6,
+    joint: 0.001,
+    joint_color: "#6b4d33",
+    color: "#bf9466",
+    vary: 0.12,
+    angle: 0,
+  },
+};
