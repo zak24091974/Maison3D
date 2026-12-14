@@ -1042,7 +1042,8 @@ export class FloorplanViewer {
 
   /** 3D lock: the angle stays where it is; dragging moves the view, zooming still works. */
   setAngleLock(on: boolean): void {
-    this.controls.angleLock = on;
+    if (this.m3dFlatState) this.m3dFlatState.lock = on;
+    else this.controls.angleLock = on;
   }
 
   setFloor(floorId: string | null, animate = true): void {
@@ -1118,6 +1119,11 @@ export class FloorplanViewer {
   }
 
   setWallMode(mode: WallMode): void {
+    // in the 2D view the walls stay cut; the mode asked for comes back with the 3D view
+    if (this.m3dFlatState) {
+      this.m3dFlatState.wall = mode;
+      return;
+    }
     this.wallMode = mode;
     // ceiling lamps would float above cut walls
     for (const fv of this.floors) this.buildLamps(fv);
@@ -6433,6 +6439,45 @@ export class FloorplanViewer {
     this.invalidate();
   }
 
+  private m3dFlatState: { wall: WallMode; view: OrbitView; lock: boolean; min: number; max: number } | null = null;
+
+  /**
+   * Maison 3D: the 2D view – straight from above through a long lens (almost no perspective), the walls cut low,
+   * turned to the nearest quarter, dragging moves the plan. Off: back to the view before.
+   */
+  m3dFlat(on: boolean): void {
+    const c = this.controls;
+    if (on && !this.m3dFlatState) {
+      const v = this.getView();
+      this.m3dFlatState = { wall: this.wallMode, view: v, lock: c.angleLock, min: c.minRadius, max: c.maxRadius };
+      const k = Math.tan((BASE_FOV * DEG) / 2) / Math.tan((FLAT_FOV * DEG) / 2);
+      c.minPhi = 0.0008;
+      c.angleLock = true;
+      c.minRadius = this.m3dFlatState.min * k;
+      c.maxRadius = this.m3dFlatState.max * k;
+      this.wallMode = "cut";
+      this.fovTarget = FLAT_FOV;
+      const quarter = Math.round(v.theta / (Math.PI / 2)) * (Math.PI / 2);
+      c.flyTo({ target: v.target.clone().setY(0), radius: Math.min(c.maxRadius, v.radius * k), theta: quarter, phi: 0.0008 }, 700, true);
+    } else if (!on && this.m3dFlatState) {
+      const st = this.m3dFlatState;
+      this.m3dFlatState = null;
+      c.minPhi = 0.12;
+      c.angleLock = st.lock;
+      c.minRadius = st.min;
+      c.maxRadius = st.max;
+      this.wallMode = st.wall;
+      this.fovTarget = BASE_FOV;
+      c.flyTo(st.view, 700, true);
+    }
+    this.invalidate();
+  }
+
+  /** Maison 3D: whether the 2D view is on. */
+  get m3dIsFlat(): boolean {
+    return this.m3dFlatState !== null;
+  }
+
   /** Maison 3D: back from a look through a camera to the view before. */
   m3dLookEnd(view: OrbitView | null): void {
     this.fovTarget = BASE_FOV;
@@ -7236,6 +7281,8 @@ function lightOnSurfaces(m: MeshBasicMaterial, natural: boolean): void {
 
 /** The 3D view's vertical field of view (degrees). */
 const BASE_FOV = 38;
+/** Maison 3D: the long lens of the 2D view (°). */
+const FLAT_FOV = 8;
 
 /**
  * Zoom style: camera distance in house radii where the blend starts and ends, from how late it should set in (0 = early:

@@ -442,6 +442,8 @@ import {
   M3D_VARIANTS,
   M3D_FLOOR_PATTERNS,
   LAMP_TYPES,
+  M3D_STAIR_SHAPES,
+  type M3dStair,
   type M3dFloor,
   DOOR_FACES,
   glazingBars,
@@ -19671,7 +19673,49 @@ export class Fp3dEditor extends LitElement {
             >`
           : nothing
       }
+      ${o.type === "door" ? this.renderGlbPick(o.m3d_model ?? null, (url) => this.updateOpening({ m3d_model: url }), "m3d_door_model") : nothing}
     </div>`;
+  }
+
+  /** Maison 3D: picks an own model (GLB) – upload one or take one already there – for a door's leaf and the like. */
+  private renderGlbPick(current: string | null, pick: (url: string | null) => void, label: I18nKey) {
+    const admin = this.isAdmin;
+    if (this.m3dModels === null) void this.loadModels();
+    const models = (this.m3dModels ?? []).filter((m) => m.name.toLowerCase().endsWith(".glb"));
+    return html`<label class="m3d-field m3d-wide"
+        >${this.t(label)}<select ?disabled=${!admin} @change=${(e: Event) => pick((e.target as HTMLSelectElement).value || null)}>
+          <option value="" ?selected=${!current}>${this.t("m3d_model_none")}</option>
+          ${models.map((m) => html`<option value=${m.url} ?selected=${!!current && current.split("?")[0] === m.url.split("?")[0]}>${m.name}</option>`)}
+        </select></label
+      >
+      <label class="m3d-btn m3d-wide" style="text-align:center;cursor:pointer"
+        >📤 ${this.t("m3d_model_upload")}<input
+          type="file"
+          accept=".glb,model/gltf-binary"
+          hidden
+          ?disabled=${!admin}
+          @change=${async (e: Event) => {
+            const input = e.target as HTMLInputElement;
+            const file = input.files?.[0];
+            input.value = "";
+            if (!file || !this.hass?.fetchWithAuth) return;
+            this.m3dUploadMsg = `⏳ ${file.name}`;
+            this.requestUpdate();
+            try {
+              const r = await this.hass.fetchWithAuth(`/api/maison3d/models?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
+              const out = await r.json();
+              if (!r.ok) throw new Error(out?.message ?? r.statusText);
+              this.m3dUploadMsg = `✅ ${out.name}`;
+              this.m3dModels = null;
+              void this.loadModels();
+              pick(out.url);
+            } catch (err) {
+              this.m3dUploadMsg = `⚠ ${(err as Error).message}`;
+            }
+            this.requestUpdate();
+          }}
+      /></label>
+      ${this.m3dUploadMsg ? html`<p class="m3d-sub m3d-wide">${this.m3dUploadMsg}</p>` : nothing}`;
   }
 
   private renderStyleSelect(o: Opening) {
@@ -20601,6 +20645,7 @@ export class Fp3dEditor extends LitElement {
       }
       ${f.type === "model3d" ? this.renderModelFields(f) : nothing}
       ${LAMP_TYPES.has(f.type) && f.type !== "led_strip" ? this.renderM3dLampFields(f) : nothing}
+      ${f.type === "stairs" ? this.renderM3dStairFields(f) : nothing}
       ${
         M3D_VARIANTS[f.type]
           ? html`<div class="m3d-form">
@@ -24715,6 +24760,59 @@ export class Fp3dEditor extends LitElement {
       this.m3dUploadMsg = `⚠ ${(e as Error).message}`;
     }
     this.requestUpdate();
+  }
+
+  /** Maison 3D: a stair made to measure – shape, steps, structure, railings, colours – or an own model (GLB). */
+  private renderM3dStairFields(f: Furniture) {
+    const admin = this.isAdmin;
+    const st = f.m3d_stair ?? null;
+    const set = (patch: Partial<M3dStair>) => this.updateFurniture({ m3d_stair: { ...(st ?? { shape: "straight" }), ...patch } });
+    const pick = <K extends keyof M3dStair>(key: K, label: I18nKey, values: readonly string[], fallback: string) =>
+      html`<label class="m3d-field"
+        >${this.t(label)}<select ?disabled=${!admin} @change=${(e: Event) => set({ [key]: (e.target as HTMLSelectElement).value } as Partial<M3dStair>)}>
+          ${values.map((v) => html`<option value=${v} ?selected=${String(st?.[key] ?? fallback) === v}>${this.t(`m3d_stair_${String(key)}_${v}` as I18nKey)}</option>`)}
+        </select></label
+      >`;
+    const colour = (key: "tread" | "structure" | "rail_color", label: I18nKey, fallback: string) =>
+      html`<label class="m3d-field"
+        >${this.t(label)}<input type="color" ?disabled=${!admin} .value=${st?.[key] ?? fallback} @change=${(e: Event) => set({ [key]: (e.target as HTMLInputElement).value })}
+      /></label>`;
+    return html`<div class="m3d-form m3d-wide">
+      <b class="m3d-wide">🪜 ${this.t("m3d_stair_section")}</b>
+      <label class="m3d-field m3d-wide"
+        >${this.t("m3d_stair_shape")}<select
+          ?disabled=${!admin}
+          @change=${(e: Event) => {
+            const v = (e.target as HTMLSelectElement).value;
+            if (!v) this.updateFurniture({ m3d_stair: null });
+            else set({ shape: v as M3dStair["shape"] });
+          }}
+        >
+          <option value="" ?selected=${!st}>${this.t("m3d_stair_plain")}</option>
+          ${M3D_STAIR_SHAPES.map((s) => html`<option value=${s} ?selected=${st?.shape === s}>${this.t(`m3d_stair_shape_${s}` as I18nKey)}</option>`)}
+        </select></label
+      >
+      ${
+        st
+          ? html`<label class="m3d-field"
+                >${this.t("m3d_stair_steps")}<input type="number" min="3" max="30" ?disabled=${!admin} placeholder=${String(Math.max(3, Math.round(f.h / 0.18)))} .value=${st.steps ? String(st.steps) : ""} @change=${(e: Event) => {
+                  const n = Number((e.target as HTMLInputElement).value);
+                  set({ steps: Number.isFinite(n) && n >= 3 ? Math.min(30, Math.round(n)) : null });
+                }}
+              /></label>
+              <label class="m3d-check"
+                ><input type="checkbox" ?disabled=${!admin} .checked=${!!st.open} @change=${(e: Event) => set({ open: (e.target as HTMLInputElement).checked })} />
+                ${this.t("m3d_stair_open")}</label
+              >
+              ${pick("stringer", "m3d_stair_stringer", ["closed", "central", "wall"], "closed")}
+              ${pick("rail", "m3d_stair_rail", ["none", "left", "right", "both"], "right")}
+              ${pick("rail_style", "m3d_stair_rail_style", ["bars", "glass", "cable"], "bars")}
+              ${colour("tread", "m3d_stair_tread", "#c09468")} ${colour("structure", "m3d_stair_structure", "#f2f0ec")} ${colour("rail_color", "m3d_stair_rail_color", "#8a9099")}
+              <p class="m3d-sub m3d-wide">${this.t("m3d_stair_hint")}</p>`
+          : nothing
+      }
+      ${this.renderGlbPick(f.model ?? null, (url) => this.updateFurniture({ model: url }), "m3d_stair_model")}
+    </div>`;
   }
 
   /**

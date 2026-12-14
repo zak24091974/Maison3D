@@ -707,6 +707,7 @@ export class Fp3dView3d extends LitElement {
     _m3dFlash: { state: true },
     m3dDirector: { attribute: false },
     _m3dTrail: { state: true },
+    _m3dFlat: { state: true },
     _m3dWall: { state: true },
     _clockTick: { state: true },
     accent: { attribute: false },
@@ -900,6 +901,8 @@ export class Fp3dView3d extends LitElement {
   /** Maison 3D director on this screen: flies to the camera when the doorbell rings or a person is seen. */
   declare m3dDirector: boolean | null;
   declare private _m3dTrail: boolean;
+  /** Maison 3D: the 2D view (straight from above) is on. */
+  declare private _m3dFlat: boolean;
   declare private _m3dWall: boolean;
   private m3dTrailPts: TrailPoint[] = [];
   private m3dTrailTimer: ReturnType<typeof setInterval> | undefined;
@@ -1325,6 +1328,7 @@ export class Fp3dView3d extends LitElement {
     this._m3dFlash = false;
     this.m3dDirector = null;
     this._m3dTrail = false;
+    this._m3dFlat = false;
     this._m3dWall = false;
     this._clockTick = 0;
     this.accent = null;
@@ -7626,6 +7630,31 @@ export class Fp3dView3d extends LitElement {
     </div>`;
   }
 
+  /** Maison 3D: the 2D / 3D switch (bottom right, above the cameras' button). */
+  private renderM3dFlat() {
+    if (!this.viewer || this._m3dLook) return nothing;
+    return html`<button
+      class="m3d-flat-btn"
+      aria-pressed=${this._m3dFlat}
+      title=${translate(this.hass, this._m3dFlat ? "m3d_flat_off" : "m3d_flat_on")}
+      @click=${() => this.m3dToggleFlat()}
+    >
+      ${this._m3dFlat ? "3D" : "2D"}
+    </button>`;
+  }
+
+  private m3dToggleFlat(): void {
+    const v = this.viewer;
+    if (!v) return;
+    this._m3dFlat = !this._m3dFlat;
+    // from above, all floors at once would show the roof: the ground floor (the one nearest 0 m) comes forward
+    if (this._m3dFlat && !this.floorId && this.building?.floors.length) {
+      const ground = [...this.building.floors].sort((a, b) => Math.abs(a.elevation) - Math.abs(b.elevation))[0];
+      this.fire("floor-tap", { floorId: ground.id });
+      setTimeout(() => this.viewer?.m3dFlat(this._m3dFlat), 450);
+    } else v.m3dFlat(this._m3dFlat);
+  }
+
   /** Maison 3D: a camera pin with its battery – the level in its text, amber or red below the thresholds. */
   private m3dBattery<
     M extends { id: string; text: string; tone?: string | null },
@@ -11793,7 +11822,7 @@ export class Fp3dView3d extends LitElement {
       ${this.clean ? nothing : this.renderEnergy()} ${this.renderHologram()}
       ${this.clean ? nothing : this.renderLegend()}
       ${this.clean && this._find !== null && !this._walk ? this.renderFind() : nothing}
-      ${this.renderClock()} ${this.renderM3dCameras()} ${this.renderM3dWall()}
+      ${this.renderClock()} ${this.renderM3dCameras()} ${this.renderM3dWall()} ${this.renderM3dFlat()}
       ${this._m3dFlash ? html`<div class="m3d-flash"></div>` : nothing}
       ${this.renderAlerts()}
       ${this.clean || this._walk ? nothing : html`${this.renderHousehold()} ${this.renderThumbs()} ${this.renderScenes()} ${this.renderFind()} ${this.renderCentral()}`}
@@ -12794,6 +12823,26 @@ export class Fp3dView3d extends LitElement {
         background: rgba(235, 240, 255, 0.55);
         pointer-events: none;
         z-index: 6;
+      }
+      .m3d-flat-btn {
+        position: absolute;
+        right: 12px;
+        bottom: calc(166px + var(--m3d-bottom-inset, 0px));
+        z-index: 5;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid rgba(55, 224, 255, 0.45);
+        background: var(--m3d-chrome, rgba(4, 16, 24, 0.6));
+        color: var(--m3d-text, #fff);
+        font: inherit;
+        font-weight: 800;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .m3d-flat-btn[aria-pressed="true"] {
+        background: #36d6ff;
+        color: #00222c;
       }
       .m3d-cam-btn {
         position: absolute;

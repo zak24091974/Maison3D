@@ -20,6 +20,25 @@ export interface RoomClimate {
 /** A wall height on a room edge, or one per part of a split edge. */
 export type WallHeight = number | null | (number | null)[];
 
+/** Maison 3D: a stair made to measure. */
+export const M3D_STAIR_SHAPES = ["straight", "l", "winder", "u", "spiral"] as const;
+export interface M3dStair {
+  shape: (typeof M3D_STAIR_SHAPES)[number];
+  /** Number of risers (null: about one per 18 cm). */
+  steps?: number | null;
+  /** Open treads (no risers). */
+  open?: boolean | null;
+  /** What holds the treads: closed sides, a central beam, or the wall (floating treads). */
+  stringer?: "closed" | "central" | "wall" | null;
+  /** Railing side(s) and kind. */
+  rail?: "none" | "left" | "right" | "both" | null;
+  rail_style?: "bars" | "glass" | "cable" | null;
+  /** Colours "#rrggbb": treads, structure, railing. */
+  tread?: string | null;
+  structure?: string | null;
+  rail_color?: string | null;
+}
+
 /** Maison 3D: how a floor is laid. */
 export const M3D_FLOOR_PATTERNS = ["straight", "offset", "offset_third", "diagonal", "herringbone", "chevron"] as const;
 export type M3dFloorPattern = (typeof M3D_FLOOR_PATTERNS)[number];
@@ -204,6 +223,8 @@ export interface Opening {
   open_as?: "tilt" | "turn" | null;
   /** Maison 3D: a glass wall's panes – their width in metres (null = about 0.9 m). */
   pane_width?: number | null;
+  /** Maison 3D: an own model (GLB) for a door's leaf – it swings or slides like the drawn one, its handle included. */
+  m3d_model?: string | null;
   /**
    * Windows: the window board inside and the sill outside. "auto" (default): both from a sill height of
    * 0.3 m, none for a window that sits directly on another opening of the same wall (a transom light, a
@@ -388,6 +409,8 @@ export interface Furniture {
    * "dark") shaded by the model's own light and dark, so it follows the look and the item's finish like the others.
    */
   m3d_colour?: "fabric" | "wood" | "white" | "metal" | "dark" | null;
+  /** Maison 3D: a stair made to measure (shape, steps, structure, railings, colours) instead of the plain one. */
+  m3d_stair?: M3dStair | null;
   /** LED strip: tilt about its length (°; 0 = lying flat, 90 = its face points sideways, e.g. along a roof slope). */
   tilt?: number;
   /** LED strip: rising along its length (°; up the stairs, a handrail; D539); its height above the floor is its middle. */

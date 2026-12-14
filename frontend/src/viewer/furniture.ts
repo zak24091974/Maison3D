@@ -3,6 +3,7 @@
 // rotated and moved into place. Solids go into the floor's wall buffer, main outlines into its line
 // buffer and a soft contact shadow into the shadow layer, so furniture adds no draw calls.
 
+import { m3dStair } from "./m3d-stairs.ts";
 import { Color } from "three";
 import type { Furniture, Vec2 } from "../model.ts";
 import { builtinBase, gangsOf, stairsULayout, POOL_VALVE_Y, hobGlass, hobZones, woodStoveBody } from "../model.ts";
@@ -1982,7 +1983,14 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
       rug(b, w, d);
       return; // flat, no contact shadow
     case "stairs":
-      stairs(b, w, d, h);
+      // Maison 3D: an own model (GLB), or a stair made to measure
+      if (f.model && modelData(f.model)) {
+        const m = modelData(f.model)!;
+        b.raw(m.p, m.c, m.size, w, d, h);
+      } else if (f.m3d_stair) {
+        const st = f.m3d_stair;
+        m3dStair(b, w, d, h, st, { tread: hexColor(st.tread) ?? C.wood, structure: hexColor(st.structure) ?? (st.open || (st.stringer ?? "closed") !== "closed" ? C.dark : C.white), rail: hexColor(st.rail_color) ?? C.metal, glass: 0xbfd7e0 }, mpal());
+      } else stairs(b, w, d, h);
       break;
     case "stairs_u":
       stairsU(b, w, d, h);

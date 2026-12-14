@@ -75,6 +75,8 @@ export function ownUse(path: readonly EventTarget[], host: EventTarget, scrolls:
 export class OrbitControls {
   view: OrbitView = { target: new Vector3(), radius: 16, theta: -0.6, phi: 0.85 };
   minRadius = 2;
+  /** Maison 3D: the lowest polar angle – straight down in the 2D view. */
+  minPhi = MIN_PHI;
   maxRadius = 80;
   /**
    * A drag with the left mouse button turns the view (default). Off (the editor's wall view): the left button is
@@ -237,7 +239,7 @@ export class OrbitControls {
       active = true;
     } else if (this.pointers.size === 0 && (Math.abs(this.velocity.theta) > 1e-4 || Math.abs(this.velocity.phi) > 1e-4)) {
       this.view.theta += this.velocity.theta;
-      this.view.phi = clamp(this.view.phi + this.velocity.phi, MIN_PHI, MAX_PHI);
+      this.view.phi = clamp(this.view.phi + this.velocity.phi, this.minPhi, MAX_PHI);
       this.velocity.theta *= 0.9;
       this.velocity.phi *= 0.9;
       active = true;
@@ -369,7 +371,7 @@ export class OrbitControls {
         const dTheta = (-dx / h) * 3.2;
         const dPhi = (-dy / h) * 2.4;
         this.view.theta += dTheta;
-        this.view.phi = clamp(this.view.phi + dPhi, MIN_PHI, MAX_PHI);
+        this.view.phi = clamp(this.view.phi + dPhi, this.minPhi, MAX_PHI);
         this.velocity = { theta: dTheta, phi: dPhi };
       }
       p.x = e.clientX;

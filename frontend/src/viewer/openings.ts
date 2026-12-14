@@ -3,6 +3,7 @@
 // rebuilt as merged geometry whenever a state changes (and during the short open/close animation),
 // so all windows of a floor stay three draw calls: frames, glass and blinds.
 
+import { modelData, type ModelData } from "./models3d.ts";
 import { Color, type BufferGeometry } from "three";
 import { sidelightLayout, isFrontDoor, openingStyle, glazingBars } from "../model.ts";
 import type { OpeningInfo } from "./build.ts";
@@ -86,6 +87,40 @@ function splitBox(buf: GeoBuffer, tf: Tf, x0: number, x1: number, n0: number, n1
   if (y0 >= cut - 1e-6) return box(buf, tf, x0, x1, n0, n1, y0, y1, side, top, bucket);
   box(buf, tf, x0, x1, n0, n1, y0, cut, side, top, ALWAYS);
   box(buf, tf, x0, x1, n0, n1, cut, y1, side, top, bucket);
+}
+
+/**
+ * Maison 3D: an own door leaf (GLB, front +z, handle side at its +x end) laid along the leaf: its width over the
+ * leaf's, its height over the opening's, its own thickness centred in the leaf's. Drawn from both sides (the leaf
+ * turns either way); the part below the cut height stays when the wall folds away. A state colour tints it all.
+ */
+function glbLeaf(buf: GeoBuffer, tf: Tf, m: ModelData, lw: number, thick: number, T: number, tint: Color | null, cut: number, bucket: number): void {
+  const sx = lw / m.size[0];
+  const sy = T / m.size[1];
+  const depth = Math.min(m.size[2], 0.12);
+  const sz = depth / m.size[2];
+  const at = (i: number) => tf((m.p[i] + m.size[0] / 2) * sx, -thick / 2 + m.p[i + 2] * sz, m.p[i + 1] * sy);
+  const ca = new Color();
+  const cb = new Color();
+  const cc = new Color();
+  for (let t = 0; t < m.tris; t++) {
+    const i = t * 9;
+    const A = at(i);
+    const B = at(i + 3);
+    const C = at(i + 6);
+    if (tint) {
+      ca.copy(tint);
+      cb.copy(tint);
+      cc.copy(tint);
+    } else {
+      ca.setRGB(m.c[i], m.c[i + 1], m.c[i + 2]);
+      cb.setRGB(m.c[i + 3], m.c[i + 4], m.c[i + 5]);
+      cc.setRGB(m.c[i + 6], m.c[i + 7], m.c[i + 8]);
+    }
+    const fold = (m.p[i + 1] + m.p[i + 4] + m.p[i + 7]) / 3 * sy < cut ? ALWAYS : bucket;
+    buf.tri(A, B, C, ca, cb, cc, undefined, fold);
+    buf.tri(A, C, B, ca, cc, cb, undefined, fold);
+  }
 }
 
 /** Flat quad in a local plane (for glass and slats), split at the cut height, with optional uvs. */
@@ -360,7 +395,11 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         const ownLeaf = hexColor(info.opening.leaf_color);
         const leafC = tint !== null ? shade(tint, 0.7) : ownLeaf !== null ? new Color(ownLeaf) : new Color(front ? OP.LEAF_FRONT : OP.LEAF);
         const leafTop = tint !== null ? shade(tint, 0.9) : ownLeaf !== null ? shade(ownLeaf, 1.15) : new Color(front ? OP.LEAF_FRONT_TOP : OP.LEAF_TOP);
-        if (style === "glass") {
+        const own = info.opening.m3d_model ? modelData(info.opening.m3d_model) : null;
+        if (own) {
+          // Maison 3D: an own leaf (GLB) – stretched to the leaf, its own thickness, the handle side away from the hinge
+          glbLeaf(frames, leafTf, own, lw, thick, T, tint !== null ? leafC : null, cut, leafBucket);
+        } else if (style === "glass") {
           // a glass door: slim stiles and rails around a pane
           splitBox(frames, leafTf, 0, 0.05, -thick, 0, 0.01, T - 0.01, leafC, leafTop, cut, leafBucket);
           splitBox(frames, leafTf, lw - 0.05, lw, -thick, 0, 0.01, T - 0.01, leafC, leafTop, cut, leafBucket);
@@ -372,7 +411,7 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
           doorFace(frames, glass, leafTf, lw, thick, T, info.opening.door_face ?? null, gbars, leafC, leafTop, cut, leafBucket);
         }
         // the pane on both faces of the solid leaf: from outside the leaf hid it (#712)
-        for (const n of [0.001, -thick - 0.001]) {
+        for (const n of own ? [] : [0.001, -thick - 0.001]) {
           if (style === "front_glass") panel(glass, leafTf, 0.12, lw - 0.12, n, T * 0.55, T - 0.18, OP.GLASS, cut, leafBucket);
           else if (front) panel(glass, leafTf, 0.1, 0.18, n, 0.3, T - 0.3, OP.GLASS, cut, leafBucket);
         }
@@ -381,8 +420,10 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         const hh = front ? 0.3 : 0.012;
         const hx0 = front ? lw - 0.11 : lw - 0.16;
         const hx1 = front ? lw - 0.08 : lw - 0.05;
-        splitBox(frames, leafTf, hx0, hx1, 0.004, 0.05, hy - hh, hy + hh, new Color(OP.HANDLE), new Color(OP.HANDLE_TOP), cut, leafBucket);
-        splitBox(frames, leafTf, hx0, hx1, -thick - 0.05, -thick - 0.004, hy - hh, hy + hh, new Color(OP.HANDLE), new Color(OP.HANDLE_TOP), cut, leafBucket);
+        if (!own) {
+          splitBox(frames, leafTf, hx0, hx1, 0.004, 0.05, hy - hh, hy + hh, new Color(OP.HANDLE), new Color(OP.HANDLE_TOP), cut, leafBucket);
+          splitBox(frames, leafTf, hx0, hx1, -thick - 0.05, -thick - 0.004, hy - hh, hy + hh, new Color(OP.HANDLE), new Color(OP.HANDLE_TOP), cut, leafBucket);
+        }
         // an unlocked smart lock: a soft accent strip along the leaf's free edge, on both faces (#682)
         if (st.unlocked && atStart === info.hingeAtStart) splitBox(frames, leafTf, lw - 0.022, lw + 0.004, -thick - 0.006, 0.006, 0.03, T - 0.03, shade(UNLOCKED, 0.85), shade(UNLOCKED, 1), cut, leafBucket);
       }
