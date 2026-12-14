@@ -1316,6 +1316,10 @@ export const deEditor = {
   m3d_curtain_floor: "bis zum Boden",
   m3d_curtain_sill: "bis zur Fensterbank",
   m3d_curtain_entity: "Antrieb (cover, Schalter; leer = offen)",
+  m3d_car_open: "{n} offen",
+  m3d_car_closed: "alles zu",
+  m3d_car_actions: "Tasten des Autobildschirms",
+  m3d_car_hint: "Autobildschirm: das Panel mit …/maison3d?car=1 öffnen (2D-Plan, große Tasten, wenig Grafiklast).",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2632,6 +2636,10 @@ const enEditor: Record<EditorKey, string> = {
   m3d_curtain_floor: "to the floor",
   m3d_curtain_sill: "to the sill",
   m3d_curtain_entity: "Drive (cover, switch; empty = open)",
+  m3d_car_open: "{n} open",
+  m3d_car_closed: "all shut",
+  m3d_car_actions: "Car screen buttons",
+  m3d_car_hint: "Car screen: open the panel at …/maison3d?car=1 (2D plan, big buttons, light on graphics).",
 };
 
 addTexts(deEditor, enEditor);

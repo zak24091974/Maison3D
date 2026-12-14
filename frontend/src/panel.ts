@@ -159,6 +159,7 @@ export class Floorplan3dPanel extends LitElement {
     _m3dTT: { state: true },
     _m3dTTHass: { state: true },
     _m3dDirector: { state: true },
+    _m3dCar: { state: true },
     _m3dTour: { state: true },
     _furnish: { state: true },
     _selFurniture: { state: true },
@@ -263,6 +264,8 @@ export class Floorplan3dPanel extends LitElement {
   declare private _m3dTT: boolean;
   declare private _m3dTTHass: HomeAssistant | null;
   declare private _m3dDirector: boolean;
+  /** Maison 3D: the car screen layout (URL ?car=1). */
+  declare private _m3dCar: boolean;
   /** Maison 3D: minutes without a touch before the rooms tour (0: off), per screen. */
   declare private _m3dTour: number;
   declare private _furnish: boolean;
@@ -363,6 +366,9 @@ export class Floorplan3dPanel extends LitElement {
     this._roomBar = bar === "rooms" || bar === "all" ? bar : "off";
     const quality = prefs.get("quality");
     this._quality = quality === "low" || quality === "high" ? quality : "auto";
+    // Maison 3D: the car screen (…/maison3d?car=1): a clean 2D view, light on the head unit's graphics, big buttons
+    this._m3dCar = new URLSearchParams(location.search).has("car");
+    if (this._m3dCar) this._quality = "low";
     this._stats =
       prefs.get("stats") === "1" ||
       new URLSearchParams(location.search).has("fp3d_stats");
@@ -420,7 +426,7 @@ export class Floorplan3dPanel extends LitElement {
     this._angleLock = prefs.get("angle_lock") === "1";
     this._trail = prefs.get("trail") === "1";
     this._cameraWall = false;
-    this._clean = prefs.get("clean") === "1";
+    this._clean = prefs.get("clean") === "1" || new URLSearchParams(location.search).has("car");
     this._phone = prefs.get("phone") === "1";
     this._nowMode = "bar";
     this._solo = prefs.get("phone_solo") === "1";
@@ -2274,6 +2280,7 @@ export class Floorplan3dPanel extends LitElement {
           .m3dWeather=${this._m3dWeather}
           .m3dCameras=${this._m3dCameras}
           .m3dDirector=${this._m3dDirector}
+          .m3dCar=${this._m3dCar}
           .m3dTour=${this._m3dTour}
           .accent=${this._accent}
           ?furnish=${this._furnish && !tt}

@@ -2888,5 +2888,9 @@
  "m3d_curtain_length": "Longueur",
  "m3d_curtain_floor": "jusqu'au sol",
  "m3d_curtain_sill": "jusqu'à l'appui",
- "m3d_curtain_entity": "Motorisation (cover, interrupteur ; vide = ouverts)"
+ "m3d_curtain_entity": "Motorisation (cover, interrupteur ; vide = ouverts)",
+ "m3d_car_open": "{n} ouvert(s)",
+ "m3d_car_closed": "tout est fermé",
+ "m3d_car_actions": "Boutons de l'écran voiture",
+ "m3d_car_hint": "Écran voiture : ouvrir le panneau à l'adresse …/maison3d?car=1 (plan 2D, gros boutons, léger pour l'autoradio)."
 }

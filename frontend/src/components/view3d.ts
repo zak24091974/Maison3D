@@ -707,6 +707,8 @@ export class Fp3dView3d extends LitElement {
     _m3dFlash: { state: true },
     m3dDirector: { attribute: false },
     m3dTour: { attribute: false },
+    m3dCar: { attribute: false },
+    _m3dCarList: { state: true },
     _m3dTrail: { state: true },
     _m3dFlat: { state: true },
     _m3dWall: { state: true },
@@ -903,6 +905,9 @@ export class Fp3dView3d extends LitElement {
   declare m3dDirector: boolean | null;
   /** Maison 3D: after this many minutes without a touch the view tours the rooms (0/null: never). */
   declare m3dTour: number | null;
+  /** Maison 3D: the car screen – the 2D plan, a bar with the time, the weather, what stands open and big buttons. */
+  declare m3dCar: boolean;
+  declare private _m3dCarList: boolean;
   private m3dIdleTimer: ReturnType<typeof setTimeout> | undefined;
   private m3dTourTimer: ReturnType<typeof setTimeout> | undefined;
   private m3dTouring = false;
@@ -1334,6 +1339,8 @@ export class Fp3dView3d extends LitElement {
     this._m3dFlash = false;
     this.m3dDirector = null;
     this.m3dTour = null;
+    this.m3dCar = false;
+    this._m3dCarList = false;
     this._m3dTrail = false;
     this._m3dFlat = false;
     this._m3dWall = false;
@@ -1761,6 +1768,11 @@ export class Fp3dView3d extends LitElement {
       this.m3dSyncWeather();
     if (changed.has("hass") && this.m3dCameras) this.m3dDirect();
     if (changed.has("m3dTour")) this.m3dWake();
+    // the car screen starts in the 2D plan
+    if (this.m3dCar && this.viewer && !this._m3dFlat && !this.m3dCarStarted) {
+      this.m3dCarStarted = true;
+      setTimeout(() => this.m3dToggleFlat(), 800);
+    }
     if (changed.has("m3dCameras") && changed.get("m3dCameras") !== undefined)
       this.syncDevices(true);
     if (changed.has("_menu") && this._menu && !changed.get("_menu")) {
@@ -7670,6 +7682,68 @@ export class Fp3dView3d extends LitElement {
     this.m3dTourTimer = setTimeout(() => this.m3dTourStep(i + 1), 9_000);
   }
 
+  private m3dCarStarted = false;
+
+  /** Maison 3D: what stands open now (doors, windows, garage doors), by name. */
+  private m3dOpenNow(): string[] {
+    const hass = this.hass;
+    const b = this.building;
+    if (!hass || !b || !this.openingLinks) return [];
+    const out: string[] = [];
+    for (const f of b.floors)
+      for (const o of f.openings) {
+        const e = this.openingLinks.get(o.id);
+        if (!e) continue;
+        const s = openingState(hass, e, o.type);
+        if (!s.sensed || !(openingOpen(s, o.type) || s.tilt > 0.02 || (s.tilt2 ?? 0) > 0.02)) continue;
+        const room = f.rooms.find((r) => r.id === o.room_id)?.name ?? "";
+        const id = e.contact ?? e.cover;
+        const kind = translate(hass, o.type === "door" ? "opening_door" : o.type === "garage" ? "opening_garage" : "opening_window");
+        out.push(id ? entityName(hass, id) : `${room} · ${kind}`);
+      }
+    return out;
+  }
+
+  /** Maison 3D: one big button of the car screen: what it is, its state, a tap switches it. */
+  private m3dCarAction(id: string) {
+    const hass = this.hass!;
+    const st = hass.states[id];
+    if (!st) return nothing;
+    const domain = id.split(".")[0];
+    const on = ["on", "open", "opening", "unlocked", "armed_away", "armed_home", "armed_night"].includes(st.state);
+    const tap = () => {
+      if (domain === "cover") void hass.callService("cover", "toggle", { entity_id: id });
+      else if (domain === "lock") void hass.callService("lock", st.state === "locked" ? "unlock" : "lock", { entity_id: id });
+      else if (domain === "scene" || domain === "script") void hass.callService(domain, "turn_on", { entity_id: id });
+      else if (domain === "button" || domain === "input_button") void hass.callService(domain, "press", { entity_id: id });
+      else void hass.callService("homeassistant", "toggle", { entity_id: id });
+    };
+    return html`<button class="m3d-car-btn ${on ? "on" : ""}" @click=${tap}>
+      <b>${entityName(hass, id)}</b><small>${stateText(hass, st)}</small>
+    </button>`;
+  }
+
+  /** Maison 3D: the car screen's bar. */
+  private renderM3dCar() {
+    if (!this.m3dCar || !this.hass || !this.building) return nothing;
+    const hass = this.hass;
+    const open = this.m3dOpenNow();
+    const wx = this.m3dWeatherEntity ?? this.weatherEntityId ?? Object.keys(hass.states).find((id) => id.startsWith("weather."));
+    const w = wx ? hass.states[wx] : undefined;
+    const temp = w?.attributes.temperature;
+    const time = new Date().toLocaleTimeString(hass.language, { hour: "2-digit", minute: "2-digit" });
+    const actions = this.building.settings.m3d_car_actions ?? [];
+    return html`<div class="m3d-car">
+        <span class="m3d-car-time">${time}</span>
+        ${w ? html`<span class="m3d-car-wx">${typeof temp === "number" ? `${Math.round(temp)}°` : ""} ${stateText(hass, w)}</span>` : nothing}
+        <button class="m3d-car-open ${open.length ? "alert" : ""}" @click=${() => (this._m3dCarList = !this._m3dCarList)}>
+          ${open.length ? `⚠ ${translate(hass, "m3d_car_open", { n: open.length })}` : `✓ ${translate(hass, "m3d_car_closed")}`}
+        </button>
+        <span class="m3d-car-actions">${actions.map((id) => this.m3dCarAction(id))}</span>
+      </div>
+      ${this._m3dCarList && open.length ? html`<div class="m3d-car-list" @click=${() => (this._m3dCarList = false)}>${open.map((n) => html`<div>🔓 ${n}</div>`)}</div>` : nothing}`;
+  }
+
   /** Maison 3D: the 2D / 3D switch (bottom right, above the cameras' button). */
   private renderM3dFlat() {
     if (!this.viewer || this._m3dLook) return nothing;
@@ -11876,7 +11950,7 @@ export class Fp3dView3d extends LitElement {
       ${this.clean ? nothing : this.renderEnergy()} ${this.renderHologram()}
       ${this.clean ? nothing : this.renderLegend()}
       ${this.clean && this._find !== null && !this._walk ? this.renderFind() : nothing}
-      ${this.renderClock()} ${this.renderM3dCameras()} ${this.renderM3dWall()} ${this.renderM3dFlat()}
+      ${this.renderClock()} ${this.renderM3dCameras()} ${this.renderM3dWall()} ${this.renderM3dFlat()} ${this.renderM3dCar()}
       ${this._m3dFlash ? html`<div class="m3d-flash"></div>` : nothing}
       ${this.renderAlerts()}
       ${this.clean || this._walk ? nothing : html`${this.renderHousehold()} ${this.renderThumbs()} ${this.renderScenes()} ${this.renderFind()} ${this.renderCentral()}`}
@@ -12877,6 +12951,76 @@ export class Fp3dView3d extends LitElement {
         background: rgba(235, 240, 255, 0.55);
         pointer-events: none;
         z-index: 6;
+      }
+      .m3d-car {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        top: 8px;
+        z-index: 8;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        border-radius: 18px;
+        background: rgba(6, 12, 20, 0.88);
+        color: #fff;
+        font: 600 18px/1.1 system-ui, sans-serif;
+        overflow-x: auto;
+      }
+      .m3d-car-time {
+        font-size: 30px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      .m3d-car-wx {
+        opacity: 0.85;
+        white-space: nowrap;
+      }
+      .m3d-car-open,
+      .m3d-car-btn {
+        min-height: 56px;
+        padding: 6px 16px;
+        border: 0;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        font: inherit;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .m3d-car-open.alert {
+        background: #cc5446;
+      }
+      .m3d-car-actions {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+      }
+      .m3d-car-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .m3d-car-btn small {
+        font-size: 13px;
+        opacity: 0.75;
+        font-weight: 500;
+      }
+      .m3d-car-btn.on {
+        background: #2f8f5b;
+      }
+      .m3d-car-list {
+        position: absolute;
+        top: 90px;
+        left: 8px;
+        z-index: 9;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: rgba(6, 12, 20, 0.94);
+        color: #fff;
+        font: 600 18px/1.6 system-ui, sans-serif;
       }
       .m3d-flat-btn {
         position: absolute;

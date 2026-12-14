@@ -25324,6 +25324,25 @@ export class Fp3dEditor extends LitElement {
           ${this.t("m3d_director_person")}</label
         >
         ${this.num(this.t("m3d_director_back"), st.m3d_director_back ?? 30, (v) => this.setSettings({ m3d_director_back: Math.max(10, Math.min(600, v)) }), 5, 10)}
+        <b class="m3d-wide">🚗 ${this.t("m3d_car_actions")}</b>
+        <datalist id="m3d-car-ids">${Object.keys(this.hass?.states ?? {})
+          .filter((id) => /^(cover|lock|light|switch|scene|script|button|input_boolean|alarm_control_panel)\./.test(id))
+          .map((id) => html`<option value=${id}></option>`)}</datalist>
+        <label class="m3d-field m3d-wide"
+          ><input
+            list="m3d-car-ids"
+            ?disabled=${!admin}
+            placeholder="cover.portail, cover.garage, lock.entree"
+            .value=${(st.m3d_car_actions ?? []).join(", ")}
+            @change=${(e: Event) => {
+              const ids = (e.target as HTMLInputElement).value
+                .split(/[\s,;]+/)
+                .map((x) => x.trim())
+                .filter(Boolean);
+              this.setSettings({ m3d_car_actions: ids.length ? ids : null });
+            }}
+        /></label>
+        <p class="m3d-sub m3d-wide">${this.t("m3d_car_hint")}</p>
       </div>
     </details>`;
   }
