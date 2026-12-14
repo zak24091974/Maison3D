@@ -1262,6 +1262,9 @@ export const deEditor = {
   m3d_laid_no_image: "keins (nur die Farbe)",
   m3d_laid_hint: "Das Bild zeigt EINE Fliese oder Diele; es wird auf jedes Stück gelegt, Fugen dazwischen. Zu sehen in den wohnlichen Stilen.",
   style_pocket: "Schiebetür in der Wand",
+  m3d_lamp_section: "Maison 3D: Leuchte",
+  m3d_lamp_kind: "Art der Leuchte",
+  m3d_lamp_model_hint: "Eigenes Modell (GLB, z. B. aus SketchUp): es ersetzt die Leuchte und leuchtet mit dem Licht – die Teile, deren Material wie Licht, Glas, Schirm, Birne heißt (sonst die hellsten).",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2524,6 +2527,9 @@ const enEditor: Record<EditorKey, string> = {
   m3d_laid_no_image: "none (the colour only)",
   m3d_laid_hint: "The picture shows ONE tile or plank; it is put on every piece, joints between. Shown in the homely styles.",
   style_pocket: "Pocket door (slides into the wall)",
+  m3d_lamp_section: "Maison 3D: lamp",
+  m3d_lamp_kind: "Kind of lamp",
+  m3d_lamp_model_hint: "Own model (GLB, e.g. from SketchUp): it replaces the lamp and glows with the light – the parts whose material is named like light, glass, shade, bulb (else the brightest).",
 };
 
 addTexts(deEditor, enEditor);

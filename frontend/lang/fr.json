@@ -2824,5 +2824,8 @@
  "m3d_laid_image": "Image",
  "m3d_laid_no_image": "aucune (couleur seule)",
  "m3d_laid_hint": "L'image représente UN carreau ou UNE lame : elle est posée sur chaque pièce, avec les joints entre. Visible dans les styles « maison » (Origami, Cosy…).",
- "style_pocket": "Porte à galandage (coulisse dans le mur)"
+ "style_pocket": "Porte à galandage (coulisse dans le mur)",
+ "m3d_lamp_section": "Maison 3D : luminaire",
+ "m3d_lamp_kind": "Type de luminaire",
+ "m3d_lamp_model_hint": "Modèle perso (GLB, p. ex. de SketchUp) : il remplace le luminaire et s'allume avec la lumière – les parties dont la matière s'appelle « verre », « abat-jour », « ampoule », « light », « glass »… (sinon les plus claires)."
 }

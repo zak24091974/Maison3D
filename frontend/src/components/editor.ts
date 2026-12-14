@@ -441,6 +441,7 @@ import {
   type Surroundings,
   M3D_VARIANTS,
   M3D_FLOOR_PATTERNS,
+  LAMP_TYPES,
   type M3dFloor,
   DOOR_FACES,
   glazingBars,
@@ -20599,6 +20600,7 @@ export class Fp3dEditor extends LitElement {
           : nothing
       }
       ${f.type === "model3d" ? this.renderModelFields(f) : nothing}
+      ${LAMP_TYPES.has(f.type) && f.type !== "led_strip" ? this.renderM3dLampFields(f) : nothing}
       ${
         M3D_VARIANTS[f.type]
           ? html`<div class="m3d-form">
@@ -24715,6 +24717,27 @@ export class Fp3dEditor extends LitElement {
     this.requestUpdate();
   }
 
+  /**
+   * Maison 3D: a lamp – its kind (ceiling light, pendant, wall light …, keeping its light) and an own model (GLB)
+   * whose lit parts glow with the light.
+   */
+  private renderM3dLampFields(f: Furniture) {
+    const admin = this.isAdmin;
+    const kinds = [...LAMP_TYPES].filter((t) => t !== "led_strip");
+    return html`<div class="m3d-form m3d-wide">
+      <b class="m3d-wide">💡 ${this.t("m3d_lamp_section")}</b>
+      <label class="m3d-field m3d-wide"
+        >${this.t("m3d_lamp_kind")}<select
+          ?disabled=${!admin}
+          @change=${(e: Event) => this.updateFurniture({ type: (e.target as HTMLSelectElement).value })}
+        >
+          ${kinds.map((t) => html`<option value=${t} ?selected=${t === f.type}>${furnitureName(this.hass, t)}</option>`)}
+        </select></label
+      >
+      ${this.renderModelFields(f, true)}
+    </div>`;
+  }
+
   /** Maison 3D: a laid floor – a ready-made one or its own pattern, sizes, joints, colours and image. */
   private renderLaidFloor(room: Room) {
     const admin = this.isAdmin;
@@ -24814,7 +24837,7 @@ export class Fp3dEditor extends LitElement {
   }
 
   /** Maison 3D: an own 3D model – upload a GLB file or pick one already there, its real size. */
-  private renderModelFields(f: Furniture) {
+  private renderModelFields(f: Furniture, lamp = false) {
     const admin = this.isAdmin;
     if (this.m3dModels === null) void this.loadModels();
     const models = (this.m3dModels ?? []).filter((m) => m.name.toLowerCase().endsWith(".glb"));
@@ -24876,7 +24899,8 @@ export class Fp3dEditor extends LitElement {
       >
         📐 ${this.t("m3d_model_size")}
       </button>
-      <label class="m3d-field m3d-wide"
+      ${lamp ? html`<p class="m3d-sub m3d-wide">${this.t("m3d_lamp_model_hint")}</p>` : nothing}
+      <label class="m3d-field m3d-wide" ?hidden=${lamp}
         >${this.t("m3d_model_colour")}<select
           ?disabled=${!admin}
           @change=${(e: Event) => {

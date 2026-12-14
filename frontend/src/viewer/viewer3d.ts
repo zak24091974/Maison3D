@@ -7,7 +7,7 @@
 
 import { layFloor } from "./m3d-floor-tiles.ts";
 import { MaisonWeather, type HouseBox, type WeatherState } from "./m3d-weather.ts";
-import { onModelReady } from "./models3d.ts";
+import { modelData, onModelReady, type ModelData } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
 import type { HassEntity } from "../types.ts";
@@ -159,6 +159,8 @@ export interface DeviceMarker {
   power?: number | null;
   /** Lights: lamp model drawn at the device position. */
   lamp?: LampModel | null;
+  /** Maison 3D: an own 3D model (GLB) drawn instead of the lamp model; its lit parts glow with the light. */
+  glb?: string | null;
   /** Lamp: turn around y (degrees), size (w, d, h) and height of what it stands on. */
   /** A mirrored lamp furniture (its pack model is drawn mirrored). */
   mirror?: boolean;
@@ -4081,7 +4083,7 @@ export class FloorplanViewer {
     const shapeSig =
       this.wallMode +
       (this.lowQuality ? "L" : this.highQuality ? "H" : "M") +
-      lamps.map((d) => `${d.id},${d.lamp ?? d.model},${d.variant},${d.x},${d.z},${d.y},${d.rotation ?? 0},${d.roll ?? 0},${d.upright ? 1 : 0},${d.rise ?? 0},${d.size?.join("/")},${d.base ?? 0},${d.pack ?? ""},${d.mirror ? 1 : 0},${d.ownLook ? 1 : 0},${d.finish ? JSON.stringify(d.finish) : ""}`).join(";");
+      lamps.map((d) => `${d.id},${d.glb ? `${d.glb}:${modelData(d.glb) ? 1 : 0}` : ""},${d.lamp ?? d.model},${d.variant},${d.x},${d.z},${d.y},${d.rotation ?? 0},${d.roll ?? 0},${d.upright ? 1 : 0},${d.rise ?? 0},${d.size?.join("/")},${d.base ?? 0},${d.pack ?? ""},${d.mirror ? 1 : 0},${d.ownLook ? 1 : 0},${d.finish ? JSON.stringify(d.finish) : ""}`).join(";");
     const glows = lamps.map((d) => this.glowOf(d));
     // a camera's motion is in it too: its wedge on the floor (buildHalos) turns red without any lamp changing (#901)
     const colorSig = lamps.map((d, i) => `${flash(d.id)},${glows[i] ? `${glows[i]!.level.toFixed(3)},${glows[i]!.color.map((c) => c.toFixed(3)).join("/")}` : "off"}${d.motion ? ",m" : ""}`).join(";");
@@ -4104,6 +4106,7 @@ export class FloorplanViewer {
         if (d.model) {
           if (!d.ownLook) pushCameraModel(buf, d.model, d.x, d.model === "camera_ceiling" ? H : d.y, d.z, d.rotation ?? 0);
         }
+        else if (d.glb && modelData(d.glb)) pushGlbLamp(buf, modelData(d.glb)!, d, H);
         else if (packed) pushPackLamp(buf, packed, { x: d.x, z: d.z, rotation: d.rotation ?? 0, w: pw, d: pd, h: ph, mirror: d.mirror, finish: d.finish }, d.base ?? 0, SHADE_SENTINEL);
         // a ceiling fan's blades turn in a group of their own (syncFans)
         else pushLampModel(buf, { ...d, lamp: d.lamp! }, d.top ?? H, SHADE_SENTINEL, d.lamp !== "fan");
@@ -7063,6 +7066,48 @@ function makePatternTexture(): CanvasTexture {
   tex.anisotropy = 4;
   tex.colorSpace = SRGBColorSpace;
   return tex;
+}
+
+/**
+ * Maison 3D: an own lamp model (GLB) stretched to the lamp's size and turned like it – hung under the ceiling, or
+ * standing on its base (a wall light at its mounting height); its lit parts in the shade colour (they glow).
+ */
+function pushGlbLamp(buf: GeoBuffer, m: ModelData, d: DeviceMarker, H: number): void {
+  const [w, dd, h] = d.size ?? [0.3, 0.3, 0.3];
+  const sx = w / m.size[0];
+  const sy = h / m.size[1];
+  const sz = dd / m.size[2];
+  const hung = !!d.lamp && HANGING.has(d.lamp) && d.lamp !== "strip";
+  const y0 = hung ? (d.top ?? H) - h : (d.base ?? 0);
+  const a = ((d.rotation ?? 0) * Math.PI) / 180;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const mx = d.mirror ? -1 : 1;
+  const at = (i: number): number[] => {
+    const x = mx * m.p[i] * sx;
+    const z = m.p[i + 2] * sz;
+    return [d.x + x * c - z * s, y0 + m.p[i + 1] * sy, d.z + x * s + z * c];
+  };
+  const shade = new Color(SHADE_SENTINEL);
+  const ca = new Color();
+  const cb = new Color();
+  const cc = new Color();
+  for (let t = 0; t < m.tris; t++) {
+    const i = t * 9;
+    const A = at(i);
+    const B = at(i + 3);
+    const C = at(i + 6);
+    if (m.glow[t]) {
+      if (d.mirror) buf.tri(A, C, B, shade);
+      else buf.tri(A, B, C, shade);
+      continue;
+    }
+    ca.setRGB(m.c[i], m.c[i + 1], m.c[i + 2]);
+    cb.setRGB(m.c[i + 3], m.c[i + 4], m.c[i + 5]);
+    cc.setRGB(m.c[i + 6], m.c[i + 7], m.c[i + 8]);
+    if (d.mirror) buf.tri(A, C, B, ca, cc, cb);
+    else buf.tri(A, B, C, ca, cb, cc);
+  }
 }
 
 /** Additive floor pattern: picks the atlas tile per vertex and repeats it every metre. */

@@ -12,7 +12,15 @@ export interface ModelData {
   tris: number;
   /** The model's mean brightness (0–1): "style" colours shade each triangle around it. */
   lum: number;
+  /**
+   * Per triangle: 1 where it is a lamp's lit part – a material named like one (light, lamp, glass, shade, bulb …,
+   * also in French) or glowing of its own; without any, the brightest quarter of the model.
+   */
+  glow: Uint8Array;
 }
+
+/** Material names that mean the part that lights up. */
+const GLOWING = /light|lamp|lumi|glass|verre|vitre|abat|shade|bulb|ampoule|emiss|led|diffus|opal|globe|tissu/i;
 
 /** At most this many triangles are kept (a heavy model is thinned evenly beyond it). */
 const MAX_TRIS = 120_000;
@@ -128,6 +136,7 @@ function flatten(root: Object3D): ModelData {
   root.updateMatrixWorld(true);
   const pos: number[] = [];
   const col: number[] = [];
+  const lit: number[] = [];
   const v = new Vector3();
   root.traverse((o) => {
     const mesh = o as Mesh;
@@ -147,6 +156,8 @@ function flatten(root: Object3D): ModelData {
       // SketchUp exports double-sided faces, many of them facing inwards: drawn one-sided they vanish (a sofa's
       // chaise without its seat) – such faces get their back as well
       const both = mat?.side === DoubleSide;
+      const em = mat as (Material & { emissive?: Color }) | undefined;
+      const glowing = !!mat && (GLOWING.test(mat.name ?? "") || (!!em?.emissive && em.emissive.r + em.emissive.g + em.emissive.b > 0.3));
       for (let k = grp.start; k + 2 < grp.start + grp.count; k += 3) {
         const tri: number[] = [];
         const tc: number[] = [];
@@ -162,11 +173,14 @@ function flatten(root: Object3D): ModelData {
           pos.push(tri[j * 3], tri[j * 3 + 1], tri[j * 3 + 2]);
           col.push(tc[j * 3], tc[j * 3 + 1], tc[j * 3 + 2]);
         }
-        if (both)
+        lit.push(glowing ? 1 : 0);
+        if (both) {
           for (const j of [order[0], order[2], order[1]]) {
             pos.push(tri[j * 3], tri[j * 3 + 1], tri[j * 3 + 2]);
             col.push(tc[j * 3], tc[j * 3 + 1], tc[j * 3 + 2]);
           }
+          lit.push(glowing ? 1 : 0);
+        }
       }
     }
   });
@@ -174,16 +188,26 @@ function flatten(root: Object3D): ModelData {
   let tris = pos.length / 9;
   let P = pos;
   let Cc = col;
+  let G = lit;
   if (tris > MAX_TRIS) {
     const step = tris / MAX_TRIS;
     P = [];
     Cc = [];
+    G = [];
     for (let t = 0; t < MAX_TRIS; t++) {
-      const i = Math.floor(t * step) * 9;
+      const k = Math.floor(t * step);
+      const i = k * 9;
       P.push(...pos.slice(i, i + 9));
       Cc.push(...col.slice(i, i + 9));
+      G.push(lit[k]);
     }
     tris = MAX_TRIS;
+  }
+  // no part named like a light: the brightest quarter of the model lights up
+  if (!G.some((g) => g)) {
+    const lums = Array.from({ length: tris }, (_, t) => 0.2126 * Cc[t * 9] + 0.7152 * Cc[t * 9 + 1] + 0.0722 * Cc[t * 9 + 2]);
+    const cut = [...lums].sort((a, b) => a - b)[Math.floor(lums.length * 0.75)] ?? 1;
+    G = lums.map((l) => (l >= cut ? 1 : 0));
   }
   const box = new Box3();
   for (let i = 0; i < P.length; i += 3) box.expandByPoint(v.set(P[i], P[i + 1], P[i + 2]));
@@ -199,5 +223,5 @@ function flatten(root: Object3D): ModelData {
   let lum = 0;
   for (let i = 0; i < Cc.length; i += 3) lum += 0.2126 * Cc[i] + 0.7152 * Cc[i + 1] + 0.0722 * Cc[i + 2];
   lum = Cc.length ? lum / (Cc.length / 3) : 0.5;
-  return { p: out, c: new Float32Array(Cc), size, tris, lum };
+  return { p: out, c: new Float32Array(Cc), size, tris, lum, glow: Uint8Array.from(G) };
 }
