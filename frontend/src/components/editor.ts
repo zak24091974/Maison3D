@@ -25153,6 +25153,38 @@ export class Fp3dEditor extends LitElement {
         📐 ${this.t("m3d_model_size")}
       </button>
       ${lamp ? html`<p class="m3d-sub m3d-wide">${this.t("m3d_lamp_model_hint")}</p>` : nothing}
+      ${
+        lamp
+          ? nothing
+          : html`<label class="m3d-field"
+                >${this.t("m3d_part_motion")}<select
+                  ?disabled=${!admin}
+                  @change=${(e: Event) => {
+                    const v = (e.target as HTMLSelectElement).value;
+                    this.updateFurniture({ m3d_part: v ? { ...(f.m3d_part ?? {}), motion: v as "left" } : null });
+                  }}
+                >
+                  <option value="" ?selected=${!f.m3d_part}>${this.t("m3d_part_none")}</option>
+                  ${(["left", "right", "down", "up", "drawer"] as const).map((v) => html`<option value=${v} ?selected=${f.m3d_part?.motion === v}>${this.t(`m3d_part_${v}` as I18nKey)}</option>`)}
+                </select></label
+              >
+              ${
+                f.m3d_part
+                  ? html`<label class="m3d-field"
+                      >${this.t("m3d_part_entity")}<input
+                        list="m3d-part-ids"
+                        ?disabled=${!admin}
+                        placeholder="binary_sensor.four_porte"
+                        .value=${f.m3d_part.entity ?? ""}
+                        @change=${(e: Event) => this.updateFurniture({ m3d_part: { ...f.m3d_part, entity: (e.target as HTMLInputElement).value.trim() || null } })}
+                      /><datalist id="m3d-part-ids">${Object.keys(this.hass?.states ?? {})
+                        .filter((id) => /^(binary_sensor|switch|cover|input_boolean)\./.test(id))
+                        .map((id) => html`<option value=${id}></option>`)}</datalist></label
+                    >
+                    <p class="m3d-sub m3d-wide">${this.t("m3d_part_hint")}</p>`
+                  : nothing
+              }`
+      }
       <label class="m3d-field m3d-wide" ?hidden=${lamp}
         >${this.t("m3d_model_colour")}<select
           ?disabled=${!admin}

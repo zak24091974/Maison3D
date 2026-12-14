@@ -2895,5 +2895,14 @@
  "m3d_car_hint": "Écran voiture : ouvrir le panneau à l'adresse …/maison3d?car=1 (plan 2D, gros boutons, léger pour l'autoradio).",
  "m3d_print": "Plan coté (PDF)",
  "m3d_print_title": "Plan",
- "m3d_print_hint": "Une page par étage avec les cotes ; choisir « Enregistrer en PDF » dans la fenêtre d'impression."
+ "m3d_print_hint": "Une page par étage avec les cotes ; choisir « Enregistrer en PDF » dans la fenêtre d'impression.",
+ "m3d_part_motion": "Partie mobile",
+ "m3d_part_none": "aucune",
+ "m3d_part_left": "porte, charnière à gauche",
+ "m3d_part_right": "porte, charnière à droite",
+ "m3d_part_down": "abattant vers le bas (four)",
+ "m3d_part_up": "abattant vers le haut",
+ "m3d_part_drawer": "tiroir",
+ "m3d_part_entity": "S'ouvre avec",
+ "m3d_part_hint": "Dans le modèle (SketchUp), nommer le groupe ou la matière de la partie « porte », « tiroir », « abattant » (ou door, drawer, lid)."
 }

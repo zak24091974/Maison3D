@@ -1767,6 +1767,18 @@ export class Fp3dView3d extends LitElement {
     )
       this.m3dSyncWeather();
     if (changed.has("hass") && this.m3dCameras) this.m3dDirect();
+    // Maison 3D: own models' moving parts (oven door, drawer) open with their entity
+    if (this.viewer && this.hass && this.building) {
+      const parts = new Map<string, boolean>();
+      for (const f of this.building.floors)
+        for (const fu of f.furniture) {
+          const id = fu.m3d_part?.entity;
+          if (!id) continue;
+          const st = this.hass.states[id]?.state;
+          parts.set(fu.id, st === "on" || st === "open" || st === "opening");
+        }
+      this.viewer.m3dSetOpenParts(parts);
+    }
     if (changed.has("m3dTour")) this.m3dWake();
     // the car screen starts in the 2D plan
     if (this.m3dCar && this.viewer && !this._m3dFlat && !this.m3dCarStarted) {

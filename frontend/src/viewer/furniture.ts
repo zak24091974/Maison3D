@@ -7,7 +7,7 @@ import { m3dStair } from "./m3d-stairs.ts";
 import { Color } from "three";
 import type { Furniture, Vec2 } from "../model.ts";
 import { builtinBase, gangsOf, stairsULayout, POOL_VALVE_Y, hobGlass, hobZones, woodStoveBody } from "../model.ts";
-import { modelData } from "./models3d.ts";
+import { modelData, openParts } from "./models3d.ts";
 import { kivik, besta, ovenColumn, ovenSpot, aduroHanging, aduroGlass, radiatorModel, airtonUnit, type MPalette } from "./maison-furniture.ts";
 import { adventCandles, isRobotVacuum, mountBase, packItem, packMotion, packMovingPart, packRobotCentre, packRobotPart, packScreen, packSpinAxis, type PackItem, type PackMotion, type PackPart } from "../packs.ts";
 import { fitParts } from "../pack-scale.ts";
@@ -163,18 +163,43 @@ class Builder {
    * Maison 3D: an own model's triangles (positions in its own metres, centred, standing on 0), stretched to
    * w × h × d from its own size; colours are linear.
    */
-  raw(p: Float32Array, c: Float32Array, size: [number, number, number], w: number, d: number, h: number, role: number | null = null, lum = 0.5): void {
+  raw(p: Float32Array, c: Float32Array, size: [number, number, number], w: number, d: number, h: number, role: number | null = null, lum = 0.5, move: { part: Uint8Array; motion: string } | null = null): void {
     const sx = w / size[0];
     const sy = h / size[1];
     const sz = d / size[2];
+    // Maison 3D: an open moving part – turned about its hinge edge (a door, a flap) or pulled out (a drawer)
+    let shift: ((x: number, y: number, z: number) => [number, number, number]) | null = null;
+    if (move && move.part.some((v) => v)) {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z1 = -Infinity, z0 = Infinity;
+      for (let t = 0; t < move.part.length; t++) {
+        if (!move.part[t]) continue;
+        for (let k = 0; k < 9; k += 3) {
+          const x = p[t * 9 + k] * sx, y = p[t * 9 + k + 1] * sy, z = p[t * 9 + k + 2] * sz;
+          x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+        }
+      }
+      const a = (Math.PI / 2) * 0.95;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      shift = {
+        left: (x: number, y: number, z: number): [number, number, number] => [x0 + (x - x0) * c - (z - z1) * s, y, z1 + (x - x0) * s + (z - z1) * c],
+        right: (x: number, y: number, z: number): [number, number, number] => [x1 + (x - x1) * c + (z - z1) * s, y, z1 - (x - x1) * s + (z - z1) * c],
+        down: (x: number, y: number, z: number): [number, number, number] => [x, y0 + (y - y0) * c - (z - z1) * s, z1 + (y - y0) * s + (z - z1) * c],
+        up: (x: number, y: number, z: number): [number, number, number] => [x, y1 + (y - y1) * c + (z - z1) * s, z1 - (y - y1) * s + (z - z1) * c],
+        drawer: (x: number, y: number, z: number): [number, number, number] => [x, y, z + Math.max(0.2, (z1 - z0) * 0.7, d * 0.6)],
+      }[move.motion] ?? null;
+    }
     const ca = new Color();
     const cb = new Color();
     const cc = new Color();
     const flip = this.mirrored;
     for (let i = 0; i < p.length; i += 9) {
-      const A = this.tf(p[i] * sx, p[i + 2] * sz);
-      const B = this.tf(p[i + 3] * sx, p[i + 5] * sz);
-      const Cv = this.tf(p[i + 6] * sx, p[i + 8] * sz);
+      const moved = shift && move!.part[i / 9] ? shift : null;
+      const at = (k: number): [number, number, number] => (moved ? moved(p[i + k] * sx, p[i + k + 1] * sy, p[i + k + 2] * sz) : [p[i + k] * sx, p[i + k + 1] * sy, p[i + k + 2] * sz]);
+      const [pa, pb, pc] = [at(0), at(3), at(6)];
+      const A = this.tf(pa[0], pa[2]);
+      const B = this.tf(pb[0], pb[2]);
+      const Cv = this.tf(pc[0], pc[2]);
       ca.setRGB(c[i], c[i + 1], c[i + 2]);
       cb.setRGB(c[i + 3], c[i + 4], c[i + 5]);
       cc.setRGB(c[i + 6], c[i + 7], c[i + 8]);
@@ -186,9 +211,9 @@ class Builder {
           x.set(role).multiplyScalar(k);
         }
       }
-      const a = [A[0], p[i + 1] * sy, A[1]];
-      const bb = [B[0], p[i + 4] * sy, B[1]];
-      const cv = [Cv[0], p[i + 7] * sy, Cv[1]];
+      const a = [A[0], pa[1], A[1]];
+      const bb = [B[0], pb[1], B[1]];
+      const cv = [Cv[0], pc[1], Cv[1]];
       if (flip) this.buf.tri(a, cv, bb, ca, cc, cb);
       else this.buf.tri(a, bb, cv, ca, cb, cc);
     }
@@ -2097,7 +2122,8 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
       const m = modelData(f.model ?? null);
       if (m) {
         const roles = { fabric: C.fabric, wood: C.wood, white: C.white, metal: C.metal, dark: C.dark } as const;
-        b.raw(m.p, m.c, m.size, w, d, h, f.m3d_colour ? roles[f.m3d_colour] : null, m.lum);
+        const open = f.m3d_part && openParts.get(f.id) ? { part: m.part, motion: f.m3d_part.motion ?? "left" } : null;
+        b.raw(m.p, m.c, m.size, w, d, h, f.m3d_colour ? roles[f.m3d_colour] : null, m.lum, open);
       }
       else {
         b.box(-w / 2, w / 2, 0, h, -d / 2, d / 2, C.white, C.whiteTop, EDGE_FAINT);

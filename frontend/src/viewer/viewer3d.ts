@@ -7,7 +7,7 @@
 
 import { layFloor } from "./m3d-floor-tiles.ts";
 import { MaisonWeather, type HouseBox, type WeatherState } from "./m3d-weather.ts";
-import { modelData, onModelReady, type ModelData } from "./models3d.ts";
+import { modelData, onModelReady, openParts, type ModelData } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
 import type { HassEntity } from "../types.ts";
@@ -6486,6 +6486,19 @@ export class FloorplanViewer {
     r.setPixelRatio(ratio);
     this.invalidate();
     return url;
+  }
+
+  /** Maison 3D: which own models' moving parts stand open (furniture id → open); rebuilt when that changes. */
+  m3dSetOpenParts(next: Map<string, boolean>): void {
+    let changed = next.size !== openParts.size;
+    for (const [id, on] of next) if (openParts.get(id) !== on) changed = true;
+    if (!changed) return;
+    openParts.clear();
+    for (const [id, on] of next) openParts.set(id, on);
+    if (this.building) {
+      this.rebuild();
+      this.invalidate();
+    }
   }
 
   /** Maison 3D: whether the 2D view is on. */

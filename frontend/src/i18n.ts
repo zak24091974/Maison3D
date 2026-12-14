@@ -1698,6 +1698,15 @@ const de = {
   m3d_print: "Bemaßter Plan (PDF)",
   m3d_print_title: "Grundriss",
   m3d_print_hint: "Eine Seite je Geschoss mit Maßen; im Druckdialog „Als PDF speichern“.",
+  m3d_part_motion: "Bewegliches Teil",
+  m3d_part_none: "keins",
+  m3d_part_left: "Tür, Scharnier links",
+  m3d_part_right: "Tür, Scharnier rechts",
+  m3d_part_down: "Klappe nach unten (Ofen)",
+  m3d_part_up: "Klappe nach oben",
+  m3d_part_drawer: "Schublade",
+  m3d_part_entity: "Öffnet mit",
+  m3d_part_hint: "Im Modell (SketchUp) die Gruppe oder das Material des Teils „Tür“, „Porte“, „Tiroir“, „Drawer“ oder „Lid“ nennen.",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3397,6 +3406,15 @@ const en: Record<keyof typeof de, string> = {
   m3d_print: "Dimensioned plan (PDF)",
   m3d_print_title: "Floor plan",
   m3d_print_hint: "One page per floor with dimensions; choose “Save as PDF” in the print dialog.",
+  m3d_part_motion: "Moving part",
+  m3d_part_none: "none",
+  m3d_part_left: "door, hinge left",
+  m3d_part_right: "door, hinge right",
+  m3d_part_down: "flap down (oven)",
+  m3d_part_up: "flap up",
+  m3d_part_drawer: "drawer",
+  m3d_part_entity: "Opens with",
+  m3d_part_hint: "In the model (SketchUp), name the part's group or material “door”, “drawer”, “lid” (or porte, tiroir).",
 };
 
 export type I18nKey = Key;

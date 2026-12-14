@@ -441,6 +441,11 @@ export interface Furniture {
   m3d_colour?: "fabric" | "wood" | "white" | "metal" | "dark" | null;
   /** Maison 3D: a stair made to measure (shape, steps, structure, railings, colours) instead of the plain one. */
   m3d_stair?: M3dStair | null;
+  /**
+   * Maison 3D: an own model's moving part (its groups or materials named door, porte, tiroir, drawer, lid,
+   * abattant …) – how it moves and the entity that opens it (a contact, a switch, a cover).
+   */
+  m3d_part?: { entity?: string | null; motion?: "left" | "right" | "down" | "up" | "drawer" | null } | null;
   /** LED strip: tilt about its length (°; 0 = lying flat, 90 = its face points sideways, e.g. along a roof slope). */
   tilt?: number;
   /** LED strip: rising along its length (°; up the stairs, a handrail; D539); its height above the floor is its middle. */
