@@ -551,3 +551,29 @@ def test_real_packs_keep_their_limits() -> None:
     ):
         with pytest.raises(vol.Invalid):
             ITEM_SCHEMA(wrong)
+
+
+def test_maison3d_pocket_door_and_own_fields_are_kept() -> None:
+    """Maison 3D: a pocket door saves; our own fields (curtains, own leaf, laid floors …) pass through."""
+    door = {
+        "id": "o1",
+        "room_id": "r1",
+        "edge": 0,
+        "offset": 1,
+        "type": "door",
+        "width": 0.83,
+        "sill": 0,
+        "height": 2.04,
+    }
+    saved = OPENING_SCHEMA({**door, "style": "pocket", "m3d_curtain": {"color": "#c9b79c"}, "m3d_model": "/x.glb"})
+    assert saved["style"] == "pocket"
+    assert saved["m3d_curtain"] == {"color": "#c9b79c"}
+    room = ROOM_SCHEMA(
+        {
+            **ROOM,
+            "m3d_floor": {"pattern": "herringbone", "tile_w": 0.09, "tile_l": 0.54},
+            "m3d_walls": {"plinth_h": 0.08},
+        }
+    )
+    assert room["m3d_floor"]["pattern"] == "herringbone"
+    assert room["m3d_walls"]["plinth_h"] == 0.08
