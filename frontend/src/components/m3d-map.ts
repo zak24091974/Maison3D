@@ -4,10 +4,23 @@
 // and windows standing open show red. Plain SVG – light on any screen (a phone, a car's head unit).
 
 import { css, html, LitElement, nothing, svg } from "lit";
-import { entityName, lightGlow, openingEntities, openingOpen, openingState, roomClimateValue } from "../devices.ts";
+import {
+  entityName,
+  lightGlow,
+  openingEntities,
+  openingOpen,
+  openingState,
+  roomClimateValue,
+} from "../devices.ts";
 import { translate } from "../i18n.ts";
 import { stateText } from "../markers.ts";
-import { isLamp, polygonArea, type Building, type Floor, type Vec2 } from "../model.ts";
+import {
+  isLamp,
+  polygonArea,
+  type Building,
+  type Floor,
+  type Vec2,
+} from "../model.ts";
 import type { HassEntity, HomeAssistant } from "../types.ts";
 
 /** A device on the map: where, which entity, how it looks. */
@@ -18,7 +31,8 @@ interface MapDevice {
 }
 
 /** Domains a tap switches (the others open their details). */
-const TAPPABLE = /^(light|switch|fan|input_boolean|cover|lock|scene|script|button|input_button|media_player|climate)\./;
+const TAPPABLE =
+  /^(light|switch|fan|input_boolean|cover|lock|scene|script|button|input_button|media_player|climate)\./;
 
 /** A plain icon per domain (Material Design Icons, as Home Assistant draws them). */
 function iconOf(st: HassEntity): string {
@@ -30,11 +44,15 @@ function iconOf(st: HassEntity): string {
     case "light":
       return on ? "mdi:lightbulb-on" : "mdi:lightbulb-outline";
     case "switch":
-      return dc === "outlet" ? "mdi:power-socket-eu" : "mdi:toggle-switch-variant";
+      return dc === "outlet"
+        ? "mdi:power-socket-eu"
+        : "mdi:toggle-switch-variant";
     case "fan":
       return "mdi:fan";
     case "cover":
-      return st.state === "closed" ? "mdi:window-shutter" : "mdi:window-shutter-open";
+      return st.state === "closed"
+        ? "mdi:window-shutter"
+        : "mdi:window-shutter-open";
     case "lock":
       return st.state === "locked" ? "mdi:lock" : "mdi:lock-open-variant";
     case "climate":
@@ -60,7 +78,13 @@ function iconOf(st: HassEntity): string {
               ? "mdi:water-alert"
               : "mdi:checkbox-blank-circle-outline";
     case "sensor":
-      return dc === "temperature" ? "mdi:thermometer" : dc === "humidity" ? "mdi:water-percent" : dc === "power" ? "mdi:flash" : "mdi:gauge";
+      return dc === "temperature"
+        ? "mdi:thermometer"
+        : dc === "humidity"
+          ? "mdi:water-percent"
+          : dc === "power"
+            ? "mdi:flash"
+            : "mdi:gauge";
     case "scene":
       return "mdi:palette";
     case "script":
@@ -73,12 +97,103 @@ function iconOf(st: HassEntity): string {
 /** Without Home Assistant's icons (a preview): a symbol per domain. */
 function emojiOf(st: HassEntity): string {
   const d = st.entity_id.split(".")[0];
-  return { light: "💡", switch: "🔌", fan: "🌀", cover: "🪟", lock: "🔒", climate: "🌡", camera: "📷", media_player: "📺", vacuum: "🤖", sensor: "📟", binary_sensor: "◉", scene: "🎨", script: "▶" }[d] ?? "•";
+  return (
+    {
+      light: "💡",
+      switch: "🔌",
+      fan: "🌀",
+      cover: "🪟",
+      lock: "🔒",
+      climate: "🌡",
+      camera: "📷",
+      media_player: "📺",
+      vacuum: "🤖",
+      sensor: "📟",
+      binary_sensor: "◉",
+      scene: "🎨",
+      script: "▶",
+    }[d] ?? "•"
+  );
+}
+
+/** The roomiest spot of a polygon: of a grid of points inside it, the one farthest from its edges. */
+function labelPoint(poly: Vec2[]): Vec2 {
+  const xs = poly.map((p) => p[0]);
+  const zs = poly.map((p) => p[1]);
+  const [x0, x1, z0, z1] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...zs),
+    Math.max(...zs),
+  ];
+  const inside = (p: Vec2) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i];
+      const b = poly[j];
+      if (
+        a[1] > p[1] !== b[1] > p[1] &&
+        p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]
+      )
+        c = !c;
+    }
+    return c;
+  };
+  const edgeDist = (p: Vec2) => {
+    let best = Infinity;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const t = Math.max(
+        0,
+        Math.min(
+          1,
+          ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1),
+        ),
+      );
+      best = Math.min(
+        best,
+        Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t),
+      );
+    }
+    return best;
+  };
+  let best: Vec2 = [(x0 + x1) / 2, (z0 + z1) / 2];
+  let score = -Infinity;
+  const n = 14;
+  for (let i = 0; i <= n; i++)
+    for (let j = 0; j <= n; j++) {
+      const p: Vec2 = [x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * j) / n];
+      if (!inside(p)) continue;
+      // nearly as roomy counts as a tie: then the spot nearer the middle wins (a long strip's label sits centred)
+      const d =
+        Math.round(edgeDist(p) * 10) / 10 -
+        Math.hypot(p[0] - (x0 + x1) / 2, p[1] - (z0 + z1) / 2) * 0.01;
+      if (d > score) {
+        score = d;
+        best = p;
+      }
+    }
+  return best;
 }
 
 /** Whether a device stands "on" (drawn lit). */
 function isOn(st: HassEntity): boolean {
-  return ["on", "open", "opening", "unlocked", "playing", "heat", "cool", "heat_cool", "cleaning", "home"].includes(st.state);
+  // a blind is told by its icon (open / closed), not lit: a house in daytime would be all yellow
+  if (st.entity_id.startsWith("cover.")) return false;
+  return [
+    "on",
+    "opening",
+    "unlocked",
+    "playing",
+    "heat",
+    "cool",
+    "heat_cool",
+    "cleaning",
+    "home",
+  ].includes(st.state);
 }
 
 export class M3dMap extends LitElement {
@@ -94,8 +209,8 @@ export class M3dMap extends LitElement {
   declare building: Building | null;
   /** The floor shown first (null: the one nearest the ground). */
   declare floorId: string | null;
-  private declare _floor: string | null;
-  private declare _info: string | null;
+  declare private _floor: string | null;
+  declare private _info: string | null;
   private pressTimer: ReturnType<typeof setTimeout> | undefined;
   private pressed = false;
 
@@ -109,24 +224,41 @@ export class M3dMap extends LitElement {
   }
 
   private floors(): Floor[] {
-    return (this.building?.floors ?? []).filter((f) => f.rooms.some((r) => r.points.length >= 3));
+    return (this.building?.floors ?? []).filter((f) =>
+      f.rooms.some((r) => r.points.length >= 3),
+    );
   }
 
   private shown(): Floor | null {
     const floors = this.floors();
     const id = this._floor ?? this.floorId;
-    return floors.find((f) => f.id === id) ?? [...floors].sort((a, b) => Math.abs(a.elevation) - Math.abs(b.elevation))[0] ?? null;
+    return (
+      floors.find((f) => f.id === id) ??
+      [...floors].sort(
+        (a, b) => Math.abs(a.elevation) - Math.abs(b.elevation),
+      )[0] ??
+      null
+    );
   }
 
   /** The devices of a floor: its placed entities and the lamps / appliances linked to one. */
   private devices(floor: Floor): MapDevice[] {
     const hass = this.hass!;
     const out = new Map<string, MapDevice>();
-    for (const p of floor.placements) if (hass.states[p.entity_id]) out.set(p.entity_id, { id: p.entity_id, x: p.x, z: p.z });
+    for (const p of floor.placements)
+      if (hass.states[p.entity_id])
+        out.set(p.entity_id, { id: p.entity_id, x: p.x, z: p.z });
     for (const f of floor.furniture) {
       const id = f.entity && f.entity !== "none" ? f.entity : null;
       if (!id || !hass.states[id] || out.has(id)) continue;
-      if (isLamp(f.type) || f.type === "model3d" || /oven|hob|washer|dryer|dishwasher|fridge|tv|radiator|ac_unit|stove/.test(f.type)) out.set(id, { id, x: f.x, z: f.z });
+      if (
+        isLamp(f.type) ||
+        f.type === "model3d" ||
+        /oven|hob|washer|dryer|dishwasher|fridge|tv|radiator|ac_unit|stove/.test(
+          f.type,
+        )
+      )
+        out.set(id, { id, x: f.x, z: f.z });
     }
     return [...out.values()];
   }
@@ -137,16 +269,28 @@ export class M3dMap extends LitElement {
     if (!hass || !st) return;
     const d = id.split(".")[0];
     if (!TAPPABLE.test(id)) return this.more(id);
-    if (d === "cover") void hass.callService("cover", "toggle", { entity_id: id });
-    else if (d === "lock") void hass.callService("lock", st.state === "locked" ? "unlock" : "lock", { entity_id: id });
-    else if (d === "scene" || d === "script") void hass.callService(d, "turn_on", { entity_id: id });
-    else if (d === "button" || d === "input_button") void hass.callService(d, "press", { entity_id: id });
+    if (d === "cover")
+      void hass.callService("cover", "toggle", { entity_id: id });
+    else if (d === "lock")
+      void hass.callService("lock", st.state === "locked" ? "unlock" : "lock", {
+        entity_id: id,
+      });
+    else if (d === "scene" || d === "script")
+      void hass.callService(d, "turn_on", { entity_id: id });
+    else if (d === "button" || d === "input_button")
+      void hass.callService(d, "press", { entity_id: id });
     else if (d === "climate") this.more(id);
     else void hass.callService("homeassistant", "toggle", { entity_id: id });
   }
 
   private more(id: string): void {
-    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: id }, bubbles: true, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent("hass-more-info", {
+        detail: { entityId: id },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   /** A press: short = act, long (½ s) = details. */
@@ -168,7 +312,10 @@ export class M3dMap extends LitElement {
   protected render() {
     const hass = this.hass;
     const floor = this.shown();
-    if (!hass || !floor) return html`<div class="empty">${translate(hass ?? undefined, "m3d_map_empty")}</div>`;
+    if (!hass || !floor)
+      return html`<div class="empty">
+        ${translate(hass ?? undefined, "m3d_map_empty")}
+      </div>`;
     const pts = floor.rooms.flatMap((r) => r.points);
     const xs = pts.map((p) => p[0]);
     const zs = pts.map((p) => p[1]);
@@ -186,7 +333,11 @@ export class M3dMap extends LitElement {
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
         const a = poly[i];
         const b = poly[j];
-        if (a[1] > p[1] !== b[1] > p[1] && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c;
+        if (
+          a[1] > p[1] !== b[1] > p[1] &&
+          p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]
+        )
+          c = !c;
       }
       return c;
     };
@@ -195,17 +346,40 @@ export class M3dMap extends LitElement {
       .filter((room) => room.points.length >= 3)
       .map((room) => {
         const lit = devices
-          .filter((d) => d.id.startsWith("light.") && inside([d.x, d.z], room.points))
+          .filter(
+            (d) => d.id.startsWith("light.") && inside([d.x, d.z], room.points),
+          )
           .map((d) => lightGlow(hass.states[d.id]))
           .filter((g): g is NonNullable<typeof g> => !!g)
           .sort((a, b) => b.level - a.level)[0];
-        const fill = lit ? `rgba(${lit.color.map((c) => Math.round(c * 255)).join(",")},${(0.25 + 0.35 * lit.level).toFixed(2)})` : "var(--m3d-map-room)";
-        const c = room.points.reduce((a, p) => [a[0] + p[0] / room.points.length, a[1] + p[1] / room.points.length], [0, 0]);
+        const fill = lit
+          ? `rgba(${lit.color.map((c) => Math.round(c * 255)).join(",")},${(0.25 + 0.35 * lit.level).toFixed(2)})`
+          : "var(--m3d-map-room)";
+        const d =
+          room.points
+            .map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`)
+            .join(" ") + "Z";
+        return svg`<path d=${d} class="room ${lit ? "lit" : ""}" style="fill:${fill}"></path>`;
+      });
+    // the names on top of every tile, each at the roomiest spot of its room (an L-shaped room's middle is elsewhere)
+    const labels = floor.rooms
+      .filter((room) => room.points.length >= 3)
+      .map((room) => {
+        const c = labelPoint(room.points);
         const t = roomClimateValue(hass, floor, room, "temperature");
-        const d = room.points.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ") + "Z";
+        const rw =
+          Math.max(...room.points.map((p) => p[0])) -
+          Math.min(...room.points.map((p) => p[0]));
         const small = Math.abs(polygonArea(room.points)) < 4;
-        return svg`<path d=${d} class="room ${lit ? "lit" : ""}" style="fill:${fill}"></path>
-          <text x=${c[0]} y=${c[1] - (small ? 0 : r * 0.9)} class="name" font-size=${small ? r * 0.75 : r * 1.05}>${room.name}</text>
+        const rh =
+          Math.max(...room.points.map((p) => p[1])) -
+          Math.min(...room.points.map((p) => p[1]));
+        const fs = Math.min(
+          small ? r * 0.75 : r * 1.05,
+          rw / Math.max(4, room.name.length * 0.62),
+          rh * 0.3,
+        );
+        return svg`<text x=${c[0]} y=${c[1] - (small ? 0 : r * 0.9)} class="name" font-size=${fs}>${room.name}</text>
           ${t !== null && !small ? svg`<text x=${c[0]} y=${c[1] + r * 0.4} class="temp" font-size=${r * 0.95}>${t.toFixed(1)}°</text>` : nothing}`;
       });
     // doors and windows: a gap in the wall, red while open
@@ -229,7 +403,11 @@ export class M3dMap extends LitElement {
       const st = hass.states[d.id]!;
       const on = isOn(st);
       const glow = d.id.startsWith("light.") ? lightGlow(st) : null;
-      const col = glow ? `rgb(${glow.color.map((c) => Math.round(c * 255)).join(",")})` : on ? "#ffd36b" : "var(--m3d-map-off)";
+      const col = glow
+        ? `rgb(${glow.color.map((c) => Math.round(c * 255)).join(",")})`
+        : on
+          ? "#ffd36b"
+          : "var(--m3d-map-off)";
       const unavailable = st.state === "unavailable";
       return svg`<g class="dev ${on ? "on" : ""} ${unavailable ? "na" : ""}" transform="translate(${d.x} ${d.z})"
           @pointerdown=${(e: Event) => {
@@ -261,6 +439,7 @@ export class M3dMap extends LitElement {
       <svg viewBox="${x0} ${z0} ${w} ${h}" preserveAspectRatio="xMidYMid meet">
         <g class="rooms">${roomTiles}</g>
         <g>${openings}</g>
+        <g>${labels}</g>
         <g style="--r:${r}">${buttons}</g>
       </svg>
       ${info ? html`<div class="info"><b>${entityName(hass, info.entity_id)}</b> · ${stateText(hass, info)}</div>` : nothing}
@@ -311,6 +490,8 @@ export class M3dMap extends LitElement {
     }
     svg {
       flex: 1;
+      padding-bottom: var(--m3d-map-bottom, 56px);
+      box-sizing: border-box;
       min-height: 0;
       width: 100%;
       touch-action: manipulation;
