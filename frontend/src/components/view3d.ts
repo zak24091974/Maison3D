@@ -7071,6 +7071,7 @@ export class Fp3dView3d extends LitElement {
       lamp: model,
       // Maison 3D: an own model for the lamp (its lit parts glow)
       glb: f.model ?? null,
+      glbLit: f.m3d_lit ?? null,
       rotation: f.rotation,
       mirror: !!f.mirror,
       roll: f.tilt ?? 0,

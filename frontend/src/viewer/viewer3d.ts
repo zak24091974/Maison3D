@@ -161,6 +161,8 @@ export interface DeviceMarker {
   lamp?: LampModel | null;
   /** Maison 3D: an own 3D model (GLB) drawn instead of the lamp model; its lit parts glow with the light. */
   glb?: string | null;
+  /** Maison 3D: which parts of the own model light up (see Furniture.m3d_lit). */
+  glbLit?: "auto" | "top" | "bottom" | "ends" | "all" | null;
   /** Lamp: turn around y (degrees), size (w, d, h) and height of what it stands on. */
   /** A mirrored lamp furniture (its pack model is drawn mirrored). */
   mirror?: boolean;
@@ -7147,11 +7149,27 @@ function makePatternTexture(): CanvasTexture {
  */
 function pushGlbLamp(buf: GeoBuffer, m: ModelData, d: DeviceMarker, H: number): void {
   const [w, dd, h] = d.size ?? [0.3, 0.3, 0.3];
-  const sx = w / m.size[0];
-  const sy = h / m.size[1];
-  const sz = dd / m.size[2];
+  // the model keeps its own proportions: the lamp's width and depth set its size; a hanging lamp hangs its height
+  // (the drop) below the ceiling, on a cord down to it
+  const k = Math.min(w / m.size[0], dd / m.size[2]);
+  const sx = k;
+  const sy = k;
+  const sz = k;
   const hung = !!d.lamp && HANGING.has(d.lamp) && d.lamp !== "strip";
-  const y0 = hung ? (d.top ?? H) - h : (d.base ?? 0);
+  const ceiling = d.top ?? H;
+  const y0 = hung ? ceiling - Math.max(h, m.size[1] * k) : (d.base ?? 0);
+  if (hung && ceiling - (y0 + m.size[1] * k) > 0.02) {
+    const cord = new Color(0x2a2a2a);
+    const r = 0.004;
+    const y1 = y0 + m.size[1] * k;
+    for (const [ax, az, bx, bz] of [
+      [-r, -r, r, -r],
+      [r, -r, r, r],
+      [r, r, -r, r],
+      [-r, r, -r, -r],
+    ])
+      buf.tri([d.x + ax, y1, d.z + az], [d.x + bx, y1, d.z + bz], [d.x + bx, ceiling, d.z + bz], cord, cord, cord);
+  }
   const a = ((d.rotation ?? 0) * Math.PI) / 180;
   const c = Math.cos(a);
   const s = Math.sin(a);
@@ -7170,7 +7188,10 @@ function pushGlbLamp(buf: GeoBuffer, m: ModelData, d: DeviceMarker, H: number): 
     const A = at(i);
     const B = at(i + 3);
     const C = at(i + 6);
-    if (m.glow[t]) {
+    const cy = (m.p[i + 1] + m.p[i + 4] + m.p[i + 7]) / 3 / (m.size[1] || 1);
+    const lit = d.glbLit ?? "auto";
+    const on = lit === "all" ? true : lit === "top" ? cy > 0.78 : lit === "bottom" ? cy < 0.22 : lit === "ends" ? cy > 0.78 || cy < 0.22 : !!m.glow[t];
+    if (on) {
       if (d.mirror) buf.tri(A, C, B, shade);
       else buf.tri(A, B, C, shade);
       continue;

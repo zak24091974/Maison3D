@@ -441,6 +441,8 @@ export interface Furniture {
   m3d_colour?: "fabric" | "wood" | "white" | "metal" | "dark" | null;
   /** Maison 3D: a stair made to measure (shape, steps, structure, railings, colours) instead of the plain one. */
   m3d_stair?: M3dStair | null;
+  /** Maison 3D: which parts of an own lamp model light up – named glass/shade/bulb parts (auto), its top, bottom, both ends, all. */
+  m3d_lit?: "auto" | "top" | "bottom" | "ends" | "all" | null;
   /**
    * Maison 3D: an own model's moving part (its groups or materials named door, porte, tiroir, drawer, lid,
    * abattant …) – how it moves and the entity that opens it (a contact, a switch, a cover).

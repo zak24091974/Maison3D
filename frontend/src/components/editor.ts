@@ -24916,6 +24916,42 @@ export class Fp3dEditor extends LitElement {
           ${kinds.map((t) => html`<option value=${t} ?selected=${t === f.type}>${furnitureName(this.hass, t)}</option>`)}
         </select></label
       >
+      <label class="m3d-field"
+        >${this.t("m3d_lamp_watts")}<input
+          type="number"
+          min="5"
+          max="300"
+          step="5"
+          ?disabled=${!admin}
+          .value=${String(Math.round(((f.glow_scale ?? 100) / 100) * 60))}
+          @change=${(e: Event) => {
+            const w = Math.max(5, Math.min(300, Number((e.target as HTMLInputElement).value) || 60));
+            this.updateFurniture({ glow_scale: Math.round((w / 60) * 100) });
+          }}
+      /></label>
+      <label class="m3d-field"
+        >${this.t("m3d_lamp_white")}<select ?disabled=${!admin} @change=${(e: Event) => this.updateFurniture({ glow_color: (e.target as HTMLSelectElement).value || null })}>
+          ${(
+            [
+              ["", "m3d_white_auto"],
+              ["#ffbf73", "m3d_white_amber"],
+              ["#ffd9a0", "m3d_white_warm"],
+              ["#fff1dc", "m3d_white_neutral"],
+              ["#e8f0ff", "m3d_white_cool"],
+            ] as const
+          ).map(([v, k]) => html`<option value=${v} ?selected=${(f.glow_color ?? "") === v}>${this.t(k)}</option>`)}
+          ${f.glow_color && !["#ffbf73", "#ffd9a0", "#fff1dc", "#e8f0ff"].includes(f.glow_color) ? html`<option value=${f.glow_color} selected>${f.glow_color}</option>` : nothing}
+        </select></label
+      >
+      ${
+        f.model
+          ? html`<label class="m3d-field m3d-wide"
+              >${this.t("m3d_lit")}<select ?disabled=${!admin} @change=${(e: Event) => this.updateFurniture({ m3d_lit: ((e.target as HTMLSelectElement).value || null) as Furniture["m3d_lit"] })}>
+                ${(["auto", "top", "bottom", "ends", "all"] as const).map((v) => html`<option value=${v === "auto" ? "" : v} ?selected=${(f.m3d_lit ?? "auto") === v}>${this.t(`m3d_lit_${v}`)}</option>`)}
+              </select></label
+            >`
+          : nothing
+      }
       ${this.renderModelFields(f, true)}
     </div>`;
   }
@@ -25153,6 +25189,11 @@ export class Fp3dEditor extends LitElement {
         📐 ${this.t("m3d_model_size")}
       </button>
       ${lamp ? html`<p class="m3d-sub m3d-wide">${this.t("m3d_lamp_model_hint")}</p>` : nothing}
+      ${
+        !lamp && f.model
+          ? html`<button class="m3d-btn m3d-wide" ?disabled=${!admin} @click=${() => this.updateFurniture({ type: "lamp_ceiling" })}>💡 ${this.t("m3d_make_lamp")}</button>`
+          : nothing
+      }
       ${
         lamp
           ? nothing

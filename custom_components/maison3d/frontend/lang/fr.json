@@ -2904,5 +2904,19 @@
  "m3d_part_up": "abattant vers le haut",
  "m3d_part_drawer": "tiroir",
  "m3d_part_entity": "S'ouvre avec",
- "m3d_part_hint": "Dans le modèle (SketchUp), nommer le groupe ou la matière de la partie « porte », « tiroir », « abattant » (ou door, drawer, lid)."
+ "m3d_part_hint": "Dans le modèle (SketchUp), nommer le groupe ou la matière de la partie « porte », « tiroir », « abattant » (ou door, drawer, lid).",
+ "m3d_lamp_watts": "Puissance (W, équiv. ampoule)",
+ "m3d_lamp_white": "Teinte",
+ "m3d_white_auto": "celle de la lumière (couleur/température)",
+ "m3d_white_amber": "ambre 2200 K",
+ "m3d_white_warm": "blanc chaud 2700 K",
+ "m3d_white_neutral": "blanc neutre 4000 K",
+ "m3d_white_cool": "blanc froid 6000 K",
+ "m3d_lit": "Parties qui s'allument",
+ "m3d_lit_auto": "automatique (verre, abat-jour, ampoule…)",
+ "m3d_lit_top": "le haut",
+ "m3d_lit_bottom": "le bas",
+ "m3d_lit_ends": "le haut et le bas",
+ "m3d_lit_all": "tout",
+ "m3d_make_lamp": "C'est un luminaire (le lier à une lumière)"
 }

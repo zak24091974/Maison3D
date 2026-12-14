@@ -1707,6 +1707,20 @@ const de = {
   m3d_part_drawer: "Schublade",
   m3d_part_entity: "Öffnet mit",
   m3d_part_hint: "Im Modell (SketchUp) die Gruppe oder das Material des Teils „Tür“, „Porte“, „Tiroir“, „Drawer“ oder „Lid“ nennen.",
+  m3d_lamp_watts: "Leistung (W, Glühlampe)",
+  m3d_lamp_white: "Lichtfarbe",
+  m3d_white_auto: "vom Licht (Farbe/Temperatur)",
+  m3d_white_amber: "Bernstein 2200 K",
+  m3d_white_warm: "Warmweiß 2700 K",
+  m3d_white_neutral: "Neutralweiß 4000 K",
+  m3d_white_cool: "Kaltweiß 6000 K",
+  m3d_lit: "Leuchtende Teile des Modells",
+  m3d_lit_auto: "automatisch (Glas, Schirm, Birne …)",
+  m3d_lit_top: "oben",
+  m3d_lit_bottom: "unten",
+  m3d_lit_ends: "oben und unten",
+  m3d_lit_all: "alles",
+  m3d_make_lamp: "Ist eine Leuchte (mit einem Licht verbinden)",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3415,6 +3429,20 @@ const en: Record<keyof typeof de, string> = {
   m3d_part_drawer: "drawer",
   m3d_part_entity: "Opens with",
   m3d_part_hint: "In the model (SketchUp), name the part's group or material “door”, “drawer”, “lid” (or porte, tiroir).",
+  m3d_lamp_watts: "Power (W, bulb equivalent)",
+  m3d_lamp_white: "Light colour",
+  m3d_white_auto: "from the light (colour/temperature)",
+  m3d_white_amber: "amber 2200 K",
+  m3d_white_warm: "warm white 2700 K",
+  m3d_white_neutral: "neutral white 4000 K",
+  m3d_white_cool: "cool white 6000 K",
+  m3d_lit: "Lit parts of the model",
+  m3d_lit_auto: "automatic (glass, shade, bulb …)",
+  m3d_lit_top: "top",
+  m3d_lit_bottom: "bottom",
+  m3d_lit_ends: "top and bottom",
+  m3d_lit_all: "all of it",
+  m3d_make_lamp: "It is a lamp (link it to a light)",
 };
 
 export type I18nKey = Key;
