@@ -2919,5 +2919,6 @@
  "m3d_lit_ends": "le haut et le bas",
  "m3d_lit_all": "tout",
  "m3d_make_lamp": "C'est un luminaire (le lier à une lumière)",
- "m3d_lib_own_lamp": "Mon luminaire (GLB)…"
+ "m3d_lib_own_lamp": "Mon luminaire (GLB)…",
+ "m3d_car_running": "{n} en marche"
 }

@@ -2024,6 +2024,8 @@ export function techBase(f: { type: string; variant?: string | null; h: number }
 
 export const ELECTRIC_FURNITURE = new Set<string>([
   ...LAMP_TYPES,
+  // Maison 3D: an own model can be an appliance (oven, dishwasher …) linked to its plug or its device
+  "model3d",
   "radiator",
   "ac_unit",
   "awning",

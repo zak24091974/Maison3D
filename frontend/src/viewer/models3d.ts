@@ -19,7 +19,15 @@ export interface ModelData {
   glow: Uint8Array;
   /** Per triangle: 1 where it belongs to a moving part (a group or material named door, porte, tiroir, drawer, lid …). */
   part: Uint8Array;
+  /** Per triangle: 1 where it is a display or a pilot light (named écran, display, afficheur, voyant, led, hublot …). */
+  screen: Uint8Array;
 }
+
+/** Names that mean a display or a pilot light, lit while the appliance runs. */
+const SCREEN = /ecran|écran|display|afficheur|voyant|led|hublot|screen|indicator|temoin|témoin/i;
+
+/** Maison 3D: which own models run now (furniture id → running), set by the view from Home Assistant. */
+export const runningItems = new Map<string, boolean>();
 
 /** Names that mean a moving part of a model. */
 const MOVING = /door|porte|tiroir|drawer|lid|couvercle|abattant|flap|vantail|hatch/i;
@@ -146,6 +154,7 @@ function flatten(root: Object3D): ModelData {
   const col: number[] = [];
   const lit: number[] = [];
   const mov: number[] = [];
+  const scr: number[] = [];
   const v = new Vector3();
   root.traverse((o) => {
     const mesh = o as Mesh;
@@ -167,6 +176,8 @@ function flatten(root: Object3D): ModelData {
       const both = mat?.side === DoubleSide;
       let moving = MOVING.test(mat?.name ?? "");
       for (let o: Object3D | null = mesh; o && !moving; o = o.parent) moving = MOVING.test(o.name ?? "");
+      let shows = SCREEN.test(mat?.name ?? "");
+      for (let o: Object3D | null = mesh; o && !shows; o = o.parent) shows = SCREEN.test(o.name ?? "");
       const em = mat as (Material & { emissive?: Color }) | undefined;
       const glowing = !!mat && (GLOWING.test(mat.name ?? "") || (!!em?.emissive && em.emissive.r + em.emissive.g + em.emissive.b > 0.3));
       for (let k = grp.start; k + 2 < grp.start + grp.count; k += 3) {
@@ -186,6 +197,7 @@ function flatten(root: Object3D): ModelData {
         }
         lit.push(glowing ? 1 : 0);
         mov.push(moving ? 1 : 0);
+        scr.push(shows ? 1 : 0);
         if (both) {
           for (const j of [order[0], order[2], order[1]]) {
             pos.push(tri[j * 3], tri[j * 3 + 1], tri[j * 3 + 2]);
@@ -193,6 +205,7 @@ function flatten(root: Object3D): ModelData {
           }
           lit.push(glowing ? 1 : 0);
           mov.push(moving ? 1 : 0);
+          scr.push(shows ? 1 : 0);
         }
       }
     }
@@ -203,12 +216,14 @@ function flatten(root: Object3D): ModelData {
   let Cc = col;
   let G = lit;
   let M = mov;
+  let S = scr;
   if (tris > MAX_TRIS) {
     const step = tris / MAX_TRIS;
     P = [];
     Cc = [];
     G = [];
     M = [];
+    S = [];
     for (let t = 0; t < MAX_TRIS; t++) {
       const k = Math.floor(t * step);
       const i = k * 9;
@@ -216,6 +231,7 @@ function flatten(root: Object3D): ModelData {
       Cc.push(...col.slice(i, i + 9));
       G.push(lit[k]);
       M.push(mov[k]);
+      S.push(scr[k]);
     }
     tris = MAX_TRIS;
   }
@@ -239,5 +255,5 @@ function flatten(root: Object3D): ModelData {
   let lum = 0;
   for (let i = 0; i < Cc.length; i += 3) lum += 0.2126 * Cc[i] + 0.7152 * Cc[i + 1] + 0.0722 * Cc[i + 2];
   lum = Cc.length ? lum / (Cc.length / 3) : 0.5;
-  return { p: out, c: new Float32Array(Cc), size, tris, lum, glow: Uint8Array.from(G), part: Uint8Array.from(M) };
+  return { p: out, c: new Float32Array(Cc), size, tris, lum, glow: Uint8Array.from(G), part: Uint8Array.from(M), screen: Uint8Array.from(S) };
 }

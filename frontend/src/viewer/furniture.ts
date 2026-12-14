@@ -7,7 +7,10 @@ import { m3dStair } from "./m3d-stairs.ts";
 import { Color } from "three";
 import type { Furniture, Vec2 } from "../model.ts";
 import { builtinBase, gangsOf, stairsULayout, POOL_VALVE_Y, hobGlass, hobZones, woodStoveBody } from "../model.ts";
-import { modelData, openParts } from "./models3d.ts";
+import { modelData, openParts, runningItems } from "./models3d.ts";
+
+/** Maison 3D: the colour of a running appliance (its displays, the band at its foot). */
+const RUN_COLOUR = 0xffa733;
 import { kivik, besta, ovenColumn, ovenSpot, aduroHanging, aduroGlass, radiatorModel, airtonUnit, type MPalette } from "./maison-furniture.ts";
 import { adventCandles, isRobotVacuum, mountBase, packItem, packMotion, packMovingPart, packRobotCentre, packRobotPart, packScreen, packSpinAxis, type PackItem, type PackMotion, type PackPart } from "../packs.ts";
 import { fitParts } from "../pack-scale.ts";
@@ -163,7 +166,7 @@ class Builder {
    * Maison 3D: an own model's triangles (positions in its own metres, centred, standing on 0), stretched to
    * w × h × d from its own size; colours are linear.
    */
-  raw(p: Float32Array, c: Float32Array, size: [number, number, number], w: number, d: number, h: number, role: number | null = null, lum = 0.5, move: { part: Uint8Array; motion: string } | null = null): void {
+  raw(p: Float32Array, c: Float32Array, size: [number, number, number], w: number, d: number, h: number, role: number | null = null, lum = 0.5, move: { part: Uint8Array; motion: string } | null = null, lit: { tris: Uint8Array; colour: number } | null = null): void {
     const sx = w / size[0];
     const sy = h / size[1];
     const sz = d / size[2];
@@ -203,7 +206,12 @@ class Builder {
       ca.setRGB(c[i], c[i + 1], c[i + 2]);
       cb.setRGB(c[i + 3], c[i + 4], c[i + 5]);
       cc.setRGB(c[i + 6], c[i + 7], c[i + 8]);
-      if (role !== null) {
+      if (lit && lit.tris[i / 9]) {
+        // a display or pilot light while the appliance runs
+        ca.set(lit.colour);
+        cb.set(lit.colour);
+        cc.set(lit.colour);
+      } else if (role !== null) {
         // the look's colour for the role, a little lighter or darker where the model is (its seams, its feet)
         for (const x of [ca, cb, cc]) {
           const l = 0.2126 * x.r + 0.7152 * x.g + 0.0722 * x.b;
@@ -2123,7 +2131,17 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
       if (m) {
         const roles = { fabric: C.fabric, wood: C.wood, white: C.white, metal: C.metal, dark: C.dark } as const;
         const open = f.m3d_part && openParts.get(f.id) ? { part: m.part, motion: f.m3d_part.motion ?? "left" } : null;
-        b.raw(m.p, m.c, m.size, w, d, h, f.m3d_colour ? roles[f.m3d_colour] : null, m.lum, open);
+        // Maison 3D: running – its displays light up, and a glowing band lies round its foot
+        const run = runningItems.get(f.id) === true;
+        b.raw(m.p, m.c, m.size, w, d, h, f.m3d_colour ? roles[f.m3d_colour] : null, m.lum, open, run ? { tris: m.screen, colour: RUN_COLOUR } : null);
+        if (run) {
+          const g = 0.05;
+          const y = 0.02;
+          b.box(-w / 2 - g, w / 2 + g, 0, y, -d / 2 - g, -d / 2, RUN_COLOUR, RUN_COLOUR);
+          b.box(-w / 2 - g, w / 2 + g, 0, y, d / 2, d / 2 + g, RUN_COLOUR, RUN_COLOUR);
+          b.box(-w / 2 - g, -w / 2, 0, y, -d / 2, d / 2, RUN_COLOUR, RUN_COLOUR);
+          b.box(w / 2, w / 2 + g, 0, y, -d / 2, d / 2, RUN_COLOUR, RUN_COLOUR);
+        }
       }
       else {
         b.box(-w / 2, w / 2, 0, h, -d / 2, d / 2, C.white, C.whiteTop, EDGE_FAINT);

@@ -7,7 +7,7 @@
 
 import { layFloor } from "./m3d-floor-tiles.ts";
 import { MaisonWeather, type HouseBox, type WeatherState } from "./m3d-weather.ts";
-import { modelData, onModelReady, openParts, type ModelData } from "./models3d.ts";
+import { modelData, onModelReady, openParts, runningItems, type ModelData } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
 import type { HassEntity } from "../types.ts";
@@ -6497,6 +6497,19 @@ export class FloorplanViewer {
     if (!changed) return;
     openParts.clear();
     for (const [id, on] of next) openParts.set(id, on);
+    if (this.building) {
+      this.rebuild();
+      this.invalidate();
+    }
+  }
+
+  /** Maison 3D: which own models run now (furniture id → running); rebuilt when that changes. */
+  m3dSetRunning(next: Map<string, boolean>): void {
+    let changed = next.size !== runningItems.size;
+    for (const [id, on] of next) if (runningItems.get(id) !== on) changed = true;
+    if (!changed) return;
+    runningItems.clear();
+    for (const [id, on] of next) runningItems.set(id, on);
     if (this.building) {
       this.rebuild();
       this.invalidate();

@@ -1778,6 +1778,20 @@ export class Fp3dView3d extends LitElement {
           parts.set(fu.id, st === "on" || st === "open" || st === "opening");
         }
       this.viewer.m3dSetOpenParts(parts);
+      // Maison 3D: own models run while their plug draws more than their threshold, or their device says so
+      const running = new Map<string, boolean>();
+      for (const f of this.building.floors)
+        for (const fu of f.furniture) {
+          if (fu.type !== "model3d") continue;
+          const pw = fu.power && fu.power !== "none" ? readPower(this.hass.states[fu.power]) : null;
+          const st = fu.entity && fu.entity !== "none" ? this.hass.states[fu.entity] : undefined;
+          if (pw === null && !st) continue;
+          const runW = typeof fu.run_w === "number" && fu.run_w > 0 ? fu.run_w : 10;
+          const metered = meteredSwitch(fu.entity, pw);
+          running.set(fu.id, (pw ?? 0) > runW || (!metered && !!st && ["on", "running", "heating", "cooking", "washing", "drying", "busy", "active"].includes(st.state)));
+        }
+      this.viewer.m3dSetRunning(running);
+      this.m3dRunningNow = running;
     }
     if (changed.has("m3dTour")) this.m3dWake();
     // the car screen starts in the 2D plan
@@ -7696,6 +7710,22 @@ export class Fp3dView3d extends LitElement {
   }
 
   private m3dCarStarted = false;
+  private m3dRunningNow = new Map<string, boolean>();
+
+  /** Maison 3D: the appliances running now (own models and the drawn ones linked to a plug or a device), by name. */
+  private m3dRunningNames(): string[] {
+    const hass = this.hass;
+    const b = this.building;
+    if (!hass || !b) return [];
+    const out: string[] = [];
+    for (const f of b.floors)
+      for (const fu of f.furniture) {
+        const on = fu.type === "model3d" ? this.m3dRunningNow.get(fu.id) : this.appliances.get(fu.id)?.running;
+        if (!on) continue;
+        out.push(fu.name || (fu.entity && fu.entity !== "none" ? entityName(hass, fu.entity) : furnitureName(hass, fu.type)));
+      }
+    return out;
+  }
 
   /** Maison 3D: what stands open now (doors, windows, garage doors), by name. */
   private m3dOpenNow(): string[] {
@@ -7752,6 +7782,10 @@ export class Fp3dView3d extends LitElement {
         <button class="m3d-car-open ${open.length ? "alert" : ""}" @click=${() => (this._m3dCarList = !this._m3dCarList)}>
           ${open.length ? `⚠ ${translate(hass, "m3d_car_open", { n: open.length })}` : `✓ ${translate(hass, "m3d_car_closed")}`}
         </button>
+        ${(() => {
+          const run = this.m3dRunningNames();
+          return run.length ? html`<span class="m3d-car-run" title=${run.join(", ")}>⚙ ${translate(hass, "m3d_car_running", { n: run.length })}</span>` : nothing;
+        })()}
         <span class="m3d-car-actions">${actions.map((id) => this.m3dCarAction(id))}</span>
       </div>
       ${this._m3dCarList && open.length ? html`<div class="m3d-car-list" @click=${() => (this._m3dCarList = false)}>${open.map((n) => html`<div>🔓 ${n}</div>`)}</div>` : nothing}`;
@@ -13001,6 +13035,12 @@ export class Fp3dView3d extends LitElement {
         font: inherit;
         white-space: nowrap;
         cursor: pointer;
+      }
+      .m3d-car-run {
+        padding: 6px 12px;
+        border-radius: 14px;
+        background: #b26b12;
+        white-space: nowrap;
       }
       .m3d-car-open.alert {
         background: #cc5446;
