@@ -148,3 +148,12 @@ export const FLOOR_PRESETS: Record<string, M3dFloor> = {
     angle: 0,
   },
 };
+
+/** Ready-made wall tiles (sizes in m). */
+export const WALL_TILE_PRESETS: Record<string, M3dFloor> = {
+  metro: { pattern: "offset", tile_w: 0.075, tile_l: 0.15, joint: 0.002, joint_color: "#cfcac2", color: "#f2efe9", vary: 0.04 },
+  zellige: { pattern: "straight", tile_w: 0.1, tile_l: 0.1, joint: 0.002, joint_color: "#d6d2cb", color: "#3f7d84", vary: 0.12 },
+  square20: { pattern: "straight", tile_w: 0.2, tile_l: 0.2, joint: 0.002, joint_color: "#c9c5be", color: "#e9e7e2", vary: 0.03 },
+  large30x60: { pattern: "offset", tile_w: 0.3, tile_l: 0.6, joint: 0.002, joint_color: "#a8a49e", color: "#cfcbc4", vary: 0.03 },
+  chevron_tile: { pattern: "chevron", tile_w: 0.075, tile_l: 0.3, joint: 0.002, joint_color: "#d0ccc5", color: "#eeeae3", vary: 0.04 },
+};

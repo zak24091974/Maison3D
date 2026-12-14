@@ -7,7 +7,7 @@ import { modelData, type ModelData } from "./models3d.ts";
 import { Color, type BufferGeometry } from "three";
 import { sidelightLayout, isFrontDoor, openingStyle, glazingBars } from "../model.ts";
 import type { OpeningInfo } from "./build.ts";
-import type { Opening } from "../model.ts";
+import type { M3dCurtain, Opening } from "../model.ts";
 import { ALWAYS, GeoBuffer, shade } from "./geo.ts";
 import { palette, hexColor } from "./palette.ts";
 import { stateTint, maisonColours } from "./maison.ts";
@@ -32,6 +32,8 @@ export interface OpeningState {
   sensed?: boolean;
   /** The door's smart lock is unlocked: the leaf's free edge glows softly (#682). */
   unlocked?: boolean;
+  /** Maison 3D: how far the curtains are drawn (1 = across the opening). */
+  curtain?: number;
 }
 
 export const CLOSED: OpeningState = { open: 0, open2: 0, tilt: 0, tilt2: 0, cover: null };
@@ -609,11 +611,69 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         else panel(blinds, tf, 0, W, out - 0.07, bottom, T, cloth, cut, bucket, 0.045);
       }
     }
+    // Maison 3D: curtains on the room side, gathered at the sides while open, drawn across as far as their entity says
+    const curtain = info.opening.m3d_curtain;
+    if (curtain && info.opening.type !== "garage") curtains(frames, tf, info.faceRoom, W, S, T, curtain, st.curtain ?? 0, info.hingeAtStart, cut, bucket);
     frameTris.push({ id: info.opening.id, start: fStart, end: frames.count });
     glassTris.push({ id: info.opening.id, start: gStart, end: glass.count });
     blindTris.push({ id: info.opening.id, start: bStart, end: blinds.count });
   }
   return { frames: frames.geometry(), glass: glass.geometry(), blinds: blinds.geometry(), frameTris, glassTris, blindTris };
+}
+
+/**
+ * Maison 3D: curtains – a rail over the opening, wider by 20 cm each side, and the cloth hanging in soft folds (a zigzag
+ * along the wall) to the floor or the sill; `drawn` 0 = gathered at the sides, 1 = across the whole opening.
+ */
+function curtains(buf: GeoBuffer, tf: Tf, face: number, W: number, S: number, T: number, c: M3dCurtain, drawn: number, hingeAtStart: boolean, cut: number, bucket: number): void {
+  const x0 = -0.2;
+  const x1 = W + 0.2;
+  const yTop = T + 0.12;
+  const yBottom = c.length === "sill" && S > 0.2 ? Math.max(0.02, S - 0.05) : 0.02;
+  const n = face + 0.1;
+  const rail = new Color(0x8a8a8a);
+  splitBox(buf, tf, x0 - 0.03, x1 + 0.03, n - 0.012, n + 0.012, yTop, yTop + 0.025, rail, rail, cut, bucket);
+  const cloth = new Color(hexColor(c.color) ?? 0xe9e1d3);
+  const dark = cloth.clone().multiplyScalar(0.8);
+  const span = x1 - x0;
+  const pair = c.pair !== false;
+  const gathered = 0.16;
+  // the stretches the cloth covers: [from, to] along the opening, each pleated over its own width
+  const k = Math.min(1, Math.max(0, drawn));
+  const panels: [number, number][] = pair
+    ? [
+        [x0, x0 + gathered + (span / 2 - gathered) * k],
+        [x1 - gathered - (span / 2 - gathered) * k, x1],
+      ]
+    : hingeAtStart
+      ? [[x0, x0 + gathered + (span - gathered) * k]]
+      : [[x1 - gathered - (span - gathered) * k, x1]];
+  for (const [a, b] of panels) {
+    const w = b - a;
+    // folds: more and deeper while gathered
+    const folds = Math.max(3, Math.round(w / 0.09));
+    const depth = 0.03 + 0.05 * (1 - Math.min(1, w / (span / 2)));
+    for (let i = 0; i < folds; i++) {
+      const xa = a + (w * i) / folds;
+      const xb = a + (w * (i + 1)) / folds;
+      const na = n - 0.02 + (i % 2 ? depth : 0);
+      const nb = n - 0.02 + (i % 2 ? 0 : depth);
+      const col = i % 2 ? dark : cloth;
+      const p = (x: number, nn: number, y: number) => tf(x, nn, y);
+      const fold = (y: number) => (y < cut ? ALWAYS : bucket);
+      for (const [y0, y1] of yBottom < cut && yTop > cut ? [[yBottom, cut], [cut, yTop]] : [[yBottom, yTop]]) {
+        const A = p(xa, na, y0);
+        const B = p(xb, nb, y0);
+        const C = p(xb, nb, y1);
+        const D = p(xa, na, y1);
+        const f = fold((y0 + y1) / 2);
+        buf.tri(A, B, C, col, col, col, undefined, f);
+        buf.tri(A, C, D, col, col, col, undefined, f);
+        buf.tri(A, C, B, col, col, col, undefined, f);
+        buf.tri(A, D, C, col, col, col, undefined, f);
+      }
+    }
+  }
 }
 
 /** Maison 3D: a blind's cloth – green once shut (with a sensor), white otherwise (its box shows red while it is not shut). */

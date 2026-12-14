@@ -738,6 +738,8 @@ const isWindowContact = (hass: HomeAssistant, id: string): boolean => {
 
 export interface OpeningEntities {
   cover: string | null;
+  /** Maison 3D: the entity drawing the curtains (a cover, or a switch / input_boolean: on = drawn). */
+  curtain?: string | null;
   contact: string | null;
   tilt: string | null;
   /** Contact and tilt sensor of the second leaf of a double door or window. */
@@ -804,6 +806,7 @@ export function openingEntities(hass: HomeAssistant, floors: readonly Floor[]): 
       tiltInvert: !!o.tilt_invert,
       shut: !!o.shut,
       ...(o.contact_invert ? { contactInvert: true } : {}),
+      curtain: o.m3d_curtain?.entity && o.m3d_curtain.entity !== "none" ? o.m3d_curtain.entity : null,
     };
   };
   for (const floor of floors) {
@@ -879,7 +882,13 @@ export function openingState(
   hass: HomeAssistant,
   e: OpeningEntities,
   type: Opening["type"] = "window",
-): { open: number; open2: number; tilt: number; tilt2: number; cover: number | null; slats?: number | null; sensed: boolean; unlocked?: boolean } {
+): { open: number; open2: number; tilt: number; tilt2: number; cover: number | null; slats?: number | null; sensed: boolean; unlocked?: boolean; curtain?: number } {
+  // Maison 3D: how far the curtains are drawn (1 = closed across the window)
+  const curtSt = e.curtain ? hass.states[e.curtain] : undefined;
+  const curtPos = curtSt?.attributes.current_position;
+  const curt = !curtSt
+    ? {}
+    : { curtain: typeof curtPos === "number" ? 1 - Math.min(100, Math.max(0, curtPos)) / 100 : ["closed", "on"].includes(curtSt.state) ? 1 : curtSt.state === "opening" || curtSt.state === "closing" ? 0.5 : 0 };
   // a drive that only gives a pulse (a switch, a button) reports nothing about the door: the contact does (#677)
   if (e.cover && isPulseDrive(e.cover)) e = { ...e, cover: null, position: null };
   // the door's smart lock: unlocked (or unlatched) gives the leaf a soft glow at its edge (#682)
@@ -931,10 +940,10 @@ export function openingState(
     // leaf – as far as its position says – and no blind is drawn (#544); the contact still wins when there is one
     if (cover !== null && c && DOOR_COVERS.has(String(c.attributes.device_class ?? ""))) {
       const leaf = p === null ? 1 - cover : p === "closed" ? 0 : 1;
-      return { open: leaf, open2: pos(e.contact2) === "open" ? 1 : 0, tilt: 0, tilt2: 0, cover: null, sensed: true, ...lockOpen };
+      return { ...curt, open: leaf, open2: pos(e.contact2) === "open" ? 1 : 0, tilt: 0, tilt2: 0, cover: null, sensed: true, ...lockOpen };
     }
     // a door with a roller shutter (front door, French window, sliding door): the blind comes down over it
-    return { open: p === null ? (e.shut ? 0 : DOOR_DEFAULT_OPEN) : p === "closed" ? 0 : 1, open2: pos(e.contact2) === "open" ? 1 : 0, tilt: 0, tilt2: 0, cover, ...slats, sensed: p !== null || cover !== null, ...lockOpen };
+    return { ...curt, open: p === null ? (e.shut ? 0 : DOOR_DEFAULT_OPEN) : p === "closed" ? 0 : 1, open2: pos(e.contact2) === "open" ? 1 : 0, tilt: 0, tilt2: 0, cover, ...slats, sensed: p !== null || cover !== null, ...lockOpen };
   }
   if (type === "garage") {
     // a garage door without a cover shows its contact: open or closed (read like a door's, so text states and
@@ -942,9 +951,9 @@ export function openingState(
     const p = pos(e.contact);
     const sensed = cover !== null || p !== null;
     if (cover === null) cover = p === null || p === "closed" ? 1 : 0;
-    return { open: 0, open2: 0, tilt: 0, tilt2: 0, cover, sensed };
+    return { ...curt, open: 0, open2: 0, tilt: 0, tilt2: 0, cover, sensed };
   }
-  return { open, open2, tilt: tiltFrac, tilt2: tilted2 ? 1 : 0, cover, ...slats, sensed: known(e.contact) || known(e.tilt) || Number.isFinite(angleRaw), ...lockOpen };
+  return { ...curt, open, open2, tilt: tiltFrac, tilt2: tilted2 ? 1 : 0, cover, ...slats, sensed: known(e.contact) || known(e.tilt) || Number.isFinite(angleRaw), ...lockOpen };
 }
 
 /**

@@ -26,6 +26,7 @@ import { pushModules } from "./roof.ts";
 import type { RoofFace } from "../solar.ts";
 import { cutAbove, cutLinesAbove, FURN_OFFSET, ALWAYS, CAP_OFFSET, CUT_OFFSET, EDGE_BASE, EDGE_CUT, EDGE_SOFT, EDGE_TOP, GeoBuffer, LineBuffer, LOWER_OFFSET, pushPrism, triangulate } from "./geo.ts";
 import { cutTopColor, facadeColor, hexColor, naturalPalette, palette } from "./palette.ts";
+import { layFloor } from "./m3d-floor-tiles.ts";
 
 export { ALWAYS, CUT_OFFSET, GeoBuffer, LineBuffer, pushPrism, shade } from "./geo.ts";
 
@@ -169,6 +170,127 @@ function segmentDistance(p: Vec2, a: Vec2, b: Vec2): number {
   const l2 = dx * dx + dz * dz || 1;
   const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2));
   return Math.hypot(p[0] - (a[0] + dx * t), p[1] - (a[1] + dz * t));
+}
+
+/**
+ * Maison 3D: skirting boards and wall tiles on the wall sides facing into a room that has them – a few millimetres
+ * in front of the side, left out at its openings (doors cut the boards, windows the tiles), folding with their wall.
+ */
+function pushWallFinishes(buf: GeoBuffer, floor: Floor, walls: Wall[], spans: Map<Wall, { s0: number; s1: number; sill: number; top: number }[]>, wallBucket: Map<Wall, number>, cut: number): void {
+  const byId = new Map(floor.rooms.map((r) => [r.id, r] as const));
+  for (const wall of walls) {
+    const len = Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
+    if (len < 0.05) continue;
+    const ax: Vec2 = [(wall.b[0] - wall.a[0]) / len, (wall.b[1] - wall.a[1]) / len];
+    const b = wallBucket.get(wall) ?? 0;
+    const list = spans.get(wall) ?? [];
+    for (const side of ["left", "right"] as const) {
+      const room = byId.get((side === "left" ? wall.roomLeft : wall.roomRight) ?? "");
+      const fin = room?.m3d_walls;
+      if (!room || !fin) continue;
+      // the side's normal into the room and its distance from the wall's line
+      const n: Vec2 = side === "left" ? [-ax[1], ax[0]] : [ax[1], -ax[0]];
+      const off = side === "left" ? wall.left : wall.right;
+      const at = (s: number, y: number, k: number): number[] => [wall.a[0] + ax[0] * s + n[0] * (off + k), y, wall.a[1] + ax[1] * s + n[1] * (off + k)];
+      const fold = (y: number) => (y < cut ? LOWER_OFFSET + b : b);
+      const quad = (p: number[], q: number[], r: number[], t: number[], c: Color, f: number) => {
+        buf.tri(p, q, r, c, c, c, undefined, f);
+        buf.tri(p, r, t, c, c, c, undefined, f);
+        buf.tri(p, r, q, c, c, c, undefined, f);
+        buf.tri(p, t, r, c, c, c, undefined, f);
+      };
+      // which edge of the room this side lies on (for tiles on some walls only)
+      const mid: Vec2 = [wall.a[0] + ax[0] * (len / 2), wall.a[1] + ax[1] * (len / 2)];
+      let edge = 0;
+      let best = Infinity;
+      room.points.forEach((p, i) => {
+        const q = room.points[(i + 1) % room.points.length];
+        const d = segDist(mid, p, q);
+        if (d < best) {
+          best = d;
+          edge = i;
+        }
+      });
+      // tiles: the free rectangles below the tile height, laid like a floor in the side's own (along, up) plane
+      const th = Math.min(fin.tile_h ?? 0, floor.height);
+      const from = Math.max(0, Math.min(fin.tile_from ?? 0, th));
+      if (th - from > 0.02 && fin.tile && (!fin.tile_edges || fin.tile_edges.includes(edge))) {
+        const base = new Color(fin.tile.color ?? "#e8e6e1");
+        const joint = new Color(fin.tile.joint_color ?? "#b9b4ac");
+        for (const [s0, s1, y0, y1] of freeRects(list, len, from, th)) {
+          // the joint colour behind, the tiles 2 mm in front
+          quad(at(s0, y0, 0.003), at(s1, y0, 0.003), at(s1, y1, 0.003), at(s0, y1, 0.003), joint, fold((y0 + y1) / 2));
+          const rect: Vec2[] = [
+            [s0, y0],
+            [s1, y0],
+            [s1, y1],
+            [s0, y1],
+          ];
+          for (const t of layFloor(rect, fin.tile)) {
+            const c = base.clone().multiplyScalar(t.shade);
+            const cy = t.pts.reduce((a, p) => a + p[1], 0) / t.pts.length;
+            for (let k = 1; k + 1 < t.pts.length; k++) {
+              const [p, q, r] = [t.pts[0], t.pts[k], t.pts[k + 1]].map(([s, y]) => at(s, y, 0.006));
+              buf.tri(p, q, r, c, c, c, undefined, fold(cy));
+              buf.tri(p, r, q, c, c, c, undefined, fold(cy));
+            }
+          }
+        }
+      }
+      // skirting boards: along the floor, not across doorways (nor over tiles reaching the floor)
+      const ph = fin.plinth_h ?? 0;
+      if (ph > 0.01) {
+        const pc = new Color(fin.plinth_color ?? "#f4f2ee");
+        const top = pc.clone().multiplyScalar(1.06);
+        const doors = list.filter((sp) => sp.sill < ph).map((sp) => [sp.s0, sp.s1] as [number, number]);
+        const k = th > 0.02 && fin.tile && from < 0.01 ? 0.016 : 0.012;
+        for (const [s0, s1] of freeIntervals(doors, len)) {
+          quad(at(s0, 0, k), at(s1, 0, k), at(s1, ph, k), at(s0, ph, k), pc, fold(ph / 2));
+          quad(at(s0, ph, 0), at(s1, ph, 0), at(s1, ph, k), at(s0, ph, k), top, fold(ph / 2));
+        }
+      }
+    }
+  }
+}
+
+function segDist(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const l = dx * dx + dz * dz || 1;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l));
+  return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t);
+}
+
+/** The stretches of 0 … len outside the given intervals. */
+function freeIntervals(gaps: [number, number][], len: number): [number, number][] {
+  const out: [number, number][] = [];
+  let s = 0;
+  for (const [a, b] of [...gaps].sort((p, q) => p[0] - q[0])) {
+    if (a > s + 0.005) out.push([s, Math.min(a, len)]);
+    s = Math.max(s, b);
+  }
+  if (len > s + 0.005) out.push([s, len]);
+  return out;
+}
+
+/** Rectangles (s0, s1, y0, y1) of a wall side between y0 and y1 that no opening takes. */
+function freeRects(list: { s0: number; s1: number; sill: number; top: number }[], len: number, y0: number, y1: number): [number, number, number, number][] {
+  const stops = [...new Set([0, len, ...list.flatMap((sp) => [sp.s0, sp.s1]).filter((s) => s > 0 && s < len)])].sort((a, b) => a - b);
+  const out: [number, number, number, number][] = [];
+  for (let i = 0; i + 1 < stops.length; i++) {
+    const s0 = stops[i];
+    const s1 = stops[i + 1];
+    if (s1 - s0 < 0.005) continue;
+    const m = (s0 + s1) / 2;
+    let y = y0;
+    for (const sp of list.filter((q) => q.s0 < m && q.s1 > m).sort((p, q) => p.sill - q.sill)) {
+      if (sp.sill > y + 0.005) out.push([s0, s1, y, Math.min(sp.sill, y1)]);
+      y = Math.max(y, sp.top);
+      if (y >= y1) break;
+    }
+    if (y1 > y + 0.005) out.push([s0, s1, y, y1]);
+  }
+  return out.filter((r) => r[3] - r[2] > 0.005);
 }
 
 /**
@@ -594,6 +716,9 @@ export function buildFloorGeometry(
       }
     }
   }
+
+  // ---------------------------------------------------------------- Maison 3D: skirting boards and wall tiles
+  if (naturalPalette()) pushWallFinishes(wallBuf, floor, walls, spans, wallBucket, cut);
 
   // ---------------------------------------------------------------- edges
   const points = walls.flatMap((w) => w.footprint);

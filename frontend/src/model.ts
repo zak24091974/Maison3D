@@ -20,6 +20,32 @@ export interface RoomClimate {
 /** A wall height on a room edge, or one per part of a split edge. */
 export type WallHeight = number | null | (number | null)[];
 
+/** Maison 3D: curtains at a window or door (room side). */
+export interface M3dCurtain {
+  color?: string | null;
+  /** A pair meeting in the middle (true, default) or one panel drawn to the hinge side. */
+  pair?: boolean | null;
+  /** Down to the floor (default) or to the sill. */
+  length?: "floor" | "sill" | null;
+  /** A cover (or switch/input_boolean) drawing them: open = apart, closed = drawn. Without one they hang apart. */
+  entity?: string | null;
+}
+
+/** Maison 3D: skirting boards and wall tiles of a room (on every wall side facing into it). */
+export interface M3dWalls {
+  /** Skirting boards: height (m, 0/null = none) and colour. */
+  plinth_h?: number | null;
+  plinth_color?: string | null;
+  /** Wall tiles from the floor up to this height (m, 0/null = none; the room's height for full walls). */
+  tile_h?: number | null;
+  /** Wall tiles start at this height (m, null = the floor): a splashback over the worktop. */
+  tile_from?: number | null;
+  /** How the wall tiles are laid (sizes, joints, colour), as a floor. */
+  tile?: M3dFloor | null;
+  /** Only these edges of the room (indices of its points; null = all) get the tiles: the walls of a shower. */
+  tile_edges?: number[] | null;
+}
+
 /** Maison 3D: a stair made to measure. */
 export const M3D_STAIR_SHAPES = ["straight", "l", "winder", "u", "spiral"] as const;
 export interface M3dStair {
@@ -116,6 +142,8 @@ export interface Room {
   floor_color?: string | null;
   /** Maison 3D: a laid floor – tiles or planks in a pattern, an own colour or an image per tile (overrides the material). */
   m3d_floor?: M3dFloor | null;
+  /** Maison 3D: the room's walls – skirting boards and wall tiles (faïence) up to a height. */
+  m3d_walls?: M3dWalls | null;
   /**
    * Split points on each edge (index = edge): distances in metres from points[i] where the wall is cut
    * into parts of their own (each with its own height), e.g. a 2.5 m wall next to a 1.7 m one in line.
@@ -223,6 +251,8 @@ export interface Opening {
   open_as?: "tilt" | "turn" | null;
   /** Maison 3D: a glass wall's panes – their width in metres (null = about 0.9 m). */
   pane_width?: number | null;
+  /** Maison 3D: curtains on the room side – colour, one or a pair, down to the sill or the floor, an entity drawing them. */
+  m3d_curtain?: M3dCurtain | null;
   /** Maison 3D: an own model (GLB) for a door's leaf – it swings or slides like the drawn one, its handle included. */
   m3d_model?: string | null;
   /**

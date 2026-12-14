@@ -1,7 +1,7 @@
 // 2D editor: floors, rooms (rectangles and free shapes), snapping, undo, background template.
 
 // the texts only the editor needs come with its bundle (added to the translations on load)
-import { FLOOR_PRESETS, shellFloor } from "../m3d-floors.ts";
+import { FLOOR_PRESETS, shellFloor, WALL_TILE_PRESETS } from "../m3d-floors.ts";
 import { batterySensorOf, detectorsOf } from "../m3d-cameras.ts";
 import "../i18n-editor.ts";
 import { SIGN_DEFAULT } from "../neon-sign.ts";
@@ -444,6 +444,8 @@ import {
   LAMP_TYPES,
   M3D_STAIR_SHAPES,
   type M3dStair,
+  type M3dWalls,
+  type M3dCurtain,
   type M3dFloor,
   DOOR_FACES,
   glazingBars,
@@ -19155,7 +19157,7 @@ export class Fp3dEditor extends LitElement {
             }}
         /></label>
         ${admin && room.floor_color ? html`<button class="m3d-btn" title=${this.t("color_reset")} @click=${() => this.updateRoom({ floor_color: null })}>↺</button>` : nothing}
-        ${this.renderLaidFloor(room)}
+        ${this.renderLaidFloor(room)} ${this.renderWallFinish(room)}
         ${
           rect
             ? html`${this.len(this.t("x"), b.x0, (v) => this.setRect("x", v))}
@@ -19674,7 +19676,44 @@ export class Fp3dEditor extends LitElement {
           : nothing
       }
       ${o.type === "door" ? this.renderGlbPick(o.m3d_model ?? null, (url) => this.updateOpening({ m3d_model: url }), "m3d_door_model") : nothing}
+      ${this.renderCurtainFields(o)}
     </div>`;
+  }
+
+  /** Maison 3D: curtains at a window or door – on/off, colour, pair or one, length, the entity drawing them. */
+  private renderCurtainFields(o: Opening) {
+    const admin = this.isAdmin;
+    const c = o.m3d_curtain ?? null;
+    const set = (patch: Partial<M3dCurtain>) => this.updateOpening({ m3d_curtain: { ...(c ?? {}), ...patch } });
+    const ids = this.hass ? Object.keys(this.hass.states).filter((id) => /^(cover|switch|input_boolean)\./.test(id)) : [];
+    const list = `m3d-curtain-${o.id}`;
+    return html`<label class="m3d-check m3d-wide"
+        ><input type="checkbox" ?disabled=${!admin} .checked=${!!c} @change=${(e: Event) => this.updateOpening({ m3d_curtain: (e.target as HTMLInputElement).checked ? {} : null })} />
+        🪟 ${this.t("m3d_curtains")}</label
+      >
+      ${
+        c
+          ? html`<label class="m3d-field"
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!admin} .value=${c.color ?? "#e9e1d3"} @change=${(e: Event) => set({ color: (e.target as HTMLInputElement).value })}
+              /></label>
+              <label class="m3d-field"
+                >${this.t("m3d_curtain_kind")}<select ?disabled=${!admin} @change=${(e: Event) => set({ pair: (e.target as HTMLSelectElement).value !== "one" })}>
+                  <option value="pair" ?selected=${c.pair !== false}>${this.t("m3d_curtain_pair")}</option>
+                  <option value="one" ?selected=${c.pair === false}>${this.t("m3d_curtain_one")}</option>
+                </select></label
+              >
+              <label class="m3d-field"
+                >${this.t("m3d_curtain_length")}<select ?disabled=${!admin} @change=${(e: Event) => set({ length: (e.target as HTMLSelectElement).value === "sill" ? "sill" : null })}>
+                  <option value="floor" ?selected=${c.length !== "sill"}>${this.t("m3d_curtain_floor")}</option>
+                  <option value="sill" ?selected=${c.length === "sill"}>${this.t("m3d_curtain_sill")}</option>
+                </select></label
+              >
+              <datalist id=${list}>${ids.map((id) => html`<option value=${id}></option>`)}</datalist>
+              <label class="m3d-field m3d-wide"
+                >${this.t("m3d_curtain_entity")}<input list=${list} ?disabled=${!admin} placeholder="cover.rideau_salon" .value=${c.entity ?? ""} @change=${(e: Event) => set({ entity: (e.target as HTMLInputElement).value.trim() || null })}
+              /></label>`
+          : nothing
+      }`;
   }
 
   /** Maison 3D: picks an own model (GLB) – upload one or take one already there – for a door's leaf and the like. */
@@ -24953,6 +24992,77 @@ export class Fp3dEditor extends LitElement {
   }
 
   private m3dFloorMsg = "";
+
+  /** Maison 3D: a room's skirting boards and wall tiles (faïence, splashback), on all its walls or some. */
+  private renderWallFinish(room: Room) {
+    const admin = this.isAdmin;
+    const w = room.m3d_walls ?? {};
+    const set = (patch: Partial<M3dWalls>) => this.updateRoom({ m3d_walls: { ...w, ...patch } });
+    const cm = (label: I18nKey, v: number | null | undefined, on: (v: number) => void) =>
+      html`<label class="m3d-field"
+        >${this.t(label)}<input type="number" min="0" max="400" step="1" ?disabled=${!admin} .value=${v ? String(Math.round(v * 100)) : ""} placeholder="0" @change=${(e: Event) => on(Math.max(0, Number((e.target as HTMLInputElement).value) || 0) / 100)}
+      /></label>`;
+    const tile = w.tile ?? null;
+    const preset = tile ? (Object.entries(WALL_TILE_PRESETS).find(([, p]) => JSON.stringify(p) === JSON.stringify(tile))?.[0] ?? "own") : "";
+    const tset = (patch: Partial<M3dFloor>) => set({ tile: { ...(tile ?? WALL_TILE_PRESETS.metro), ...patch } });
+    return html`<div class="m3d-form m3d-wide">
+      <b class="m3d-wide">🧱 ${this.t("m3d_walls_section")}</b>
+      ${cm("m3d_plinth_h", w.plinth_h, (v) => set({ plinth_h: v || null }))}
+      <label class="m3d-field"
+        >${this.t("m3d_plinth_color")}<input type="color" ?disabled=${!admin} .value=${w.plinth_color ?? "#f4f2ee"} @change=${(e: Event) => set({ plinth_color: (e.target as HTMLInputElement).value })}
+      /></label>
+      <label class="m3d-field m3d-wide"
+        >${this.t("m3d_wall_tiles")}<select
+          ?disabled=${!admin}
+          @change=${(e: Event) => {
+            const v = (e.target as HTMLSelectElement).value;
+            if (!v) set({ tile: null, tile_h: null, tile_from: null });
+            else if (v !== "own") set({ tile: { ...WALL_TILE_PRESETS[v] }, tile_h: w.tile_h ?? 1.2 });
+          }}
+        >
+          <option value="" ?selected=${preset === ""}>${this.t("m3d_laid_none")}</option>
+          ${Object.keys(WALL_TILE_PRESETS).map((k) => html`<option value=${k} ?selected=${preset === k}>${this.t(`m3d_wtile_${k}` as I18nKey)}</option>`)}
+          ${preset === "own" ? html`<option value="own" selected>${this.t("m3d_laid_own")}</option>` : nothing}
+        </select></label
+      >
+      ${
+        tile
+          ? html`${cm("m3d_tile_from", w.tile_from, (v) => set({ tile_from: v || null }))} ${cm("m3d_tile_h", w.tile_h, (v) => set({ tile_h: v || null }))}
+              <label class="m3d-field"
+                >${this.t("m3d_laid_pattern")}<select ?disabled=${!admin} @change=${(e: Event) => tset({ pattern: (e.target as HTMLSelectElement).value as M3dFloor["pattern"] })}>
+                  ${M3D_FLOOR_PATTERNS.map((p) => html`<option value=${p} ?selected=${p === tile.pattern}>${this.t(`m3d_pattern_${p}` as I18nKey)}</option>`)}
+                </select></label
+              >
+              ${cm("m3d_laid_w", tile.tile_w, (v) => v && tset({ tile_w: v, tile_l: Math.max(v, tile.tile_l) }))} ${cm("m3d_laid_l", tile.tile_l, (v) => v && tset({ tile_l: Math.max(v, tile.tile_w) }))}
+              <label class="m3d-field"
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!admin} .value=${tile.color ?? "#f2efe9"} @change=${(e: Event) => tset({ color: (e.target as HTMLInputElement).value })}
+              /></label>
+              <label class="m3d-field"
+                >${this.t("m3d_laid_joint_color")}<input type="color" ?disabled=${!admin} .value=${tile.joint_color ?? "#cfcac2"} @change=${(e: Event) => tset({ joint_color: (e.target as HTMLInputElement).value })}
+              /></label>
+              <div class="m3d-wide">
+                <small>${this.t("m3d_tile_edges")}</small>
+                ${room.points.map(
+                  (_, i) => html`<label class="m3d-check" style="display:inline-flex;margin-right:8px"
+                    ><input
+                      type="checkbox"
+                      ?disabled=${!admin}
+                      .checked=${!w.tile_edges || w.tile_edges.includes(i)}
+                      @change=${(e: Event) => {
+                        const all = room.points.map((__, k) => k);
+                        const cur = new Set(w.tile_edges ?? all);
+                        if ((e.target as HTMLInputElement).checked) cur.add(i);
+                        else cur.delete(i);
+                        set({ tile_edges: cur.size === all.length ? null : [...cur].sort((a, b) => a - b) });
+                      }}
+                    />${this.t("m3d_wall_n", { n: i + 1 })}</label
+                  >`,
+                )}
+              </div>`
+          : nothing
+      }
+    </div>`;
+  }
 
   /** Maison 3D: uploads an image of one tile or plank and lays it in the room shown. */
   private async uploadFloorImage(file: File): Promise<void> {
