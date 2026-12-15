@@ -19833,6 +19833,14 @@ export class Fp3dEditor extends LitElement {
           : nothing
       }
       ${o.type === "door" ? this.renderGlbPick(o.m3d_model ?? null, (url) => this.updateOpening({ m3d_model: url }), "m3d_door_model") : nothing}
+      ${
+        o.type === "door" && o.m3d_model
+          ? html`<label class="m3d-check m3d-wide" title=${this.t("m3d_model_flip_hint")}
+              ><input type="checkbox" ?disabled=${!this.isAdmin} .checked=${!!o.m3d_model_flip} @change=${(e: Event) => this.updateOpening({ m3d_model_flip: (e.target as HTMLInputElement).checked })} />
+              ${this.t("m3d_model_flip")}</label
+            >`
+          : nothing
+      }
       ${this.renderCurtainFields(o)}
     </div>`;
   }

@@ -260,6 +260,8 @@ export interface Opening {
   m3d_curtain?: M3dCurtain | null;
   /** Maison 3D: an own model (GLB) for a door's leaf – it swings or slides like the drawn one, its handle included. */
   m3d_model?: string | null;
+  /** Maison 3D: the own leaf turned face for face (its hinges and its outer face on the other side). */
+  m3d_model_flip?: boolean;
   /**
    * Windows: the window board inside and the sill outside. "auto" (default): both from a sill height of
    * 0.3 m, none for a window that sits directly on another opening of the same wall (a transom light, a

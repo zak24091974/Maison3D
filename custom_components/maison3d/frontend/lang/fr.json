@@ -2937,5 +2937,7 @@
  "m3d_zone_set_hint": "La pièce prend la forme de l'espace entre les murs et ne crée plus ses propres murs",
  "m3d_walls_first": "Passer en « murs d'abord »",
  "m3d_walls_first_hint": "Tous les murs de l'étage deviennent des murs indépendants et les pièces sont posées dedans : modifier une pièce ne déplace plus les murs",
- "m3d_walls_first_confirm": "Transformer tous les murs de cet étage en murs indépendants ? Portes et fenêtres restent à leur place. (Annulable avec ↶)"
+ "m3d_walls_first_confirm": "Transformer tous les murs de cet étage en murs indépendants ? Portes et fenêtres restent à leur place. (Annulable avec ↶)",
+ "m3d_model_flip": "Retourner le modèle (charnières de l'autre côté)",
+ "m3d_model_flip_hint": "Les charnières se voient du côté où la porte s'ouvre : si le modèle a été dessiné à l'envers, retourne-le ici"
 }

@@ -97,12 +97,13 @@ function splitBox(buf: GeoBuffer, tf: Tf, x0: number, x1: number, n0: number, n1
  * turns either way); the part below the cut height stays when the wall folds away. A state colour tints it all but
  * its panes (frosted glass, milky and light) and its hardware (handles, hinges, locks keep their own metal).
  */
-function glbLeaf(buf: GeoBuffer, tf: Tf, m: ModelData, lw: number, thick: number, T: number, tint: Color | null, cut: number, bucket: number): void {
+function glbLeaf(buf: GeoBuffer, tf: Tf, m: ModelData, lw: number, thick: number, T: number, tint: Color | null, cut: number, bucket: number, flip = false): void {
   const sx = lw / m.size[0];
   const sy = T / m.size[1];
   const depth = Math.min(m.size[2], 0.12);
   const sz = depth / m.size[2];
-  const at = (i: number) => tf((m.p[i] + m.size[0] / 2) * sx, -thick / 2 + m.p[i + 2] * sz, m.p[i + 1] * sy);
+  // the model's front (+z) goes to the side the leaf swings to, where the hinges show; turned, the other way round
+  const at = (i: number) => tf((m.p[i] + m.size[0] / 2) * sx, -thick / 2 + (flip ? -m.p[i + 2] : m.p[i + 2]) * sz, m.p[i + 1] * sy);
   const ca = new Color();
   const cb = new Color();
   const cc = new Color();
@@ -405,7 +406,7 @@ export function buildOpeningParts(infos: readonly OpeningInfo[], states: Readonl
         const own = info.opening.m3d_model ? modelData(info.opening.m3d_model) : null;
         if (own) {
           // Maison 3D: an own leaf (GLB) – stretched to the leaf, its own thickness, the handle side away from the hinge
-          glbLeaf(frames, leafTf, own, lw, thick, T, tint !== null ? leafC : null, cut, leafBucket);
+          glbLeaf(frames, leafTf, own, lw, thick, T, tint !== null ? leafC : null, cut, leafBucket, !!info.opening.m3d_model_flip);
         } else if (style === "glass") {
           // a glass door: slim stiles and rails around a pane
           splitBox(frames, leafTf, 0, 0.05, -thick, 0, 0.01, T - 0.01, leafC, leafTop, cut, leafBucket);

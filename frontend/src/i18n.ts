@@ -1740,6 +1740,8 @@ const de = {
   m3d_walls_first: "Wände zuerst",
   m3d_walls_first_hint: "Alle Wände dieses Geschosses werden einzelne Wände, die Räume werden in sie gelegt: Räume ändern verschiebt keine Wände mehr",
   m3d_walls_first_confirm: "Alle Wände dieses Geschosses in einzelne Wände umwandeln? Türen und Fenster bleiben an ihrem Platz. (Rückgängig mit ↶)",
+  m3d_model_flip: "Modell umdrehen (Scharniere auf der anderen Seite)",
+  m3d_model_flip_hint: "Die Scharniere gehören auf die Seite, zu der die Tür aufgeht: ist das Modell andersherum gezeichnet, hier umdrehen",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3481,6 +3483,8 @@ const en: Record<keyof typeof de, string> = {
   m3d_walls_first: "Walls first",
   m3d_walls_first_hint: "Every wall of this floor becomes a wall of its own and the rooms are laid inside: changing a room no longer moves walls",
   m3d_walls_first_confirm: "Turn every wall of this floor into walls of their own? Doors and windows stay where they are. (Undo with ↶)",
+  m3d_model_flip: "Turn the model round (hinges on the other side)",
+  m3d_model_flip_hint: "Hinges belong on the side the door opens to: if the model was drawn the other way round, turn it here",
 };
 
 export type I18nKey = Key;
