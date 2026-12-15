@@ -527,6 +527,8 @@ export interface Placement {
   m3d_detectors?: string[] | null;
   /** Maison 3D cameras: its doorbell (null = a ringing sensor or doorbell event of its device, "none" = none). */
   m3d_doorbell?: string | null;
+  /** Maison 3D cameras: the picture of its last event (an image.* or camera.* entity; null = an image of its device, "none" = none). */
+  m3d_event_image?: string | null;
   /** Ask before switching this device (3D tap, quick menu, room panel). */
   confirm?: boolean;
   /** Its marker in 3D: automatic (null), always shown, shown without watts, or hidden. */

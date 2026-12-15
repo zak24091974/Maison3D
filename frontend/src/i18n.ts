@@ -1763,6 +1763,8 @@ const de = {
   m3d_bubble_motion: "Medaillon auch bei einfacher Bewegung",
   m3d_figures: "Figuren: Person, Fahrzeug, Tier vor der Kamera, die sie sieht",
   m3d_people: "Wer zu Hause ist (Gesichter unten links)",
+  m3d_cam_event_image: "Bild des letzten Ereignisses (image.*)",
+  m3d_tt_no_shot: "Home Assistant hat für diesen Moment kein Bild behalten (nur das letzte Ereignis).",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3527,6 +3529,8 @@ const en: Record<keyof typeof de, string> = {
   m3d_bubble_motion: "Medallion on plain motion too",
   m3d_figures: "Figures: a person, a vehicle, an animal in front of the camera that sees it",
   m3d_people: "Who is at home (faces bottom left)",
+  m3d_cam_event_image: "Picture of the last event (image.*)",
+  m3d_tt_no_shot: "Home Assistant kept no picture for this moment (only the last event).",
 };
 
 export type I18nKey = Key;

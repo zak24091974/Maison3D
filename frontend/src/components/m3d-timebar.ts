@@ -5,6 +5,7 @@
 import { css, html, LitElement } from "lit";
 import { translate, type I18nKey } from "../i18n.ts";
 import type { Building } from "../model.ts";
+import { cameraOfDetector, eventImageOf, pictureOf } from "../m3d-cameras.ts";
 import type { HomeAssistant } from "../types.ts";
 import {
   EVENT_MARKS,
@@ -43,7 +44,10 @@ export class M3dTimebar extends LitElement {
     _speed: { state: true },
     _loading: { state: true },
     _error: { state: true },
+    _shot: { state: true },
   };
+  /** The picture of a camera event clicked on the bar (or a note when none was kept for that moment). */
+  declare private _shot: { src: string | null; label: string } | null;
 
   declare live: HomeAssistant | null;
   declare building: Building | null;
@@ -65,6 +69,7 @@ export class M3dTimebar extends LitElement {
     this.live = null;
     this.building = null;
     this._range = "24h";
+    this._shot = null;
     this._t = Date.now();
     this._playing = false;
     this._speed = 360;
@@ -179,11 +184,30 @@ export class M3dTimebar extends LitElement {
     }
   }
 
+  /** The camera's event picture for a mark: Home Assistant keeps only the last one, so it shows when it is that one. */
+  private showShot(m: TTMark): void {
+    const hass = this.live;
+    if (!hass) return;
+    const cam = cameraOfDetector(hass, this.building, m.entity);
+    const img = cam ? eventImageOf(hass, cam) : null;
+    const st = img ? hass.states[img] : undefined;
+    const at = st ? (Date.parse(st.state) || Date.parse(st.last_changed ?? "")) : NaN;
+    const near = Number.isFinite(at) && Math.abs(at - m.t) < 5 * 60_000;
+    const name = cam ? String(hass.states[cam.entity_id]?.attributes.friendly_name ?? cam.entity_id) : m.entity;
+    this._shot = { src: near ? pictureOf(hass, img) : null, label: `${name} · ${this.label(m.t)}` };
+  }
+
   protected render() {
     const span = Math.max(1, this.end - this.start);
     const pos = (t: number) =>
       `${(((t - this.start) / span) * 100).toFixed(3)}%`;
-    return html`<div class="bar">
+    return html`${this._shot
+        ? html`<div class="shot">
+            ${this._shot.src ? html`<img src=${this._shot.src} alt="" />` : html`<p>${this.t("m3d_tt_no_shot")}</p>`}
+            <span>${this._shot.label}</span>
+            <button aria-label="×" @click=${() => (this._shot = null)}>×</button>
+          </div>`
+        : ""}<div class="bar">
       <b class="title">⏪ ${this.t("m3d_tt_title")}</b>
       <select
         .value=${this._range}
@@ -240,6 +264,7 @@ export class M3dTimebar extends LitElement {
                             @click=${() => {
                               this.pause();
                               this.seek(m.t - 2000);
+                              this.showShot(m);
                             }}
                           >
                             ${MARK_ICONS[m.kind]}
@@ -270,6 +295,7 @@ export class M3dTimebar extends LitElement {
   static styles = css`
     :host {
       display: block;
+      position: relative;
       pointer-events: auto;
     }
     .bar {
@@ -327,6 +353,47 @@ export class M3dTimebar extends LitElement {
       top: 0;
       bottom: 0;
       pointer-events: none;
+    }
+    .shot {
+      position: absolute;
+      bottom: calc(100% + 34px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(320px, 80vw);
+      background: #1f2125;
+      color: #f2f4f7;
+      border: 3px solid #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      font-size: 12px;
+    }
+    .shot img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+    .shot p {
+      margin: 0;
+      padding: 18px 12px;
+      text-align: center;
+      color: #aab1ba;
+    }
+    .shot span {
+      display: block;
+      padding: 6px 10px;
+    }
+    .shot button {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.9);
+      cursor: pointer;
     }
     .events {
       position: absolute;

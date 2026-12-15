@@ -7875,6 +7875,21 @@ export class Fp3dView3d extends LitElement {
     };
   }
 
+  /** Maison 3D "Maquette": the floors as round numbered pills on the right (lowest at the bottom), the house on top. */
+  private renderM3dFloorPills() {
+    const b = this.building;
+    if (!b || this.effectiveStyle().id !== "maquette" || b.floors.length < 2) return nothing;
+    const floors = [...b.floors].sort((a, c) => a.elevation - c.elevation);
+    const ground = Math.max(0, floors.findIndex((f) => f.elevation >= -0.5));
+    return html`<nav class="m3d-floor-pills" aria-label=${translate(this.hass, "all_floors")}>
+      <button aria-pressed=${this.floorId === null} title=${translate(this.hass, "all_floors")} @click=${() => this.fire("floor-tap", { floorId: null })}>⌂</button>
+      ${[...floors].reverse().map((f) => {
+        const n = floors.indexOf(f) - ground;
+        return html`<button aria-pressed=${this.floorId === f.id} title=${f.name} @click=${() => this.fire("floor-tap", { floorId: f.id })}>${n === 0 ? "0" : n > 0 ? String(n) : `−${-n}`}</button>`;
+      })}
+    </nav>`;
+  }
+
   /** Maison 3D: the figures of what the cameras see right now (a person a few steps in front, a car farther away). */
   private m3dFiguresNow(hass: HomeAssistant, b: Building) {
     const out: { id: string; kind: "person" | "vehicle" | "animal"; x: number; y: number; z: number; rot: number }[] = [];
@@ -12043,6 +12058,7 @@ export class Fp3dView3d extends LitElement {
       ${this.building && this.building.settings.m3d_cam_bubble !== false && !this._m3dLook
         ? html`<m3d-cam-bubble class="m3d-bubble-spot" .hass=${this.hass} .building=${this.building} @m3d-cam-look=${(e: CustomEvent<{ entity: string }>) => this.lookThrough(e.detail.entity)}></m3d-cam-bubble>`
         : nothing}
+      ${this.renderM3dFloorPills()}
       ${this.building && this.building.settings.m3d_people !== false ? html`<m3d-people class="m3d-people-spot" .hass=${this.hass}></m3d-people>` : nothing}
       ${this.renderClock()} ${this.renderM3dCameras()} ${this.renderM3dWall()} ${this.renderM3dFlat()} ${this.renderM3dCar()}
       ${this._m3dFlash ? html`<div class="m3d-flash"></div>` : nothing}
@@ -14983,6 +14999,33 @@ export class Fp3dView3d extends LitElement {
         top: 14px;
         left: 14px;
         z-index: 7;
+      }
+      .m3d-floor-pills {
+        position: absolute;
+        right: 18px;
+        top: 190px;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 4px 14px rgba(30, 41, 59, 0.18);
+      }
+      .m3d-floor-pills button {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 0;
+        background: transparent;
+        color: #374151;
+        font: 700 14px var(--m3d-font, system-ui);
+        cursor: pointer;
+      }
+      .m3d-floor-pills button[aria-pressed="true"] {
+        background: #dbeafe;
+        color: #1d4ed8;
       }
       .m3d-people-spot {
         position: absolute;

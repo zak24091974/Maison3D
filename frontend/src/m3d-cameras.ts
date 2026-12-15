@@ -214,3 +214,44 @@ export function trailFrom(
   }
   return out.sort((a, b) => a.at - b.at);
 }
+
+/**
+ * A camera's picture of its last event (Eufy, Reolink, Frigate … give an image entity on the camera's device): the one
+ * set on its placement, else an image entity of its device, else one named like the camera.
+ */
+export function eventImageOf(
+  hass: HomeAssistant,
+  p: Pick<Placement, "entity_id" | "m3d_event_image">,
+): string | null {
+  if (p.m3d_event_image === "none") return null;
+  if (p.m3d_event_image && hass.states[p.m3d_event_image]) return p.m3d_event_image;
+  const own = siblings(hass, p.entity_id).filter((id) => id.startsWith("image."));
+  const named = (id: string) => /event|evenement|événement|snapshot|last|dernier/.test(id);
+  if (own.length) return own.find(named) ?? own[0];
+  const obj = p.entity_id.slice(p.entity_id.indexOf(".") + 1);
+  return (
+    [`image.${obj}_event_image`, `image.${obj}_event`, `image.${obj}_last_event`, `image.${obj}`].find(
+      (id) => hass.states[id],
+    ) ?? null
+  );
+}
+
+/** The picture URL of an entity (an image or a camera), fresh with `bust`; null without one. */
+export function pictureOf(hass: HomeAssistant, id: string | null, bust?: number): string | null {
+  const pic = id ? (hass.states[id]?.attributes.entity_picture as string | undefined) : undefined;
+  if (!pic) return null;
+  if (pic.startsWith("data:") || bust === undefined) return pic;
+  return `${pic}${pic.includes("?") ? "&" : "?"}m3d=${bust}`;
+}
+
+/** The camera whose detector (or doorbell) an entity is, with its placement. */
+export function cameraOfDetector(
+  hass: HomeAssistant,
+  b: Building | null | undefined,
+  detector: string,
+): Placement | null {
+  for (const { p } of placedCameras(b)) {
+    if (p.m3d_doorbell === detector || detectorsOf(hass, p).some((d) => d.id === detector)) return p;
+  }
+  return null;
+}

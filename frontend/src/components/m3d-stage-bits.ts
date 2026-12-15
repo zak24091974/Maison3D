@@ -3,7 +3,7 @@
 
 import { css, html, LitElement, nothing } from "lit";
 import { translate, type I18nKey } from "../i18n.ts";
-import { detectorsOf, placedCameras, type DetectKind } from "../m3d-cameras.ts";
+import { detectorsOf, eventImageOf, pictureOf, placedCameras, type DetectKind } from "../m3d-cameras.ts";
 import type { Building } from "../model.ts";
 import type { HomeAssistant } from "../types.ts";
 
@@ -124,12 +124,10 @@ export class M3dCamBubble extends LitElement {
     const e = this._event;
     if (!e || !this.hass) return nothing;
     const st = this.hass.states[e.camera];
-    const pic = st?.attributes.entity_picture as string | undefined;
-    const src = pic
-      ? pic.startsWith("data:")
-        ? pic
-        : `${pic}${pic.includes("?") ? "&" : "?"}m3d=${this._tick}`
-      : "";
+    // a battery camera sleeps: the picture of its event (an image entity of its device) comes first, else its snapshot
+    const p = placedCameras(this.building).find((c) => c.p.entity_id === e.camera)?.p;
+    const img = p ? eventImageOf(this.hass, p) : null;
+    const src = pictureOf(this.hass, img, this._tick) ?? pictureOf(this.hass, e.camera, this._tick) ?? "";
     const name = String(
       st?.attributes.friendly_name ?? e.camera.replace("camera.", ""),
     );

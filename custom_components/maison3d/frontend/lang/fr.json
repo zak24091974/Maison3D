@@ -2960,5 +2960,7 @@
  "m3d_bubble_secs": "Durée du médaillon (s)",
  "m3d_bubble_motion": "Médaillon aussi pour un simple mouvement",
  "m3d_figures": "Silhouettes : personne, véhicule, animal devant la caméra qui les voit",
- "m3d_people": "Qui est à la maison (visages en bas à gauche)"
+ "m3d_people": "Qui est à la maison (visages en bas à gauche)",
+ "m3d_cam_event_image": "Image du dernier événement (image.*)",
+ "m3d_tt_no_shot": "Home Assistant n'a pas gardé d'image pour ce moment (seulement celle du dernier événement)."
 }

@@ -4,7 +4,7 @@
 import { printPlan } from "../m3d-print.ts";
 import { FLOOR_PRESETS, hasShell, shellFloor, WALL_TILE_PRESETS } from "../m3d-floors.ts";
 import { freeSpaces, insidePoint, roomInWalls, toWallsFirst } from "../m3d-wallrooms.ts";
-import { batterySensorOf, detectorsOf } from "../m3d-cameras.ts";
+import { batterySensorOf, detectorsOf, eventImageOf } from "../m3d-cameras.ts";
 import "../i18n-editor.ts";
 import { SIGN_DEFAULT } from "../neon-sign.ts";
 import { isStyleChoice, styleOptions } from "../style-select.ts";
@@ -25497,6 +25497,17 @@ export class Fp3dEditor extends LitElement {
           placeholder=${this.t("m3d_auto")}
           .value=${pl.m3d_doorbell ?? ""}
           @change=${(e: Event) => this.updateDevice({ m3d_doorbell: (e.target as HTMLInputElement).value.trim() || null })}
+      /></label>
+      <datalist id=${`${binId}-img`}>
+        ${ids.filter((id) => id.startsWith("image.") || id.startsWith("camera.")).map((id) => html`<option value=${id}></option>`)}
+      </datalist>
+      <label class="m3d-field m3d-wide"
+        >${this.t("m3d_cam_event_image")}<input
+          list=${`${binId}-img`}
+          ?disabled=${!admin}
+          placeholder=${eventImageOf(hass, { entity_id: pl.entity_id }) ? `${this.t("m3d_auto")} : ${eventImageOf(hass, { entity_id: pl.entity_id })}` : this.t("m3d_none")}
+          .value=${pl.m3d_event_image ?? ""}
+          @change=${(e: Event) => this.updateDevice({ m3d_event_image: (e.target as HTMLInputElement).value.trim() || null })}
       /></label>
     </div>`;
   }
