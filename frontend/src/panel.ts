@@ -1,6 +1,7 @@
 // Sidebar page: 3D view and editor.
 
 import "./components/m3d-timebar.ts";
+import "./components/m3d-room-remote.ts";
 import { formatImperial, lengthUnit, parseLength } from "./units.ts";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { BuildingController, startView } from "./building-controller.ts";
@@ -161,6 +162,7 @@ export class Floorplan3dPanel extends LitElement {
     _m3dDirector: { state: true },
     _m3dCar: { state: true },
     _m3dTour: { state: true },
+    _m3dRoomLook: { state: true },
     _furnish: { state: true },
     _selFurniture: { state: true },
     _selDevice: { state: true },
@@ -268,6 +270,8 @@ export class Floorplan3dPanel extends LitElement {
   declare private _m3dCar: boolean;
   /** Maison 3D: minutes without a touch before the rooms tour (0: off), per screen. */
   declare private _m3dTour: number;
+  /** Maison 3D: the room panel's look – the "remote" card (default) or the list. */
+  declare private _m3dRoomLook: "remote" | "list";
   declare private _furnish: boolean;
   declare private _selFurniture: string | null;
   declare private _selDevice: string | null;
@@ -412,6 +416,7 @@ export class Floorplan3dPanel extends LitElement {
     this._m3dTTHass = null;
     this._m3dDirector = prefs.get("m3d_director") === "on";
     this._m3dTour = Number(prefs.get("m3d_tour") ?? 0) || 0;
+    this._m3dRoomLook = prefs.get("m3d_room_look") === "list" ? "list" : "remote";
     const accent = prefs.get("accent");
     this._accent = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : null;
     this._furnish = false;
@@ -2317,7 +2322,8 @@ export class Floorplan3dPanel extends LitElement {
         }
         ${
           this._roomId && !this._walking && !(now && this._nowMode === "check")
-            ? html`<m3d-room-panel
+            ? (this._m3dRoomLook === "list"
+              ? html`<m3d-room-panel
                 ?walk=${true}
                 @walk-here=${() => this.view3d()?.walkHere()}
                 class="m3d-room-panel"
@@ -2331,8 +2337,26 @@ export class Floorplan3dPanel extends LitElement {
                 .confirmEntities=${confirmEntities(this.hass, b.floors, b.settings.roof?.windows)}
                 .sheets=${this._roomId ? (this.view3d()?.roomSheets(this._roomId) ?? null) : null}
                 @sheet-open=${(e: CustomEvent<{ id: string }>) => this._roomId && this.view3d()?.openRoomSheet(this._roomId, e.detail.id)}
+                @m3d-room-look=${(e: CustomEvent<string>) => { this._m3dRoomLook = e.detail === "list" ? "list" : "remote"; prefs.set("m3d_room_look", this._m3dRoomLook); }}
                 @close=${() => (this._roomId = null)}
               ></m3d-room-panel>`
+              : html`<m3d-room-remote
+                ?walk=${true}
+                @walk-here=${() => this.view3d()?.walkHere()}
+                class="m3d-room-remote"
+                ?collapsible=${this.phoneOn}
+                @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
+                .hass=${(this._m3dTT && this._m3dTTHass) || this.tt.hass(this.hass)}
+                ?readOnly=${tt || this._m3dTT}
+                .room=${b.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === this._roomId) ?? null}
+                .floor=${b.floors.find((f) => zonesOf(f).some((r) => r.id === this._roomId)) ?? null}
+                .building=${b}
+                .confirmEntities=${confirmEntities(this.hass, b.floors, b.settings.roof?.windows)}
+                .sheets=${this._roomId ? (this.view3d()?.roomSheets(this._roomId) ?? null) : null}
+                @sheet-open=${(e: CustomEvent<{ id: string }>) => this._roomId && this.view3d()?.openRoomSheet(this._roomId, e.detail.id)}
+                @m3d-room-look=${(e: CustomEvent<string>) => { this._m3dRoomLook = e.detail === "list" ? "list" : "remote"; prefs.set("m3d_room_look", this._m3dRoomLook); }}
+                @close=${() => (this._roomId = null)}
+              ></m3d-room-remote>`)
             : nothing
         }
         ${

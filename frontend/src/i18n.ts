@@ -1742,6 +1742,20 @@ const de = {
   m3d_walls_first_confirm: "Alle Wände dieses Geschosses in einzelne Wände umwandeln? Türen und Fenster bleiben an ihrem Platz. (Rückgängig mit ↶)",
   m3d_model_flip: "Modell umdrehen (Scharniere auf der anderen Seite)",
   m3d_model_flip_hint: "Die Scharniere gehören auf die Seite, zu der die Tür aufgeht: ist das Modell andersherum gezeichnet, hier umdrehen",
+  m3d_rr_ago_now: "gerade eben",
+  m3d_rr_ago_min: "vor {n} Min.",
+  m3d_rr_ago_h: "vor {n} Std.",
+  m3d_rr_ago_d: "vor {n} Tagen",
+  m3d_rr_list: "Listenansicht",
+  m3d_rr_remote: "Fernbedienungsansicht",
+  m3d_rr_all_lights: "Alle Lichter",
+  m3d_rr_on: "{n} an",
+  m3d_rr_all_off: "Alle aus",
+  m3d_rr_heating: "Heizt",
+  m3d_rr_cooling: "Kühlt",
+  m3d_rr_covers: "Rollläden",
+  m3d_rr_open: "{n} von {total} offen",
+  style_maquette: "Maquette (Blasen)",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3485,6 +3499,20 @@ const en: Record<keyof typeof de, string> = {
   m3d_walls_first_confirm: "Turn every wall of this floor into walls of their own? Doors and windows stay where they are. (Undo with ↶)",
   m3d_model_flip: "Turn the model round (hinges on the other side)",
   m3d_model_flip_hint: "Hinges belong on the side the door opens to: if the model was drawn the other way round, turn it here",
+  m3d_rr_ago_now: "just now",
+  m3d_rr_ago_min: "{n} min ago",
+  m3d_rr_ago_h: "{n} h ago",
+  m3d_rr_ago_d: "{n} d ago",
+  m3d_rr_list: "List view",
+  m3d_rr_remote: "Remote view",
+  m3d_rr_all_lights: "All lights",
+  m3d_rr_on: "{n} on",
+  m3d_rr_all_off: "All off",
+  m3d_rr_heating: "Heating",
+  m3d_rr_cooling: "Cooling",
+  m3d_rr_covers: "Blinds",
+  m3d_rr_open: "{n} of {total} open",
+  style_maquette: "Model with bubbles",
 };
 
 export type I18nKey = Key;

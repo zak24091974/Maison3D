@@ -114,6 +114,8 @@ export interface CardConfig {
   m3d_map?: boolean;
   /** Maison 3D: minutes without a touch before the card tours the rooms (screensaver; 0/none: never). */
   m3d_tour?: number;
+  /** Maison 3D: the room panel's look – "remote" (default) or "list". */
+  m3d_room_look?: "remote" | "list";
   /** Accent colour for the neon look and the card's chips ("#rrggbb"); leave out for the stock cyan. */
   accent?: string;
   /** Energy values at the top (default true). */

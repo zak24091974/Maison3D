@@ -2939,5 +2939,19 @@
  "m3d_walls_first_hint": "Tous les murs de l'étage deviennent des murs indépendants et les pièces sont posées dedans : modifier une pièce ne déplace plus les murs",
  "m3d_walls_first_confirm": "Transformer tous les murs de cet étage en murs indépendants ? Portes et fenêtres restent à leur place. (Annulable avec ↶)",
  "m3d_model_flip": "Retourner le modèle (charnières de l'autre côté)",
- "m3d_model_flip_hint": "Les charnières se voient du côté où la porte s'ouvre : si le modèle a été dessiné à l'envers, retourne-le ici"
+ "m3d_model_flip_hint": "Les charnières se voient du côté où la porte s'ouvre : si le modèle a été dessiné à l'envers, retourne-le ici",
+ "m3d_rr_ago_now": "à l'instant",
+ "m3d_rr_ago_min": "il y a {n} min",
+ "m3d_rr_ago_h": "il y a {n} h",
+ "m3d_rr_ago_d": "il y a {n} j",
+ "m3d_rr_list": "Vue liste",
+ "m3d_rr_remote": "Vue télécommande",
+ "m3d_rr_all_lights": "Toutes les lumières",
+ "m3d_rr_on": "{n} allumée(s)",
+ "m3d_rr_all_off": "Toutes éteintes",
+ "m3d_rr_heating": "Chauffe",
+ "m3d_rr_cooling": "Refroidit",
+ "m3d_rr_covers": "Volets",
+ "m3d_rr_open": "{n} sur {total} ouvert(s)",
+ "style_maquette": "Maquette claire (bulles)"
 }

@@ -94,6 +94,19 @@ export const STYLES: StyleDef[] = [
     aliases: ["architekturmodell", "modell", "model", "architect", "weiß", "white"],
   },
   {
+    // Maison 3D: a white model on a soft morning stage, devices as round bubbles (blue when on)
+    id: "maquette",
+    base: "day",
+    group: "designed",
+    palette: { line: "#b9bec7", dark: "#dfe1e5", light: "#ffffff", hue: 0.04, lift: 0.5, contrast: 2.6 },
+    signal: true,
+    sun: 0.3,
+    ao: 0.35,
+    shadows: true,
+    bg: ["#fbf4ef", "#e7eef5"],
+    aliases: ["maquette", "maquette claire", "alexa", "bulles", "bubbles"],
+  },
+  {
     id: "pastel",
     base: "day",
     group: "designed",

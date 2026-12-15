@@ -1,6 +1,7 @@
 // Lovelace card (loaded automatically by the integration, no resource needed).
 
 import "./components/m3d-timebar.ts";
+import "./components/m3d-room-remote.ts";
 import { zonesOf, type Building } from "./model.ts";
 import { roomsOnly, shownRoomIds } from "./rooms-filter.ts";
 import { confirmEntities, haNavigate } from "./devices.ts";
@@ -86,6 +87,7 @@ export class Floorplan3dCard extends LitElement {
     _top: { state: true },
     _cameraWall: { state: true },
     _m3dTT: { state: true },
+    _m3dRoomLook: { state: true },
     _m3dTTHass: { state: true },
     _clean: { state: true },
     _night: { state: true },
@@ -122,6 +124,8 @@ export class Floorplan3dCard extends LitElement {
   declare private _cameraWall: boolean;
   /** Maison 3D: our own time travel is on, and the read-only hass of the moment it shows. */
   declare private _m3dTT: boolean;
+  /** Maison 3D: the room panel's look – the "remote" card or the list (from the card's settings, switched on the card). */
+  declare private _m3dRoomLook: "remote" | "list" | null;
   declare private _m3dTTHass: HomeAssistant | null;
   /** Clean view: only the stage (card option controls_hidden, the eye, or the hide-after timer). */
   declare private _clean: boolean;
@@ -163,6 +167,7 @@ export class Floorplan3dCard extends LitElement {
     this._upright = screenUpright(globalThis.screen);
     this._top = null;
     this._m3dTT = false;
+    this._m3dRoomLook = null;
     this._m3dTTHass = null;
     this._cameraWall = false;
     this._clean = false;
@@ -892,7 +897,8 @@ export class Floorplan3dCard extends LitElement {
           this._config?.room_panel !== false &&
           !this._walking &&
           !(phone && this._phoneMode === "check")
-            ? html`<m3d-room-panel
+            ? ((this._m3dRoomLook ?? this._config?.m3d_room_look ?? "remote") === "list"
+              ? html`<m3d-room-panel
                 ?walk=${this._config?.walk !== false}
                 @walk-here=${() => this.view3d()?.walkHere()}
                 @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
@@ -906,8 +912,26 @@ export class Floorplan3dCard extends LitElement {
                 .confirmEntities=${confirmEntities(this.hass, b.floors, b.settings.roof?.windows)}
                 .sheets=${this._roomId ? (this.view3d()?.roomSheets(this._roomId) ?? null) : null}
                 @sheet-open=${(e: CustomEvent<{ id: string }>) => this._roomId && this.view3d()?.openRoomSheet(this._roomId, e.detail.id)}
+                @m3d-room-look=${(e: CustomEvent<string>) => { this._m3dRoomLook = e.detail === "list" ? "list" : "remote"; }}
                 @close=${() => (this._roomId = null)}
               ></m3d-room-panel>`
+              : html`<m3d-room-remote
+                ?walk=${this._config?.walk !== false}
+                @walk-here=${() => this.view3d()?.walkHere()}
+                @camera-look=${(e: CustomEvent<{ entity: string }>) => this.view3d()?.lookThrough(e.detail.entity)}
+                class="m3d-card-panel"
+                ?collapsible=${phone}
+                .hass=${((this._m3dTT && this._m3dTTHass) || this.tt.hass(this.shownHass))}
+                ?readOnly=${tt || this._m3dTT || c?.view_only === true}
+                .room=${b.floors.flatMap((f) => zonesOf(f)).find((r) => r.id === this._roomId) ?? null}
+                .floor=${b.floors.find((f) => zonesOf(f).some((r) => r.id === this._roomId)) ?? null}
+                .building=${b}
+                .confirmEntities=${confirmEntities(this.hass, b.floors, b.settings.roof?.windows)}
+                .sheets=${this._roomId ? (this.view3d()?.roomSheets(this._roomId) ?? null) : null}
+                @sheet-open=${(e: CustomEvent<{ id: string }>) => this._roomId && this.view3d()?.openRoomSheet(this._roomId, e.detail.id)}
+                @m3d-room-look=${(e: CustomEvent<string>) => { this._m3dRoomLook = e.detail === "list" ? "list" : "remote"; }}
+                @close=${() => (this._roomId = null)}
+              ></m3d-room-remote>`)
             : nothing
         }
         ${

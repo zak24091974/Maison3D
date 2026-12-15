@@ -12011,7 +12011,7 @@ export class Fp3dView3d extends LitElement {
       @touchstart=${this.keepTouch}
       @touchmove=${this.keepTouch}
       @touchend=${this.keepTouch}
-      class="m3d-stage ${this.effectiveTheme() === "day" ? "m3d-bright" : ""} ${this.roomLabels ? "" : "m3d-no-room-names"} ${this._low ? "m3d-low" : ""} ${this.panelOpen ? "m3d-panel-open" : ""} ${this.controlsRight ? "m3d-side-right" : ""} ${this._alerts.length ? "m3d-has-alerts" : ""} ${this._through ? "m3d-through-on" : ""} ${this._flash ? "m3d-flash" : ""} ${this.replay ? "m3d-replay" : ""} ${this._spotHint ? "m3d-picking" : ""}"
+      class="m3d-stage ${this.effectiveTheme() === "day" ? "m3d-bright" : ""} ${this.roomLabels ? "" : "m3d-no-room-names"} ${this._low ? "m3d-low" : ""} ${this.panelOpen ? "m3d-panel-open" : ""} ${this.controlsRight ? "m3d-side-right" : ""} ${this._alerts.length ? "m3d-has-alerts" : ""} ${this._through ? "m3d-through-on" : ""} ${this._flash ? "m3d-flash" : ""} ${this.replay ? "m3d-replay" : ""} ${this._spotHint ? "m3d-picking" : ""} ${this.effectiveStyle().id === "maquette" ? "m3d-bubbles" : ""}"
       style=${style}
     >
       ${this.renderZoomBackground()}
@@ -14952,6 +14952,49 @@ export class Fp3dView3d extends LitElement {
         .m3d-pin {
           padding: 8px 12px;
         }
+      }
+      /* Maison 3D "Maquette": devices as round white bubbles, filled blue when on, the state text only on hover */
+      .m3d-bubbles .m3d-dev {
+        padding: 5px;
+        background: #ffffff;
+        border: 2px solid #ffffff;
+        color: #3b82f6;
+        box-shadow: 0 4px 12px rgba(30, 41, 59, 0.22);
+        backdrop-filter: none;
+      }
+      .m3d-bubbles .m3d-dev .m3d-dev-icon {
+        width: calc(30px * var(--m3d-pin-k, 1));
+        height: calc(30px * var(--m3d-pin-k, 1));
+        background: transparent;
+        color: #6b7280;
+      }
+      .m3d-bubbles .m3d-dev .m3d-dev-text,
+      .m3d-bubbles .m3d-dev .m3d-dev-watt {
+        display: none;
+      }
+      .m3d-bubbles .m3d-dev:hover .m3d-dev-text {
+        display: inline;
+        color: #1f2937;
+        padding-right: 6px;
+      }
+      .m3d-bubbles .m3d-dev.m3d-dev-on {
+        background: #3b82f6;
+        border-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25), 0 6px 16px rgba(37, 99, 235, 0.45);
+      }
+      .m3d-bubbles .m3d-dev.m3d-dev-on .m3d-dev-icon {
+        background: transparent;
+        color: #ffffff;
+      }
+      .m3d-bubbles .m3d-pin:not(.m3d-pin-floor) {
+        background: rgba(255, 255, 255, 0.92);
+        color: #1f2937;
+        border-color: transparent;
+        box-shadow: 0 3px 10px rgba(30, 41, 59, 0.18);
+      }
+      .m3d-bubbles .m3d-dev-name {
+        color: #1f2937;
+        background: rgba(255, 255, 255, 0.9);
       }
       .m3d-dev-full .m3d-dev-text {
         display: inline;

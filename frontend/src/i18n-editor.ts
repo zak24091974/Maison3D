@@ -1364,6 +1364,7 @@ export const deEditor = {
   m3d_walls_first_confirm: "Alle Wände dieses Geschosses in einzelne Wände umwandeln? Türen und Fenster bleiben an ihrem Platz. (Rückgängig mit ↶)",
   m3d_model_flip: "Modell umdrehen (Scharniere auf der anderen Seite)",
   m3d_model_flip_hint: "Die Scharniere gehören auf die Seite, zu der die Tür aufgeht: ist das Modell andersherum gezeichnet, hier umdrehen",
+  style_maquette: "Maquette (Blasen)",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2728,6 +2729,7 @@ const enEditor: Record<EditorKey, string> = {
   m3d_walls_first_confirm: "Turn every wall of this floor into walls of their own? Doors and windows stay where they are. (Undo with ↶)",
   m3d_model_flip: "Turn the model round (hinges on the other side)",
   m3d_model_flip_hint: "Hinges belong on the side the door opens to: if the model was drawn the other way round, turn it here",
+  style_maquette: "Model with bubbles",
 };
 
 addTexts(deEditor, enEditor);
