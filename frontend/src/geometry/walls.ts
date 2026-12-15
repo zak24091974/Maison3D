@@ -53,13 +53,7 @@ export function slopeTop(slope: WallSlope, x: number, z: number): number {
   const dx = slope.q[0] - slope.p[0];
   const dz = slope.q[1] - slope.p[1];
   const l2 = dx * dx + dz * dz;
-  const t =
-    l2 > 0
-      ? Math.min(
-          1,
-          Math.max(0, ((x - slope.p[0]) * dx + (z - slope.p[1]) * dz) / l2),
-        )
-      : 0;
+  const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - slope.p[0]) * dx + (z - slope.p[1]) * dz) / l2)) : 0;
   return slope.h0 + (slope.h1 - slope.h0) * t;
 }
 
@@ -116,26 +110,16 @@ const unit = (p: Vec2): Vec2 => {
 const leftNormal = (d: Vec2): Vec2 => [-d[1], d[0]];
 const rightNormal = (d: Vec2): Vec2 => [d[1], -d[0]];
 
-export function generateWalls(
-  rooms: readonly Room[],
-  options: WallOptions,
-  free: readonly FreeWall[] = [],
-): WallResult {
+export function generateWalls(rooms: readonly Room[], options: WallOptions, free: readonly FreeWall[] = []): WallResult {
   const eps = options.eps ?? 0.005;
   const warnings: string[] = [];
-  const freeWalls = free.filter(
-    (w) => Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 0.05,
-  );
+  const freeWalls = free.filter((w) => Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) > 0.05);
 
   // 1. canonical vertices (merge points closer than eps)
   const verts: Vec2[] = [];
   const vertexId = (p: Vec2): number => {
     for (let i = 0; i < verts.length; i++) {
-      if (
-        Math.abs(verts[i][0] - p[0]) <= eps &&
-        Math.abs(verts[i][1] - p[1]) <= eps
-      )
-        return i;
+      if (Math.abs(verts[i][0] - p[0]) <= eps && Math.abs(verts[i][1] - p[1]) <= eps) return i;
     }
     verts.push([p[0], p[1]]);
     return verts.length - 1;
@@ -154,19 +138,14 @@ export function generateWalls(
   for (const room of rooms) {
     const pts = room.points;
     // a room laid inside walls drawn one by one (Maison 3D) makes no walls of its own
-    if (room.m3d_zone || pts.length < 3 || Math.abs(signedArea(pts)) < 1e-6)
-      continue;
+    if (room.m3d_zone || pts.length < 3 || Math.abs(signedArea(pts)) < 1e-6) continue;
     const ccw = signedArea(pts) > 0;
     const ids = pts.map(vertexId);
     for (let i = 0; i < pts.length; i++) {
       const s = ids[i];
       const e = ids[(i + 1) % pts.length];
       if (s === e) continue;
-      edges.push(
-        ccw
-          ? { u: s, v: e, room: room.id, edge: i, forward: true }
-          : { u: e, v: s, room: room.id, edge: i, forward: false },
-      );
+      edges.push(ccw ? { u: s, v: e, room: room.id, edge: i, forward: true } : { u: e, v: s, room: room.id, edge: i, forward: false });
     }
   }
 
@@ -182,9 +161,7 @@ export function generateWalls(
       const a = pts[i];
       const d = sub(pts[(i + 1) % pts.length], a);
       const l = len(d);
-      for (const t of list)
-        if (t > eps && t < l - eps)
-          splitNodes.add(vertexId(add(a, mul(d, t / l))));
+      for (const t of list) if (t > eps && t < l - eps) splitNodes.add(vertexId(add(a, mul(d, t / l))));
     });
   }
 
@@ -224,20 +201,12 @@ export function generateWalls(
     if (!g) groups.set(key, (g = []));
     g.push(s);
   }
-  const src = (s: Segment): WallSource => ({
-    room_id: s.room,
-    edge: s.edge,
-    t0: s.t0,
-    t1: s.t1,
-  });
+  const src = (s: Segment): WallSource => ({ room_id: s.room, edge: s.edge, t0: s.t0, t1: s.t1 });
   // the height set on a segment's edge; a split edge may carry one height per part (in order along the edge)
   const partsOf = new Map<string, number[]>();
   for (const s of segments) {
     const key = `${s.room}:${s.edge}`;
-    partsOf.set(
-      key,
-      [...(partsOf.get(key) ?? []), s.t0].sort((a, b) => a - b),
-    );
+    partsOf.set(key, [...(partsOf.get(key) ?? []), s.t0].sort((a, b) => a - b));
   }
   const heightSet = (s: Segment): number | null | undefined => {
     const h = rooms.find((r) => r.id === s.room)?.wall_heights?.[s.edge];
@@ -247,24 +216,16 @@ export function generateWalls(
   };
   // a wall's own height: the lowest one set on its room edges (shared walls take the lower setting)
   const heightOf = (list: Segment[]): number | undefined => {
-    const hs = list
-      .map(heightSet)
-      .filter((h): h is number => typeof h === "number" && h > 0);
+    const hs = list.map(heightSet).filter((h): h is number => typeof h === "number" && h > 0);
     if (hs.length) return Math.min(...hs);
     // rooms with a ceiling of their own (#30): the wall reaches the taller of its rooms; a room without one
     // keeps the full floor height
-    const cs = list.map(
-      (s) => rooms.find((r) => r.id === s.room)?.ceiling_height,
-    );
-    return cs.every((c): c is number => typeof c === "number" && c > 0)
-      ? Math.max(...cs)
-      : undefined;
+    const cs = list.map((s) => rooms.find((r) => r.id === s.room)?.ceiling_height);
+    return cs.every((c): c is number => typeof c === "number" && c > 0) ? Math.max(...cs) : undefined;
   };
   // a thickness set on a room edge (D149); a shared wall takes the thicker setting of its two rooms
   const thickOf = (list: Segment[]): number | undefined => {
-    const ts = list
-      .map((s) => rooms.find((r) => r.id === s.room)?.wall_thickness?.[s.edge])
-      .filter((t): t is number => typeof t === "number" && t > 0);
+    const ts = list.map((s) => rooms.find((r) => r.id === s.room)?.wall_thickness?.[s.edge]).filter((t): t is number => typeof t === "number" && t > 0);
     return ts.length ? Math.max(...ts) : undefined;
   };
   // a sloping wall (D569): set on one of its room edges, as a line in the plan with its two heights
@@ -275,42 +236,25 @@ export function generateWalls(
       if (!room || !sl) continue;
       const p = room.points[s.edge];
       const q = room.points[(s.edge + 1) % room.points.length];
-      return {
-        p: [p[0], p[1]],
-        q: [q[0], q[1]],
-        h0: Math.max(0.05, sl[0]),
-        h1: Math.max(0.05, sl[1]),
-      };
+      return { p: [p[0], p[1]], q: [q[0], q[1]], h0: Math.max(0.05, sl[0]), h1: Math.max(0.05, sl[1]) };
     }
     return undefined;
   };
   // a height of 0 on an edge: no wall there at all (an open floor plan whose rooms share one space)
-  const noWall = (list: Segment[]): boolean =>
-    list.some((s) => heightSet(s) === 0);
+  const noWall = (list: Segment[]): boolean => list.some((s) => heightSet(s) === 0);
   // its height, or a slope and the height of its higher end
-  const withSlope = (
-    list: Segment[],
-  ): { height?: number; slope?: WallSlope } => {
+  const withSlope = (list: Segment[]): { height?: number; slope?: WallSlope } => {
     const slope = slopeOf(list);
-    return slope
-      ? { height: Math.max(slope.h0, slope.h1), slope }
-      : { height: heightOf(list) };
+    return slope ? { height: Math.max(slope.h0, slope.h1), slope } : { height: heightOf(list) };
   };
   const open: [string, string][] = [];
   const noWalls: WallSource[][] = [];
   let drafts: Draft[] = [];
   for (const g of groups.values()) {
     const first = g[0];
-    const partner = g.find(
-      (s) =>
-        s !== first &&
-        s.u === first.v &&
-        s.v === first.u &&
-        s.room !== first.room,
-    );
+    const partner = g.find((s) => s !== first && s.u === first.v && s.v === first.u && s.room !== first.room);
     for (const s of g) {
-      if (s !== first && s !== partner && s.room !== first.room)
-        warnings.push(`overlap:${first.room}:${s.room}`);
+      if (s !== first && s !== partner && s.room !== first.room) warnings.push(`overlap:${first.room}:${s.room}`);
     }
     if (noWall(partner ? [first, partner] : [first])) {
       if (partner) open.push([first.room, partner.room]);
@@ -374,41 +318,20 @@ export function generateWalls(
   // the wall jumped by half its thickness at the next junction – a corner that is not there, in plain view where the
   // rooms beside it are open to each other (#1326). Where both ends ask for different sides a wall stays in the middle
   const shifted = new Map<Draft, 1 | -1>();
-  for (const d of drafts)
-    if (
-      !d.exterior &&
-      !d.free &&
-      d.left + d.right > 0 &&
-      (d.left === 0 || d.right === 0)
-    )
-      shifted.set(d, d.left === 0 ? -1 : 1);
-  for (let again = true; again;) {
+  for (const d of drafts) if (!d.exterior && !d.free && d.left + d.right > 0 && (d.left === 0 || d.right === 0)) shifted.set(d, d.left === 0 ? -1 : 1);
+  for (let again = true; again; ) {
     again = false;
     for (const d of drafts) {
-      if (
-        d.exterior ||
-        d.free ||
-        shifted.has(d) ||
-        d.left !== d.right ||
-        d.left <= 0
-      )
-        continue;
+      if (d.exterior || d.free || shifted.has(d) || d.left !== d.right || d.left <= 0) continue;
       const asked = new Set<1 | -1>();
       for (const node of [d.a, d.b]) {
         // the walls going on in line at this end: one of them moved, and none standing in the middle beside it
-        const inLine = drafts.filter(
-          (e) =>
-            e !== d &&
-            !e.free &&
-            (e.a === node || e.b === node) &&
-            Math.abs(cross(dir(d), dir(e))) <= 1e-6,
-        );
+        const inLine = drafts.filter((e) => e !== d && !e.free && (e.a === node || e.b === node) && Math.abs(cross(dir(d), dir(e))) <= 1e-6);
         if (inLine.length !== 1 || inLine[0].exterior) continue;
         const side = shifted.get(inLine[0]);
         if (!side) continue;
         // the same side in the plan: the other way round when the two run against each other
-        const along =
-          dir(d)[0] * dir(inLine[0])[0] + dir(d)[1] * dir(inLine[0])[1];
+        const along = dir(d)[0] * dir(inLine[0])[0] + dir(d)[1] * dir(inLine[0])[1];
         asked.add(along > 0 ? side : (-side as 1 | -1));
       }
       if (asked.size !== 1) continue;
@@ -426,34 +349,13 @@ export function generateWalls(
     const [ia, ib] = freeIds[i];
     if (ia === ib) return;
     const mid: Vec2 = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2];
-    const room =
-      rooms.find((r) => r.points.length >= 3 && pointInPolygon(mid, r.points))
-        ?.id ?? null;
+    const room = rooms.find((r) => r.points.length >= 3 && pointInPolygon(mid, r.points))?.id ?? null;
     const half = (w.thickness ?? options.interior) / 2;
-    const height =
-      typeof w.height === "number" && w.height > 0 ? w.height : undefined;
+    const height = typeof w.height === "number" && w.height > 0 ? w.height : undefined;
     // a sloping free wall (#834): the same slope as a room edge's, from end a to end b
     const sl = w.slope;
-    const slope: WallSlope | undefined = sl
-      ? {
-          p: [w.a[0], w.a[1]],
-          q: [w.b[0], w.b[1]],
-          h0: Math.max(0.05, sl[0]),
-          h1: Math.max(0.05, sl[1]),
-        }
-      : undefined;
-    drafts.push({
-      free: w.id,
-      a: ia,
-      b: ib,
-      left: half,
-      right: half,
-      exterior: false,
-      roomLeft: room,
-      roomRight: room,
-      sources: [],
-      ...(slope ? { height: Math.max(slope.h0, slope.h1), slope } : { height }),
-    });
+    const slope: WallSlope | undefined = sl ? { p: [w.a[0], w.a[1]], q: [w.b[0], w.b[1]], h0: Math.max(0.05, sl[0]), h1: Math.max(0.05, sl[1]) } : undefined;
+    drafts.push({ free: w.id, a: ia, b: ib, left: half, right: half, exterior: false, roomLeft: room, roomRight: room, sources: [], ...(slope ? { height: Math.max(slope.h0, slope.h1), slope } : { height }) });
   });
 
   // 5. merge collinear runs through nodes where nothing else meets (never across a split point)
@@ -467,10 +369,7 @@ export function generateWalls(
     const ca = corners.get(`${i}:a`)!;
     const cb = corners.get(`${i}:b`)!;
     // at b the outgoing direction is reversed, so its left corner lies on the wall's right face
-    const footprint = cleanPolygon(
-      [ca.right, cb.left, b, cb.right, ca.left, a],
-      1e-6,
-    );
+    const footprint = cleanPolygon([ca.right, cb.left, b, cb.right, ca.left, a], 1e-6);
     return {
       id: wallId(a, b),
       a: [a[0], a[1]],
@@ -492,28 +391,15 @@ export function generateWalls(
 
 function wallId(a: Vec2, b: Vec2): string {
   const r = (x: number) => Math.round(x * 100);
-  const [p, q] =
-    a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]) ? [a, b] : [b, a];
+  const [p, q] = a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]) ? [a, b] : [b, a];
   return `w_${r(p[0])}_${r(p[1])}_${r(q[0])}_${r(q[1])}`;
 }
 
 function flip(w: Draft): Draft {
-  return {
-    ...w,
-    a: w.b,
-    b: w.a,
-    left: w.right,
-    right: w.left,
-    roomLeft: w.roomRight,
-    roomRight: w.roomLeft,
-  };
+  return { ...w, a: w.b, b: w.a, left: w.right, right: w.left, roomLeft: w.roomRight, roomRight: w.roomLeft };
 }
 
-function mergeCollinear(
-  drafts: Draft[],
-  verts: Vec2[],
-  fixed: ReadonlySet<number> = new Set(),
-): Draft[] {
+function mergeCollinear(drafts: Draft[], verts: Vec2[], fixed: ReadonlySet<number> = new Set()): Draft[] {
   const list = drafts.slice();
   let merged = true;
   while (merged) {
@@ -553,11 +439,7 @@ function mergeCollinear(
       ) {
         continue;
       }
-      const lined: Draft = {
-        ...w1,
-        b: w2.b,
-        sources: joinSources(w1.sources, w2.sources),
-      };
+      const lined: Draft = { ...w1, b: w2.b, sources: joinSources(w1.sources, w2.sources) };
       const joined = turned ? flip(lined) : lined;
       const keep = list.filter((_, i) => i !== ids[0] && i !== ids[1]);
       keep.push(joined);
@@ -574,12 +456,7 @@ function mergeCollinear(
 function joinSources(a: WallSource[], b: WallSource[]): WallSource[] {
   const out = a.map((s) => ({ ...s }));
   for (const s of b) {
-    const same = out.find(
-      (o) =>
-        o.room_id === s.room_id &&
-        o.edge === s.edge &&
-        (Math.abs(o.t1 - s.t0) < 1e-6 || Math.abs(s.t1 - o.t0) < 1e-6),
-    );
+    const same = out.find((o) => o.room_id === s.room_id && o.edge === s.edge && (Math.abs(o.t1 - s.t0) < 1e-6 || Math.abs(s.t1 - o.t0) < 1e-6));
     if (same) {
       same.t0 = Math.min(same.t0, s.t0);
       same.t1 = Math.max(same.t1, s.t1);
@@ -596,10 +473,7 @@ interface EndCorners {
 }
 
 /** Corner points for every wall end ("<index>:a" / "<index>:b"), expressed in outgoing direction. */
-function computeCorners(
-  drafts: Draft[],
-  verts: Vec2[],
-): Map<string, EndCorners> {
+function computeCorners(drafts: Draft[], verts: Vec2[]): Map<string, EndCorners> {
   interface Out {
     key: string;
     d: Vec2;
@@ -611,26 +485,8 @@ function computeCorners(
   drafts.forEach((w, i) => {
     const d = unit(sub(verts[w.b], verts[w.a]));
     const outs: [number, Out][] = [
-      [
-        w.a,
-        {
-          key: `${i}:a`,
-          d,
-          left: w.left,
-          right: w.right,
-          angle: Math.atan2(d[1], d[0]),
-        },
-      ],
-      [
-        w.b,
-        {
-          key: `${i}:b`,
-          d: mul(d, -1),
-          left: w.right,
-          right: w.left,
-          angle: Math.atan2(-d[1], -d[0]),
-        },
-      ],
+      [w.a, { key: `${i}:a`, d, left: w.left, right: w.right, angle: Math.atan2(d[1], d[0]) }],
+      [w.b, { key: `${i}:b`, d: mul(d, -1), left: w.right, right: w.left, angle: Math.atan2(-d[1], -d[0]) }],
     ];
     for (const [node, o] of outs) {
       let l = byNode.get(node);
@@ -649,8 +505,7 @@ function computeCorners(
     });
     for (const o of outs) result.set(o.key, square(o));
     if (outs.length < 2) continue;
-    const limit =
-      4 * Math.max(...outs.map((o) => Math.max(o.left, o.right))) + 1e-9;
+    const limit = 4 * Math.max(...outs.map((o) => Math.max(o.left, o.right))) + 1e-9;
     for (let k = 0; k < outs.length; k++) {
       // the sector between o (counter-clockwise) and n is bounded by o's left face and n's right face
       const o = outs[k];
@@ -671,9 +526,7 @@ function computeCorners(
 
 /** Remove duplicate and collinear points. */
 function cleanPolygon(points: Vec2[], eps: number): Vec2[] {
-  let pts = points.filter(
-    (p, i) => len(sub(p, points[(i + 1) % points.length])) > eps,
-  );
+  let pts = points.filter((p, i) => len(sub(p, points[(i + 1) % points.length])) > eps);
   let changed = true;
   while (changed && pts.length > 3) {
     changed = false;
@@ -694,11 +547,7 @@ function cleanPolygon(points: Vec2[], eps: number): Vec2[] {
 }
 
 /** Point on a stored room edge, `offset` metres from points[edge]. */
-export function pointOnRoomEdge(
-  room: Room,
-  edge: number,
-  offset: number,
-): Vec2 {
+export function pointOnRoomEdge(room: Room, edge: number, offset: number): Vec2 {
   const p = room.points[edge];
   const q = room.points[(edge + 1) % room.points.length];
   const d = unit(sub(q, p));
@@ -706,14 +555,10 @@ export function pointOnRoomEdge(
 }
 
 /** How many of three points just beside a free wall lie in a room, on its left and on its right (as drawn a -> b). */
-function freeWallSides(
-  wall: Pick<Wall, "a" | "b" | "left" | "right">,
-  rooms: readonly Room[],
-): { left: number; right: number } {
+function freeWallSides(wall: Pick<Wall, "a" | "b" | "left" | "right">, rooms: readonly Room[]): { left: number; right: number } {
   const d = sub(wall.b, wall.a);
   const n = leftNormal(unit(d));
-  const inRoom = (p: Vec2) =>
-    rooms.some((r) => r.points.length >= 3 && pointInPolygon(p, r.points));
+  const inRoom = (p: Vec2) => rooms.some((r) => r.points.length >= 3 && pointInPolygon(p, r.points));
   let left = 0;
   let right = 0;
   for (const t of [0.2, 0.5, 0.8]) {
@@ -728,10 +573,7 @@ function freeWallSides(
  * A free wall drawn as an outer wall: rooms on one side only, the other side open. Returns the side of the
  * rooms as seen along a -> b (true = left), or null for a wall with rooms on both sides or on neither.
  */
-export function freeWallRoomLeft(
-  wall: Pick<Wall, "a" | "b" | "left" | "right">,
-  rooms: readonly Room[],
-): boolean | null {
+export function freeWallRoomLeft(wall: Pick<Wall, "a" | "b" | "left" | "right">, rooms: readonly Room[]): boolean | null {
   const { left, right } = freeWallSides(wall, rooms);
   if (left >= 2 && right === 0) return true;
   if (right >= 2 && left === 0) return false;
@@ -743,40 +585,23 @@ export function freeWallRoomLeft(
  * drawn. 3D takes the side with the rooms as "inside" (#542); the plan and the camera spot must agree with it, or a
  * door in a wall drawn from left to right along the house's front swings and hangs the other way round (#1225).
  */
-export function freeOpeningTurned(
-  o: Pick<Opening, "wall">,
-  rooms: readonly Room[],
-  free: readonly FreeWall[],
-  interior: number,
-): boolean {
+export function freeOpeningTurned(o: Pick<Opening, "wall">, rooms: readonly Room[], free: readonly FreeWall[], interior: number): boolean {
   const w = o.wall ? free.find((x) => x.id === o.wall) : undefined;
   if (!w || Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) < 0.05) return false;
   const half = (w.thickness ?? interior) / 2;
-  return (
-    freeWallRoomLeft({ a: w.a, b: w.b, left: half, right: half }, rooms) ===
-    false
-  );
+  return freeWallRoomLeft({ a: w.a, b: w.b, left: half, right: half }, rooms) === false;
 }
 
 /**
  * The line an opening sits on, as a room and an edge: the edge of its room, or for an opening in a
  * free wall a virtual triangle room whose edge 0 is the free wall (the room side is its left).
  */
-export function openingHost(
-  o: Pick<Opening, "room_id" | "edge" | "wall">,
-  rooms: readonly Room[],
-  free: readonly FreeWall[],
-): { room: Room; edge: number } | null {
+export function openingHost(o: Pick<Opening, "room_id" | "edge" | "wall">, rooms: readonly Room[], free: readonly FreeWall[]): { room: Room; edge: number } | null {
   if (o.wall) {
     const w = free.find((x) => x.id === o.wall);
     if (!w || Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) < 0.05) return null;
     const d = unit(sub(w.b, w.a));
-    const room = {
-      id: o.room_id,
-      name: "",
-      area_id: null,
-      points: [w.a, w.b, add(w.a, [-d[1], d[0]])],
-    } as unknown as Room;
+    const room = { id: o.room_id, name: "", area_id: null, points: [w.a, w.b, add(w.a, [-d[1], d[0]])] } as unknown as Room;
     return { room, edge: 0 };
   }
   const room = rooms.find((r) => r.id === o.room_id);
@@ -784,11 +609,7 @@ export function openingHost(
 }
 
 /** Locate an opening in the generated walls (see openingHost): the wall and the distance from wall.a. */
-export function locateOpening(
-  walls: readonly Wall[],
-  o: Pick<Opening, "wall" | "offset">,
-  host: { room: Room; edge: number },
-): { wall: Wall; s: number } | null {
+export function locateOpening(walls: readonly Wall[], o: Pick<Opening, "wall" | "offset">, host: { room: Room; edge: number }): { wall: Wall; s: number } | null {
   if (!o.wall) return locateOnWalls(walls, host.room, host.edge, o.offset);
   const wall = walls.find((w) => w.free === o.wall);
   if (!wall) return null;
@@ -801,12 +622,7 @@ export function locateOpening(
  * only rooms on both sides make it an inner one; a free wall drawn along the house's outside (#542) or a garden wall
  * leads outside. One that cannot be placed counts as outside, as before.
  */
-export function openingLeadsOutside(
-  walls: readonly Wall[],
-  o: Pick<Opening, "room_id" | "edge" | "wall" | "offset">,
-  rooms: readonly Room[],
-  free: readonly FreeWall[],
-): boolean {
+export function openingLeadsOutside(walls: readonly Wall[], o: Pick<Opening, "room_id" | "edge" | "wall" | "offset">, rooms: readonly Room[], free: readonly FreeWall[]): boolean {
   if (o.wall) {
     const w = walls.find((x) => x.free === o.wall);
     if (!w) return true;
@@ -822,11 +638,7 @@ export function openingLeadsOutside(
  * rooms meet without a wall between them: same direction and thickness, and no other wall meeting there. An
  * opening may reach across such a transition (#624).
  */
-export function wallContinuation(
-  walls: readonly Wall[],
-  wall: Wall,
-  atEnd: boolean,
-): Wall | null {
+export function wallContinuation(walls: readonly Wall[], wall: Wall, atEnd: boolean): Wall | null {
   // also an inner wall that one room splits with an extra corner on a straight line (a door wider than the piece, 2.0.6)
   if (wall.free) return null;
   const p = atEnd ? wall.b : wall.a;
@@ -836,19 +648,8 @@ export function wallContinuation(
   for (const w of walls) {
     if (w === wall || !(at(w.a) || at(w.b))) continue;
     // any other wall meeting at the transition (a partition, a corner) ends the reach
-    if (
-      next ||
-      w.exterior !== wall.exterior ||
-      w.free ||
-      !at(atEnd ? w.a : w.b) ||
-      dot(unit(sub(w.b, w.a)), ax) < 0.9999
-    )
-      return null;
-    if (
-      Math.abs(w.left - wall.left) > 1e-3 ||
-      Math.abs(w.right - wall.right) > 1e-3
-    )
-      return null;
+    if (next || w.exterior !== wall.exterior || w.free || !at(atEnd ? w.a : w.b) || dot(unit(sub(w.b, w.a)), ax) < 0.9999) return null;
+    if (Math.abs(w.left - wall.left) > 1e-3 || Math.abs(w.right - wall.right) > 1e-3) return null;
     next = w;
   }
   return next;
@@ -858,22 +659,12 @@ export function wallContinuation(
  * How far an opening on a room edge may reach past the edge's start and end: the length of the wall carrying
  * on across a transition without a wall (see wallContinuation), 0 elsewhere.
  */
-export function edgeReach(
-  walls: readonly Wall[],
-  room: Room,
-  edge: number,
-): [number, number] {
-  const len = Math.hypot(
-    room.points[(edge + 1) % room.points.length][0] - room.points[edge][0],
-    room.points[(edge + 1) % room.points.length][1] - room.points[edge][1],
-  );
+export function edgeReach(walls: readonly Wall[], room: Room, edge: number): [number, number] {
+  const len = Math.hypot(room.points[(edge + 1) % room.points.length][0] - room.points[edge][0], room.points[(edge + 1) % room.points.length][1] - room.points[edge][1]);
   return ([0, len] as const).map((t) => {
     const hit = locateOnWalls(walls, room, edge, t);
     if (!hit) return 0;
-    const l = Math.hypot(
-      hit.wall.b[0] - hit.wall.a[0],
-      hit.wall.b[1] - hit.wall.a[1],
-    );
+    const l = Math.hypot(hit.wall.b[0] - hit.wall.a[0], hit.wall.b[1] - hit.wall.a[1]);
     // the edge's end must be the wall's end on that side
     const atEnd = hit.s > l / 2;
     if (Math.abs(hit.s - (atEnd ? l : 0)) > 1e-3) return 0;
@@ -883,20 +674,9 @@ export function edgeReach(
 }
 
 /** Locate a position on a room edge in the generated walls: the wall and the distance from wall.a. */
-export function locateOnWalls(
-  walls: readonly Wall[],
-  room: Room,
-  edge: number,
-  offset: number,
-): { wall: Wall; s: number } | null {
+export function locateOnWalls(walls: readonly Wall[], room: Room, edge: number, offset: number): { wall: Wall; s: number } | null {
   for (const wall of walls) {
-    const hit = wall.sources.find(
-      (s) =>
-        s.room_id === room.id &&
-        s.edge === edge &&
-        offset >= s.t0 - 1e-6 &&
-        offset <= s.t1 + 1e-6,
-    );
+    const hit = wall.sources.find((s) => s.room_id === room.id && s.edge === edge && offset >= s.t0 - 1e-6 && offset <= s.t1 + 1e-6);
     if (!hit) continue;
     const p = pointOnRoomEdge(room, edge, offset);
     return { wall, s: dot(sub(p, wall.a), unit(sub(wall.b, wall.a))) };
@@ -912,14 +692,7 @@ export function locateOnWalls(
  */
 export function placeWallPlate(
   walls: readonly Wall[],
-  f: {
-    x: number;
-    z: number;
-    rotation: number;
-    d: number;
-    h: number;
-    mount_y?: number | null;
-  },
+  f: { x: number; z: number; rotation: number; d: number; h: number; mount_y?: number | null },
   floorHeight: number,
   base: number,
 ): { x: number; z: number; y: number } {
@@ -948,15 +721,10 @@ export function placeWallPlate(
     const px = w.a[0] + u[0] * s;
     const pz = w.a[1] + u[1] * s;
     const at = inside ? face + side * (d / 2) : t;
-    const top = w.slope
-      ? slopeTop(w.slope, f.x, f.z)
-      : Math.min(floorHeight, w.height ?? floorHeight);
+    const top = w.slope ? slopeTop(w.slope, f.x, f.z) : Math.min(floorHeight, w.height ?? floorHeight);
     best = { x: px + n[0] * at, z: pz + n[1] * at, top, off };
   }
   if (!best) return { x: f.x, z: f.z, y: base };
-  const y =
-    f.mount_y == null
-      ? Math.max(0.02, Math.min(base, best.top - 0.1, best.top - f.h - 0.02))
-      : base;
+  const y = f.mount_y == null ? Math.max(0.02, Math.min(base, best.top - 0.1, best.top - f.h - 0.02)) : base;
   return { x: best.x, z: best.z, y };
 }

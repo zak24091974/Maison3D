@@ -433,7 +433,7 @@ svg { flex: 1; width: 100%; min-height: 0; }
         border: 0;
         border-top: 1px solid var(--m3d-line);
       }
-    `]};customElements.get("m3d-plan-picker")||customElements.define("m3d-plan-picker",Da);var Tg=new URL(import.meta.url),Lg=new URL("./maison3d-3d.js?v=90116e8deb67",Tg).href,zp;function tn(){return zp??=import(Lg),zp}var Ap=(r,e,t)=>{let n=new Map;for(let i=e;i<=t;i++)n.set(r[i],i);return n},Fp=fn(class extends Nt{constructor(r){if(super(r),r.type!==Dn.CHILD)throw Error("repeat() can only be used in text expressions")}dt(r,e,t){let n;t===void 0?t=e:e!==void 0&&(n=e);let i=[],s=[],o=0;for(let a of r)i[o]=n?n(a,o):o,s[o]=t(a,o),o++;return{values:s,keys:i}}render(r,e,t){return this.dt(r,e,t).values}update(r,[e,t,n]){let i=Ec(r),{values:s,keys:o}=this.dt(e,t,n);if(!Array.isArray(i))return this.ut=o,s;let a=this.ut??=[],l=[],c,d,u=0,p=i.length-1,h=0,f=s.length-1;for(;u<=p&&h<=f;)if(i[u]===null)u++;else if(i[p]===null)p--;else if(a[u]===o[h])l[h]=Bt(i[u],s[h]),u++,h++;else if(a[p]===o[f])l[f]=Bt(i[p],s[f]),p--,f--;else if(a[u]===o[f])l[f]=Bt(i[u],s[f]),On(r,l[f+1],i[u]),u++,f--;else if(a[p]===o[h])l[h]=Bt(i[p],s[h]),On(r,i[u],i[p]),p--,h++;else if(c===void 0&&(c=Ap(o,h,f),d=Ap(a,u,p)),c.has(a[u]))if(c.has(a[p])){let g=d.get(o[h]),v=g!==void 0?i[g]:null;if(v===null){let _=On(r,i[u]);Bt(_,s[h]),l[h]=_}else l[h]=Bt(v,s[h]),On(r,i[u],v),i[g]=null;h++}else Ts(i[p]),p--;else Ts(i[u]),u++;for(;h<=f;){let g=On(r,l[f+1]);Bt(g,s[h]),l[h++]=g}for(;u<=p;){let g=i[u++];g!==null&&Ts(g)}return this.ut=o,Pc(r,l),lt}});var Va=["mine","sofa","seating","table","storage","bed","kitchen","appliance","bath","lamp","media","office","tech","heating","energy","household","deco","plant","outdoor","kids","sport","pets","vehicle","stairs","architecture"],Ca=["living","dining","kitchen","bedroom","kids","bath","office","hall","utility","garage","garden","hobby"];function xn(r,e){return r?r[e.split("-")[0]]??r.en??r.de??null:null}var Lp={lamp_ceiling:["lamp",[]],lamp_downlight:["lamp",[]],lamp_spot:["lamp",[]],lamp_panel:["lamp",[]],lamp_pendant:["lamp",[]],lamp_fan:["lamp",[]],lamp_floor:["lamp",["living","bedroom","office"]],lamp_uplight:["lamp",["living","bedroom","office"]],lamp_table:["lamp",["living","bedroom","office"]],lamp_wall:["lamp",[]],led_strip:["lamp",[]],lamp_bollard:["lamp",["garden"]],lamp_garden:["lamp",["garden"]],radiator:["heating",[]],ac_unit:["heating",[]],sofa:["sofa",["living"]],sofa_l:["sofa",["living"]],sofa_u:["sofa",["living"]],armchair:["seating",["living","bedroom","office"]],stool:["seating",["living","bath","kids"]],coffee_table:["table",["living"]],tv_board:["media",["living","bedroom"]],tv_wall:["media",["living","bedroom"]],sideboard:["storage",["living","dining","hall"]],shelf:["storage",["living","office","kids","utility","garage"]],plant:["plant",[]],rug:["deco",["living","bedroom","kids","hall"]],table:["table",["dining","kitchen","living"]],table_round:["table",["dining","kitchen","living"]],chair:["seating",["dining","kitchen","living"]],bench:["seating",["dining","kitchen","hall","garden"]],corner_bench:["seating",["dining","kitchen"]],bar_stool:["seating",["kitchen","dining"]],kitchen:["kitchen",["kitchen"]],kitchen_wall:["kitchen",["kitchen"]],kitchen_tall:["kitchen",["kitchen"]],island:["kitchen",["kitchen"]],worktop:["kitchen",["kitchen","utility","garage"]],sink:["kitchen",["kitchen","utility"]],stove:["appliance",["kitchen"]],hob:["appliance",["kitchen"]],wood_stove:["heating",["living"]],sofa_kivik:["sofa",["living"]],besta:["media",["living"]],oven_column:["appliance",["kitchen"]],model3d:["mine",[]],dishwasher:["appliance",["kitchen"]],fridge:["appliance",["kitchen","utility"]],fridge_smart:["appliance",["kitchen"]],bed:["bed",["bedroom","kids"]],bunk_bed:["bed",["kids","bedroom"]],nightstand:["storage",["bedroom","kids"]],wardrobe:["storage",["bedroom","kids","hall"]],dresser:["storage",["bedroom","kids","hall"]],bathtub:["bath",["bath"]],shower:["bath",["bath"]],wc:["bath",["bath"]],washbasin:["bath",["bath"]],washer:["appliance",["bath","utility"]],dryer:["appliance",["bath","utility"]],desk:["office",["office","kids","bedroom"]],office_chair:["office",["office","kids"]],tall_cabinet:["storage",["office","hall","utility","bath"]],coat_rack:["household",["hall"]],stairs:["stairs",["hall","living"]],stairs_u:["stairs",["hall","living"]],stairwell:["stairs",["hall","living"]],robot_vacuum:["appliance",[]],inverter:["energy",["utility","garage"]],home_battery:["energy",["utility","garage"]],wallbox:["energy",["garage"]],meter:["energy",["utility","garage"]],grid_point:["energy",["utility"]],pool_pump:["outdoor",["utility","garage","garden"]],pool_filter:["outdoor",["utility","garage","garden"]],pool_heat_pump:["outdoor",["garden","utility"]],pool_dosing:["outdoor",["utility","garage"]],pool_valve:["outdoor",["utility","garage"]],parking:["vehicle",["garage"]],awning:["outdoor",["garden"]],waste_bin:["household",["garden","garage","utility"]],mailbox:["household",["garden","hall"]],neon_sign:["deco",["living","hobby","kids","bedroom"]],wall_switch:["tech",[]],wall_socket:["tech",[]],wifi_ap:["tech",[]],water_heater:["heating",["utility","bath","garage"]]};function Dp(r=[]){let e=new Set(Object.values(Ji).flat());for(let t of r)e.add(t);return[...e].filter(t=>t in Lp)}var Dg={living:["living"],kitchen:["kitchen"],bedroom:["bedroom"],bath:["bath"],kids:["kids"],office:["office"],garage:["garage"],garden:["garden"],utility:["utility"],cinema:["living","hobby"],fitness:["hobby"],hobby:["hobby","living","office"],workshop:["garage","utility"],stairs:["hall"],vehicles:["garage"],pets:[],smarthome:[],architecture:[],fun_halloween:[],fun_winter:[],fun_pets:[]},Og=[[/\b(van|estate|suv|compact car|sedan|coup|cabrio|convertible|city ev|minibus|transporter|panel van|pickup|campervan|motorhome|caravan|trailer|motorcycle|electric car|e-bike|bike stand|bike holder|bike rack)\b/,"vehicle",["garage"]],[/\b(cat|dog|pet|pets|litter|hamster|rabbit|bird cage|aquarium|terrarium|bowls|scratch|animal|cage)\b/,"pets",[]],[/\b(stairs?|stair|winder|landing|railing|spiral|space-saver|outdoor steps)\b/,"stairs",["hall"]],[/\b(treadmill|power rack|rower|rowing|spin bike|dumbbell|punching|yoga|elliptical|cross trainer|gym|wall bars|fitness|smart trainer|kettlebell|massage chair|water cooler|exercise)\b/,"sport",["hobby"]],[/\b(kids|loft bed|teepee|tipi|play kitchen|play mat|play tower|toy|toys|rocking horse|cuddle|cosy corner|ball pit|house bed|baby|crib|cot|changing table|children)\b/,"kids",["kids"]],[/\b(lamp|lamps|lantern|torch|lights|spotlight|downlight|pendant|light cove|led niche|light pillar|ceiling panel|wall light|workshop light|under-cabinet light|night light|star projector|star ceiling|garden spots|up and down|candelabra)\b/,"lamp",null],[/\b(herb garden|tree|shrub|brush|plant|plants|monstera|flower|pots|pampas)\b/,"plant",null],[/\b(tv|television|projector|projection screen|screen|speaker|subwoofer|soundbar|receiver|turntable|record shelf|game console|hi-fi|cinema seat|cinema|acoustic|bass trap|smart display|media wall|arcade|monitor|sim racing|piano)\b/,"media",null],[/\b(fridge|freezer|oven|hob|cooker|dishwasher|microwave|coffee|kettle|toaster|mixer|hood|washer|washing machine|dryer|vacuum|ironing|wine|range|popcorn)\b/,"appliance",null],[/\b(wallbox|home battery|inverter|solar|balcony|fuse box|meter cabinet|grid)\b/,"energy",null],[/\b(heat pump|boiler|buffer tank|manifold|ventilation|radiator|fan|air purifier|humidifier|dehumidifier|thermostat|water softener|water pump|hot water|patio heater|fireplace|wood stove|chimney|stove)\b/,"heating",null],[/\b(server|network|nas|router|access point|wi-fi|printer|filament|siren|smoke detector|camera|baby monitor|phone booth|smart home|sensor|leak|switch|socket|compressor|door opener|alarm clock|clock)\b/,"tech",null],[/\b(hot tub|outdoor|garden|patio|pergola|parasol|grill|greenhouse|raised bed|shed|trampoline|sprinkler|irrigation|rain barrel|rotary|awning|mower|fire bowl|hammock|lounger)\b/,"outdoor",["garden"]],[/\b(base unit|drawer unit|sink unit|wall unit|corner base|corner wall|pantry|kitchen|island|breakfast bar|spice rack|trolley|worktop|sink)\b/,"kitchen",["kitchen"]],[/\b(bathtub|tub|shower|toilet|wc|bidet|bathroom|washbasin|basin|sauna|whirlpool)\b/,"bath",["bath"]],[/\b(bed|beds|boxspring|box-spring|futon|canopy)\b/,"bed",["bedroom"]],[/\b(wardrobe|closet|clothes|dresser|chest of|nightstand|bedside)\b/,"storage",["bedroom"]],[/\b(desk|office|whiteboard|filing|file cabinet)\b/,"office",["office"]],[/\b(sofa|chesterfield|chaise|r[ée]camière|recamiere|lounge set)\b/,"sofa",["living"]],[/\b(table|tables|workbench|vanity)\b/,"table",null],[/\b(armchair|chair|chairs|stool|stools|bench|recliner|bean bag|pouf|seat|rocking)\b/,"seating",null],[/\b(waste|bin|mailbox|drying rack|basket|coat|laundry|hooks)\b/,"household",null],[/\b(shelf|shelves|cabinet|sideboard|lowboard|highboard|vitrine|display cabinet|cube|rack|bookcase|tool wall|shoe|console table)\b/,"storage",null],[/\b(column|beam|beams|partition|sliding wall|divider|podium|platform|gallery|curtain|niche|built-in)\b/,"architecture",[]],[/\b(rug|vase|picture|painting|mirror|pumpkin|cobweb|garland|gravestone|grave|skeleton|cauldron|ghost|broom|candle|deco)\b/,"deco",null]],Hg=/\b(mirror|towel|laundry|washer|cabinet|shelf|plant|fan|rain shower)\b/;function Wg(r){return`${r.id.replace(/_/g," ")} ${r.name.en??""}`.toLowerCase()}function Ip(r,e){let t=e.group&&Va.includes(e.group)?e.group:null,n=e.room?.filter(a=>Ca.includes(a)),i=r.replace(/^mastershort\./,""),s=Dg[i]??[];if(t)return{kind:t,rooms:n??s};let o=Wg(e);if(i==="bath"&&Hg.test(o)&&!/\b(washing machine cabinet|fan)\b/.test(o))return{kind:"bath",rooms:n??["bath"]};for(let[a,l,c]of Og)if(a.test(o))return{kind:l,rooms:n??(c&&c.length?[...new Set([...c,...s])]:s)};return{kind:"deco",rooms:n??s}}function Op(r){let e=r.toLowerCase(),t=[[/kinder|kids|child|niñ|bambin|enfant|dziec|děts|barn|lapsi|gyerek|copi|otro|儿童|kinderkamer/,"kids"],[/schlaf|bedroom|dormit|camera da letto|chambre|slaapkamer|sypial|ložnic|sover|makuu|háló|dormitor|spaln|卧室|soveværelse/,"bedroom"],[/wohn|living|lounge|salon|soggiorno|sala de estar|woonkamer|obývací|stue|olohuone|nappali|sufrag|dnevn|客厅/,"living"],[/\bess|dining|comedor|pranzo|salle à manger|eetkamer|jadal|jídel|spise|ruokailu|étkez|jedil|餐厅/,"dining"],[/küche|kueche|kitchen|cocina|cucina|cuisine|keuken|kuchn|kuchyn|kjøkken|køkken|keittiö|konyha|bucăt|kuhinj|厨房/,"kitchen"],[/\bbad\b|bath|baño|bagno|salle de bain|badkamer|łazienk|koupeln|baderom|badevær|kylpy|fürdő|baie|kopaln|wc|toilet|gäste|guest|浴室|dusch|shower/,"bath"],[/büro|buero|office|arbeit|studio|bureau|kantoor|biuro|pracovn|kontor|työhuone|iroda|birou|pisarn|gaming|办公/,"office"],[/flur|diele|hall|corridor|entrance|eingang|ingresso|gang|hal\b|przedpok|chodba|entré|eteinen|előszoba|hol\b|hodnik|treppe|stair|walk/,"hall"],[/hauswirtschaft|hwr|utility|technik|keller|wasch|laundry|lavander|buanderie|berging|bijkeuken|pralni|prádeln|vaskerom|kodinhoito|mosó|tehnic|pralnic|cellar|basement|abstell|storage|vorrat|pantry|heizung|boiler/,"utility"],[/garage|carport|werkstatt|workshop|garaje|garaż|garáž|verkstad|autotalli|garázs|garaj|garaž|车库/,"garage"],[/garten|garden|terrasse|terrace|balkon|balcony|jardin|giardino|tuin|ogród|zahrad|hage|have|puutarha|kert|grădin|vrt|pool|yard|patio|einfahrt|driveway|花园/,"garden"],[/fitness|gym|sport|hobby|kino|cinema|heimkino|home theater|spiel|play|party|bar\b|sauna|wellness/,"hobby"]];for(let[n,i]of t)if(n.test(e))return i;return null}var Vg=/\s*\(?\b\d+(?:[.,]\d+)?\s*(?:[×x]\s*\d+(?:[.,]\d+)?)*\s*(?:cm|m|l|u|″|"|-seater|-sitzer|-door|-türig|-drawer|-teilig|-piece|seats|parts)?\)?/gi;function Cg(r){let e=r.replace(Vg," ").replace(/\s+(mit|with|avec|con)\s*$/i,"").replace(/\s{2,}/g," ").replace(/^[\s,–-]+|[\s,–-]+$/g,"").trim();return e?e[0].toUpperCase()+e.slice(1):r}function Oa(r){let e=[...r.matchAll(/\d+(?:[.,]\d+)?(?:\s*[×x]\s*\d+(?:[.,]\d+)?)*/g)].map(n=>n[0].replace(/\s*[×x]\s*/g," \xD7 "));if(e.length)return e.join(" \xB7 ");let t=r.match(/\b(links|rechts|left|right)\b/i);return t?t[1].toLowerCase():null}function Ng(r){return/\b(links|left)\b/i.test(r)?"left":/\b(rechts|right)\b/i.test(r)?"right":null}function Bg(r){return r.replace(/\b(links|rechts|left|right)\b/i,e=>{let n={links:"rechts",rechts:"links",left:"right",right:"left"}[e.toLowerCase()]??e;return e[0]===e[0].toUpperCase()?n[0].toUpperCase()+n.slice(1):n})}function Rp(r){if(r.family)return r.family;let e=r.id.match(/^(.*?)_(\d+(?:x\d+)?|left|right|links|rechts)$/);return e?e[1]:null}var Ha=new Set(["garden"]),Wa={mine:"meine eigene werkstatt mine own workshop",sofa:"sofa couch",seating:"stuhl sessel hocker bank sitz chair stool bench seat",table:"tisch table",storage:"schrank regal kommode vitrine cabinet shelf dresser wardrobe",bed:"bett bed",kitchen:"k\xFCche kitchen",appliance:"ger\xE4t ger\xE4te appliance",bath:"bad bath",lamp:"lampe lampen leuchte licht lamp light",media:"tv fernseher lautsprecher audio speaker",office:"b\xFCro schreibtisch desk office",tech:"technik smart home sensor",heating:"heizung heizk\xF6rper klima heating climate",energy:"energie strom solar energy power",household:"haushalt household",deco:"deko dekoration decoration",plant:"pflanze pflanzen baum plant tree",outdoor:"garten au\xDFen drau\xDFen garden outdoor",kids:"kinder kids",sport:"fitness sport",pets:"haustier tier pet",vehicle:"auto fahrzeug car vehicle",stairs:"treppe gel\xE4nder stairs railing",architecture:"architektur architecture"};function Hp(r){let e=[];for(let s of r.basics){let o=Lp[s];if(!o)continue;let[a,l]=o,c=r.basicName(s);e.push({type:s,key:s,label:c,search:`${c} ${r.basicNameEn(s)} ${s.replace(/_/g," ")} ${r.kindName(a)} ${Wa[a]}`,kind:a,rooms:l,electric:nn(s),light:sn.has(s),outdoor:l.length>0&&l.every(d=>Ha.has(d)),size:r.size(s),pack:null,packLabel:null,packRelease:0,family:null,variant:null})}for(let s of r.packs){if(!s.items.length)continue;let o=Ee(s,r.language);for(let a of s.items){let{kind:l,rooms:c}=Ip(s.id,a),d=ft(s.id,a.id),u=at(a,r.language);e.push({type:d,key:d,label:u,search:`${Object.values(a.name).join(" ")} ${a.id.replace(/_/g," ")} ${o} ${Ee(s,"en")} ${r.kindName(l)} ${Wa[l]} ${(a.tags??[]).join(" ")}`,kind:l,rooms:c,electric:!!a.electric||!!a.light,live:Zs(a),light:!!a.light,outdoor:c.length>0&&c.every(p=>Ha.has(p)),size:a.size,pack:s.id,packLabel:o,packRelease:s.release??1,family:Rp(a),variant:a.variant?a.variant[r.language.split("-")[0]]??a.variant.en??Object.values(a.variant)[0]??null:Oa(u)})}}let t=new Set(r.packs.map(s=>s.id.replace(/^mastershort\./,""))),n=r.previews;if(n?.items.length){let s=r.language.split("-")[0],o=new Map(n.packs.map(l=>[l.id,l])),a=new Set(e.map(l=>l.type));for(let l of n.items){let c=o.get(l.p);if(!c||t.has(l.p.replace(/^mastershort\./,"")))continue;let d=ft(l.p,l.id);if(a.has(d))continue;let u={id:l.id,name:l.name,size:l.size,group:l.group??void 0,room:l.room,tags:l.tags,family:l.family??void 0,variant:l.variant??void 0,parts:[]},{kind:p,rooms:h}=Ip(l.p,u),f=at(u,r.language),g=xn(c.name,s)??Ee({id:l.p,name:l.p},r.language);e.push({type:d,key:d,label:f,search:`${Object.values(l.name).join(" ")} ${l.id.replace(/_/g," ")} ${Object.values(c.name).join(" ")} ${r.kindName(p)} ${Wa[p]} ${l.tags.join(" ")}`,kind:p,rooms:h,electric:l.electric||l.light,live:!!l.live,light:l.light,outdoor:h.length>0&&h.every(v=>Ha.has(v)),size:l.size,pack:l.p,packLabel:g,packRelease:0,family:Rp(u),variant:l.variant?l.variant[s]??l.variant.en??Object.values(l.variant)[0]??null:Oa(f),locked:{pic:n.base?`${n.base}${encodeURIComponent(l.p)}/${encodeURIComponent(l.id)}.webp`:null,price:c.free?null:xn(c.price,s),url:xn(c.url,s),free:c.free,bundle:c.bundle!==!1}})}}let i=new Map(e.map(s=>[s.type,s]));for(let s of[...e]){if(!Ng(s.label)||s.mirror||s.locked)continue;let a=s.type.replace(/(_|\b)(left|right|links|rechts)(?=$|[_\s)])/i,(c,d,u)=>d+({left:"right",right:"left",links:"rechts",rechts:"links"}[u.toLowerCase()]??u));if(a!==s.type&&i.has(a))continue;let l=Bg(s.label);e.push({...s,key:`${s.type}#m`,mirror:!0,label:l,search:`${s.search} ${l}`,family:s.family??s.type,variant:Oa(l)}),s.family||(s.family=s.type)}return e}function Tp(r){return r.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss")}function Wp(r,e){let t=Tp(e.query).split(/\s+/).filter(Boolean);return r.filter(n=>{if(e.room&&n.rooms.length&&!n.rooms.includes(e.room)||e.electric&&!n.electric||e.light&&!n.light||e.outdoor&&!n.outdoor||e.live&&!n.live||n.locked&&e.locked===!1)return!1;if(!t.length)return!0;let i=Tp(n.search);return t.every(s=>i.includes(s))})}function Vp(r,e){let t=r.filter(o=>o.kind===e),n=new Map;for(let o of t){if(!o.family)continue;let a=`${o.pack??"basic"}:${o.family}`;n.set(a,[...n.get(a)??[],o])}let i=[],s=new Set;for(let o of t){if(s.has(o.key))continue;let a=o.family?`${o.pack??"basic"}:${o.family}`:null,l=a?n.get(a):void 0;if(a&&l&&l.length>1){for(let d of l)s.add(d.key);let c=[...new Set(l.flatMap(d=>d.rooms))];i.push({key:a,label:Cg(o.label),kind:e,rooms:c,entries:l})}else s.add(o.key),i.push({key:o.key,label:o.label,kind:e,rooms:o.rooms,entries:[o]})}return i}function ho(r,e){let[t,n]=r,i=o=>Math.round(o*100),s=e.startsWith("de")||e.startsWith("fr")||e.startsWith("it")||e.startsWith("es")||e.startsWith("nl")?",":".";return t>=10||n>=10?`${(Math.round(t*10)/10).toString().replace(".",s)} \xD7 ${(Math.round(n*10)/10).toString().replace(".",s)} m`:`${i(t)} \xD7 ${i(n)} cm`}var jg="maison3d-thumbs",Oi="thumbs",Na=new Map,po=null;function Cp(){return po||(po=new Promise(r=>{try{if(typeof indexedDB>"u")return r(null);let e=indexedDB.open(jg,1);e.onupgradeneeded=()=>e.result.createObjectStore(Oi),e.onsuccess=()=>r(e.result),e.onerror=()=>r(null),e.onblocked=()=>r(null)}catch{r(null)}}),po)}async function Kg(r){let e=await Cp();return e?new Promise(t=>{try{let n=e.transaction(Oi,"readonly").objectStore(Oi).get(r);n.onsuccess=()=>t(typeof n.result=="string"?n.result:null),n.onerror=()=>t(null)}catch{t(null)}}):null}async function Gg(r,e){let t=await Cp();if(t)try{t.transaction(Oi,"readwrite").objectStore(Oi).put(e,r)}catch{}}async function Np(r,e){let t=Na.get(r);if(t)return t;let n=await Kg(r);if(n)return Na.set(r,n),n;let i=await e();return i&&(Na.set(r,i),Gg(r,i)),i}var Ug=10,Bp=24,qg=96,jp="maison3d.lib.open",Kp="maison3d.lib.fav",Gp="maison3d.lib.recent",Up="maison3d.lib.locked";function mo(r,e){try{let t=localStorage.getItem(r);return t?JSON.parse(t):e}catch{return e}}function fo(r,e){try{localStorage.setItem(r,JSON.stringify(e))}catch{}}var Ba=class extends be{static properties={entries:{attribute:!1},language:{attribute:!1},roomHint:{attribute:!1},admin:{type:Boolean},lite:{type:Boolean},t:{attribute:!1},thumb:{attribute:!1},_query:{state:!0},_room:{state:!0},_electric:{state:!0},_light:{state:!0},_outdoor:{state:!0},_live:{state:!0},_open:{state:!0},_fav:{state:!0},_recent:{state:!0},_thumbs:{state:!0},_shown:{state:!0},_limits:{state:!0},_locked:{state:!0},_detail:{state:!0},bundle:{attribute:!1}};roomTouched=!1;observer=null;observed=new WeakSet;wanted=new Set;drawing=0;queue=[];constructor(){super(),this.entries=[],this.language="en",this.roomHint=null,this.admin=!0,this.lite=(navigator.hardwareConcurrency??4)<=2||(navigator.deviceMemory??4)<=2,this.t=e=>e,this.thumb=null,this._query="",this._room=null,this._electric=!1,this._light=!1,this._outdoor=!1,this._live=!1,this._open=new Set(mo(jp,["sofa","lamp"])),this._fav=mo(Kp,[]),this._recent=mo(Gp,[]),this._thumbs=new Map,this._shown=new Map,this._limits=new Map,this._locked=mo(Up,!0),this._detail=null,this.bundle=null}x(e,t={}){let n=ke(this.language,e);for(let[i,s]of Object.entries(t))n=n.replace(`{${i}}`,s);return n}willUpdate(e){if(e.has("roomHint")&&!this.roomTouched&&(this._room=this.roomHint),e.has("entries")){let t=new Set(this.entries.map(n=>n.key));this._fav=this._fav.filter(n=>t.has(n)),this._recent=this._recent.filter(n=>t.has(n)),this.queue=[]}}disconnectedCallback(){super.disconnectedCallback(),this.observer?.disconnect(),this.observer=null}updated(){if(this.lite||!this.thumb)return;this.observer??=new IntersectionObserver(n=>{for(let i of n){if(!i.isIntersecting)continue;let s=this.byKey.get(i.target.dataset.key??"");s&&this.want(s)}},{root:null,rootMargin:"200px"});let e=this.byKey,t=window.innerHeight+200;for(let n of this.renderRoot.querySelectorAll(".m3d-lc-pic[data-key]")){this.observed.has(n)||(this.observed.add(n),this.observer.observe(n));let i=e.get(n.dataset.key??"");if(!i||i.locked||this._thumbs.has(i.type))continue;let s=n.getBoundingClientRect();s.bottom>=-200&&s.top<=t&&this.want(i)}}get byKey(){return new Map(this.entries.map(e=>[e.key,e]))}showVariant(e,t,n){if(this.lite||!this.thumb){this.preview(t?.type??null,n);return}let i=new Map(this._shown);t?i.set(e,t.key):i.delete(e),this._shown=i,t&&this.want(t)}want(e){e.locked||this._thumbs.has(e.type)||this.wanted.has(e.type)||(this.wanted.add(e.type),this.queue.push(e),this.drain())}drain(){for(;this.drawing<2&&this.queue.length;){let e=this.queue.shift();this.drawing++;let t=`${e.type}|${e.packRelease}|${qg}|1`;Np(t,()=>this.thumb?this.thumb(e):Promise.resolve(null)).then(n=>{if(n){let i=new Map(this._thumbs);i.set(e.type,n),this._thumbs=i}else this.wanted.delete(e.type)}).catch(()=>this.wanted.delete(e.type)).finally(()=>{this.drawing--,this.drain()})}}pick(e){if(e.locked){this._detail=e;return}if(this.admin){if(e.run)return e.run();this._recent=[e.key,...this._recent.filter(t=>t!==e.key)].slice(0,Ug),fo(Gp,this._recent),this.dispatchEvent(new CustomEvent("library-add",{detail:{type:e.type,mirror:!!e.mirror},bubbles:!0,composed:!0}))}}preview(e,t){this.lite&&this.dispatchEvent(new CustomEvent("library-preview",{detail:{type:e,element:t},bubbles:!0,composed:!0}))}toggleFav(e){this._fav=this._fav.includes(e)?this._fav.filter(t=>t!==e):[...this._fav,e],fo(Kp,this._fav)}toggleOpen(e){let t=new Set(this._open);t.has(e)?t.delete(e):t.add(e),this._open=t,fo(jp,[...t])}setRoom(e){this.roomTouched=!0,this._room=e}get hits(){return Wp(this.entries,{query:this._query,room:this._room,electric:this._electric,light:this._light,outdoor:this._outdoor,live:this._live,locked:this._locked})}render(){let e=this.t,t=this.hits,n=this._query.trim().length>0,i=this.byKey,s=new Set(t.map(h=>h.key)),o=h=>({key:h.key,label:h.label,kind:h.kind,rooms:h.rooms,entries:[h]}),a=this._recent.map(h=>i.get(h)).filter(h=>!!h&&s.has(h.key)),l=this._fav.map(h=>i.get(h)).filter(h=>!!h&&s.has(h.key)),c=Va.map(h=>({kind:h,cards:Vp(t,h)})).filter(h=>h.cards.length),d=c.filter(h=>h.kind!=="mine"),u=d.length&&!d.some(h=>this._open.has(h.kind))?d[0].kind:null,p=this.entries.some(h=>h.locked);return m`${this.renderDetail()}<input
+    `]};customElements.get("m3d-plan-picker")||customElements.define("m3d-plan-picker",Da);var Tg=new URL(import.meta.url),Lg=new URL("./maison3d-3d.js?v=9cb835b992ce",Tg).href,zp;function tn(){return zp??=import(Lg),zp}var Ap=(r,e,t)=>{let n=new Map;for(let i=e;i<=t;i++)n.set(r[i],i);return n},Fp=fn(class extends Nt{constructor(r){if(super(r),r.type!==Dn.CHILD)throw Error("repeat() can only be used in text expressions")}dt(r,e,t){let n;t===void 0?t=e:e!==void 0&&(n=e);let i=[],s=[],o=0;for(let a of r)i[o]=n?n(a,o):o,s[o]=t(a,o),o++;return{values:s,keys:i}}render(r,e,t){return this.dt(r,e,t).values}update(r,[e,t,n]){let i=Ec(r),{values:s,keys:o}=this.dt(e,t,n);if(!Array.isArray(i))return this.ut=o,s;let a=this.ut??=[],l=[],c,d,u=0,p=i.length-1,h=0,f=s.length-1;for(;u<=p&&h<=f;)if(i[u]===null)u++;else if(i[p]===null)p--;else if(a[u]===o[h])l[h]=Bt(i[u],s[h]),u++,h++;else if(a[p]===o[f])l[f]=Bt(i[p],s[f]),p--,f--;else if(a[u]===o[f])l[f]=Bt(i[u],s[f]),On(r,l[f+1],i[u]),u++,f--;else if(a[p]===o[h])l[h]=Bt(i[p],s[h]),On(r,i[u],i[p]),p--,h++;else if(c===void 0&&(c=Ap(o,h,f),d=Ap(a,u,p)),c.has(a[u]))if(c.has(a[p])){let g=d.get(o[h]),v=g!==void 0?i[g]:null;if(v===null){let _=On(r,i[u]);Bt(_,s[h]),l[h]=_}else l[h]=Bt(v,s[h]),On(r,i[u],v),i[g]=null;h++}else Ts(i[p]),p--;else Ts(i[u]),u++;for(;h<=f;){let g=On(r,l[f+1]);Bt(g,s[h]),l[h++]=g}for(;u<=p;){let g=i[u++];g!==null&&Ts(g)}return this.ut=o,Pc(r,l),lt}});var Va=["mine","sofa","seating","table","storage","bed","kitchen","appliance","bath","lamp","media","office","tech","heating","energy","household","deco","plant","outdoor","kids","sport","pets","vehicle","stairs","architecture"],Ca=["living","dining","kitchen","bedroom","kids","bath","office","hall","utility","garage","garden","hobby"];function xn(r,e){return r?r[e.split("-")[0]]??r.en??r.de??null:null}var Lp={lamp_ceiling:["lamp",[]],lamp_downlight:["lamp",[]],lamp_spot:["lamp",[]],lamp_panel:["lamp",[]],lamp_pendant:["lamp",[]],lamp_fan:["lamp",[]],lamp_floor:["lamp",["living","bedroom","office"]],lamp_uplight:["lamp",["living","bedroom","office"]],lamp_table:["lamp",["living","bedroom","office"]],lamp_wall:["lamp",[]],led_strip:["lamp",[]],lamp_bollard:["lamp",["garden"]],lamp_garden:["lamp",["garden"]],radiator:["heating",[]],ac_unit:["heating",[]],sofa:["sofa",["living"]],sofa_l:["sofa",["living"]],sofa_u:["sofa",["living"]],armchair:["seating",["living","bedroom","office"]],stool:["seating",["living","bath","kids"]],coffee_table:["table",["living"]],tv_board:["media",["living","bedroom"]],tv_wall:["media",["living","bedroom"]],sideboard:["storage",["living","dining","hall"]],shelf:["storage",["living","office","kids","utility","garage"]],plant:["plant",[]],rug:["deco",["living","bedroom","kids","hall"]],table:["table",["dining","kitchen","living"]],table_round:["table",["dining","kitchen","living"]],chair:["seating",["dining","kitchen","living"]],bench:["seating",["dining","kitchen","hall","garden"]],corner_bench:["seating",["dining","kitchen"]],bar_stool:["seating",["kitchen","dining"]],kitchen:["kitchen",["kitchen"]],kitchen_wall:["kitchen",["kitchen"]],kitchen_tall:["kitchen",["kitchen"]],island:["kitchen",["kitchen"]],worktop:["kitchen",["kitchen","utility","garage"]],sink:["kitchen",["kitchen","utility"]],stove:["appliance",["kitchen"]],hob:["appliance",["kitchen"]],wood_stove:["heating",["living"]],sofa_kivik:["sofa",["living"]],besta:["media",["living"]],oven_column:["appliance",["kitchen"]],model3d:["mine",[]],dishwasher:["appliance",["kitchen"]],fridge:["appliance",["kitchen","utility"]],fridge_smart:["appliance",["kitchen"]],bed:["bed",["bedroom","kids"]],bunk_bed:["bed",["kids","bedroom"]],nightstand:["storage",["bedroom","kids"]],wardrobe:["storage",["bedroom","kids","hall"]],dresser:["storage",["bedroom","kids","hall"]],bathtub:["bath",["bath"]],shower:["bath",["bath"]],wc:["bath",["bath"]],washbasin:["bath",["bath"]],washer:["appliance",["bath","utility"]],dryer:["appliance",["bath","utility"]],desk:["office",["office","kids","bedroom"]],office_chair:["office",["office","kids"]],tall_cabinet:["storage",["office","hall","utility","bath"]],coat_rack:["household",["hall"]],stairs:["stairs",["hall","living"]],stairs_u:["stairs",["hall","living"]],stairwell:["stairs",["hall","living"]],robot_vacuum:["appliance",[]],inverter:["energy",["utility","garage"]],home_battery:["energy",["utility","garage"]],wallbox:["energy",["garage"]],meter:["energy",["utility","garage"]],grid_point:["energy",["utility"]],pool_pump:["outdoor",["utility","garage","garden"]],pool_filter:["outdoor",["utility","garage","garden"]],pool_heat_pump:["outdoor",["garden","utility"]],pool_dosing:["outdoor",["utility","garage"]],pool_valve:["outdoor",["utility","garage"]],parking:["vehicle",["garage"]],awning:["outdoor",["garden"]],waste_bin:["household",["garden","garage","utility"]],mailbox:["household",["garden","hall"]],neon_sign:["deco",["living","hobby","kids","bedroom"]],wall_switch:["tech",[]],wall_socket:["tech",[]],wifi_ap:["tech",[]],water_heater:["heating",["utility","bath","garage"]]};function Dp(r=[]){let e=new Set(Object.values(Ji).flat());for(let t of r)e.add(t);return[...e].filter(t=>t in Lp)}var Dg={living:["living"],kitchen:["kitchen"],bedroom:["bedroom"],bath:["bath"],kids:["kids"],office:["office"],garage:["garage"],garden:["garden"],utility:["utility"],cinema:["living","hobby"],fitness:["hobby"],hobby:["hobby","living","office"],workshop:["garage","utility"],stairs:["hall"],vehicles:["garage"],pets:[],smarthome:[],architecture:[],fun_halloween:[],fun_winter:[],fun_pets:[]},Og=[[/\b(van|estate|suv|compact car|sedan|coup|cabrio|convertible|city ev|minibus|transporter|panel van|pickup|campervan|motorhome|caravan|trailer|motorcycle|electric car|e-bike|bike stand|bike holder|bike rack)\b/,"vehicle",["garage"]],[/\b(cat|dog|pet|pets|litter|hamster|rabbit|bird cage|aquarium|terrarium|bowls|scratch|animal|cage)\b/,"pets",[]],[/\b(stairs?|stair|winder|landing|railing|spiral|space-saver|outdoor steps)\b/,"stairs",["hall"]],[/\b(treadmill|power rack|rower|rowing|spin bike|dumbbell|punching|yoga|elliptical|cross trainer|gym|wall bars|fitness|smart trainer|kettlebell|massage chair|water cooler|exercise)\b/,"sport",["hobby"]],[/\b(kids|loft bed|teepee|tipi|play kitchen|play mat|play tower|toy|toys|rocking horse|cuddle|cosy corner|ball pit|house bed|baby|crib|cot|changing table|children)\b/,"kids",["kids"]],[/\b(lamp|lamps|lantern|torch|lights|spotlight|downlight|pendant|light cove|led niche|light pillar|ceiling panel|wall light|workshop light|under-cabinet light|night light|star projector|star ceiling|garden spots|up and down|candelabra)\b/,"lamp",null],[/\b(herb garden|tree|shrub|brush|plant|plants|monstera|flower|pots|pampas)\b/,"plant",null],[/\b(tv|television|projector|projection screen|screen|speaker|subwoofer|soundbar|receiver|turntable|record shelf|game console|hi-fi|cinema seat|cinema|acoustic|bass trap|smart display|media wall|arcade|monitor|sim racing|piano)\b/,"media",null],[/\b(fridge|freezer|oven|hob|cooker|dishwasher|microwave|coffee|kettle|toaster|mixer|hood|washer|washing machine|dryer|vacuum|ironing|wine|range|popcorn)\b/,"appliance",null],[/\b(wallbox|home battery|inverter|solar|balcony|fuse box|meter cabinet|grid)\b/,"energy",null],[/\b(heat pump|boiler|buffer tank|manifold|ventilation|radiator|fan|air purifier|humidifier|dehumidifier|thermostat|water softener|water pump|hot water|patio heater|fireplace|wood stove|chimney|stove)\b/,"heating",null],[/\b(server|network|nas|router|access point|wi-fi|printer|filament|siren|smoke detector|camera|baby monitor|phone booth|smart home|sensor|leak|switch|socket|compressor|door opener|alarm clock|clock)\b/,"tech",null],[/\b(hot tub|outdoor|garden|patio|pergola|parasol|grill|greenhouse|raised bed|shed|trampoline|sprinkler|irrigation|rain barrel|rotary|awning|mower|fire bowl|hammock|lounger)\b/,"outdoor",["garden"]],[/\b(base unit|drawer unit|sink unit|wall unit|corner base|corner wall|pantry|kitchen|island|breakfast bar|spice rack|trolley|worktop|sink)\b/,"kitchen",["kitchen"]],[/\b(bathtub|tub|shower|toilet|wc|bidet|bathroom|washbasin|basin|sauna|whirlpool)\b/,"bath",["bath"]],[/\b(bed|beds|boxspring|box-spring|futon|canopy)\b/,"bed",["bedroom"]],[/\b(wardrobe|closet|clothes|dresser|chest of|nightstand|bedside)\b/,"storage",["bedroom"]],[/\b(desk|office|whiteboard|filing|file cabinet)\b/,"office",["office"]],[/\b(sofa|chesterfield|chaise|r[ée]camière|recamiere|lounge set)\b/,"sofa",["living"]],[/\b(table|tables|workbench|vanity)\b/,"table",null],[/\b(armchair|chair|chairs|stool|stools|bench|recliner|bean bag|pouf|seat|rocking)\b/,"seating",null],[/\b(waste|bin|mailbox|drying rack|basket|coat|laundry|hooks)\b/,"household",null],[/\b(shelf|shelves|cabinet|sideboard|lowboard|highboard|vitrine|display cabinet|cube|rack|bookcase|tool wall|shoe|console table)\b/,"storage",null],[/\b(column|beam|beams|partition|sliding wall|divider|podium|platform|gallery|curtain|niche|built-in)\b/,"architecture",[]],[/\b(rug|vase|picture|painting|mirror|pumpkin|cobweb|garland|gravestone|grave|skeleton|cauldron|ghost|broom|candle|deco)\b/,"deco",null]],Hg=/\b(mirror|towel|laundry|washer|cabinet|shelf|plant|fan|rain shower)\b/;function Wg(r){return`${r.id.replace(/_/g," ")} ${r.name.en??""}`.toLowerCase()}function Ip(r,e){let t=e.group&&Va.includes(e.group)?e.group:null,n=e.room?.filter(a=>Ca.includes(a)),i=r.replace(/^mastershort\./,""),s=Dg[i]??[];if(t)return{kind:t,rooms:n??s};let o=Wg(e);if(i==="bath"&&Hg.test(o)&&!/\b(washing machine cabinet|fan)\b/.test(o))return{kind:"bath",rooms:n??["bath"]};for(let[a,l,c]of Og)if(a.test(o))return{kind:l,rooms:n??(c&&c.length?[...new Set([...c,...s])]:s)};return{kind:"deco",rooms:n??s}}function Op(r){let e=r.toLowerCase(),t=[[/kinder|kids|child|niñ|bambin|enfant|dziec|děts|barn|lapsi|gyerek|copi|otro|儿童|kinderkamer/,"kids"],[/schlaf|bedroom|dormit|camera da letto|chambre|slaapkamer|sypial|ložnic|sover|makuu|háló|dormitor|spaln|卧室|soveværelse/,"bedroom"],[/wohn|living|lounge|salon|soggiorno|sala de estar|woonkamer|obývací|stue|olohuone|nappali|sufrag|dnevn|客厅/,"living"],[/\bess|dining|comedor|pranzo|salle à manger|eetkamer|jadal|jídel|spise|ruokailu|étkez|jedil|餐厅/,"dining"],[/küche|kueche|kitchen|cocina|cucina|cuisine|keuken|kuchn|kuchyn|kjøkken|køkken|keittiö|konyha|bucăt|kuhinj|厨房/,"kitchen"],[/\bbad\b|bath|baño|bagno|salle de bain|badkamer|łazienk|koupeln|baderom|badevær|kylpy|fürdő|baie|kopaln|wc|toilet|gäste|guest|浴室|dusch|shower/,"bath"],[/büro|buero|office|arbeit|studio|bureau|kantoor|biuro|pracovn|kontor|työhuone|iroda|birou|pisarn|gaming|办公/,"office"],[/flur|diele|hall|corridor|entrance|eingang|ingresso|gang|hal\b|przedpok|chodba|entré|eteinen|előszoba|hol\b|hodnik|treppe|stair|walk/,"hall"],[/hauswirtschaft|hwr|utility|technik|keller|wasch|laundry|lavander|buanderie|berging|bijkeuken|pralni|prádeln|vaskerom|kodinhoito|mosó|tehnic|pralnic|cellar|basement|abstell|storage|vorrat|pantry|heizung|boiler/,"utility"],[/garage|carport|werkstatt|workshop|garaje|garaż|garáž|verkstad|autotalli|garázs|garaj|garaž|车库/,"garage"],[/garten|garden|terrasse|terrace|balkon|balcony|jardin|giardino|tuin|ogród|zahrad|hage|have|puutarha|kert|grădin|vrt|pool|yard|patio|einfahrt|driveway|花园/,"garden"],[/fitness|gym|sport|hobby|kino|cinema|heimkino|home theater|spiel|play|party|bar\b|sauna|wellness/,"hobby"]];for(let[n,i]of t)if(n.test(e))return i;return null}var Vg=/\s*\(?\b\d+(?:[.,]\d+)?\s*(?:[×x]\s*\d+(?:[.,]\d+)?)*\s*(?:cm|m|l|u|″|"|-seater|-sitzer|-door|-türig|-drawer|-teilig|-piece|seats|parts)?\)?/gi;function Cg(r){let e=r.replace(Vg," ").replace(/\s+(mit|with|avec|con)\s*$/i,"").replace(/\s{2,}/g," ").replace(/^[\s,–-]+|[\s,–-]+$/g,"").trim();return e?e[0].toUpperCase()+e.slice(1):r}function Oa(r){let e=[...r.matchAll(/\d+(?:[.,]\d+)?(?:\s*[×x]\s*\d+(?:[.,]\d+)?)*/g)].map(n=>n[0].replace(/\s*[×x]\s*/g," \xD7 "));if(e.length)return e.join(" \xB7 ");let t=r.match(/\b(links|rechts|left|right)\b/i);return t?t[1].toLowerCase():null}function Ng(r){return/\b(links|left)\b/i.test(r)?"left":/\b(rechts|right)\b/i.test(r)?"right":null}function Bg(r){return r.replace(/\b(links|rechts|left|right)\b/i,e=>{let n={links:"rechts",rechts:"links",left:"right",right:"left"}[e.toLowerCase()]??e;return e[0]===e[0].toUpperCase()?n[0].toUpperCase()+n.slice(1):n})}function Rp(r){if(r.family)return r.family;let e=r.id.match(/^(.*?)_(\d+(?:x\d+)?|left|right|links|rechts)$/);return e?e[1]:null}var Ha=new Set(["garden"]),Wa={mine:"meine eigene werkstatt mine own workshop",sofa:"sofa couch",seating:"stuhl sessel hocker bank sitz chair stool bench seat",table:"tisch table",storage:"schrank regal kommode vitrine cabinet shelf dresser wardrobe",bed:"bett bed",kitchen:"k\xFCche kitchen",appliance:"ger\xE4t ger\xE4te appliance",bath:"bad bath",lamp:"lampe lampen leuchte licht lamp light",media:"tv fernseher lautsprecher audio speaker",office:"b\xFCro schreibtisch desk office",tech:"technik smart home sensor",heating:"heizung heizk\xF6rper klima heating climate",energy:"energie strom solar energy power",household:"haushalt household",deco:"deko dekoration decoration",plant:"pflanze pflanzen baum plant tree",outdoor:"garten au\xDFen drau\xDFen garden outdoor",kids:"kinder kids",sport:"fitness sport",pets:"haustier tier pet",vehicle:"auto fahrzeug car vehicle",stairs:"treppe gel\xE4nder stairs railing",architecture:"architektur architecture"};function Hp(r){let e=[];for(let s of r.basics){let o=Lp[s];if(!o)continue;let[a,l]=o,c=r.basicName(s);e.push({type:s,key:s,label:c,search:`${c} ${r.basicNameEn(s)} ${s.replace(/_/g," ")} ${r.kindName(a)} ${Wa[a]}`,kind:a,rooms:l,electric:nn(s),light:sn.has(s),outdoor:l.length>0&&l.every(d=>Ha.has(d)),size:r.size(s),pack:null,packLabel:null,packRelease:0,family:null,variant:null})}for(let s of r.packs){if(!s.items.length)continue;let o=Ee(s,r.language);for(let a of s.items){let{kind:l,rooms:c}=Ip(s.id,a),d=ft(s.id,a.id),u=at(a,r.language);e.push({type:d,key:d,label:u,search:`${Object.values(a.name).join(" ")} ${a.id.replace(/_/g," ")} ${o} ${Ee(s,"en")} ${r.kindName(l)} ${Wa[l]} ${(a.tags??[]).join(" ")}`,kind:l,rooms:c,electric:!!a.electric||!!a.light,live:Zs(a),light:!!a.light,outdoor:c.length>0&&c.every(p=>Ha.has(p)),size:a.size,pack:s.id,packLabel:o,packRelease:s.release??1,family:Rp(a),variant:a.variant?a.variant[r.language.split("-")[0]]??a.variant.en??Object.values(a.variant)[0]??null:Oa(u)})}}let t=new Set(r.packs.map(s=>s.id.replace(/^mastershort\./,""))),n=r.previews;if(n?.items.length){let s=r.language.split("-")[0],o=new Map(n.packs.map(l=>[l.id,l])),a=new Set(e.map(l=>l.type));for(let l of n.items){let c=o.get(l.p);if(!c||t.has(l.p.replace(/^mastershort\./,"")))continue;let d=ft(l.p,l.id);if(a.has(d))continue;let u={id:l.id,name:l.name,size:l.size,group:l.group??void 0,room:l.room,tags:l.tags,family:l.family??void 0,variant:l.variant??void 0,parts:[]},{kind:p,rooms:h}=Ip(l.p,u),f=at(u,r.language),g=xn(c.name,s)??Ee({id:l.p,name:l.p},r.language);e.push({type:d,key:d,label:f,search:`${Object.values(l.name).join(" ")} ${l.id.replace(/_/g," ")} ${Object.values(c.name).join(" ")} ${r.kindName(p)} ${Wa[p]} ${l.tags.join(" ")}`,kind:p,rooms:h,electric:l.electric||l.light,live:!!l.live,light:l.light,outdoor:h.length>0&&h.every(v=>Ha.has(v)),size:l.size,pack:l.p,packLabel:g,packRelease:0,family:Rp(u),variant:l.variant?l.variant[s]??l.variant.en??Object.values(l.variant)[0]??null:Oa(f),locked:{pic:n.base?`${n.base}${encodeURIComponent(l.p)}/${encodeURIComponent(l.id)}.webp`:null,price:c.free?null:xn(c.price,s),url:xn(c.url,s),free:c.free,bundle:c.bundle!==!1}})}}let i=new Map(e.map(s=>[s.type,s]));for(let s of[...e]){if(!Ng(s.label)||s.mirror||s.locked)continue;let a=s.type.replace(/(_|\b)(left|right|links|rechts)(?=$|[_\s)])/i,(c,d,u)=>d+({left:"right",right:"left",links:"rechts",rechts:"links"}[u.toLowerCase()]??u));if(a!==s.type&&i.has(a))continue;let l=Bg(s.label);e.push({...s,key:`${s.type}#m`,mirror:!0,label:l,search:`${s.search} ${l}`,family:s.family??s.type,variant:Oa(l)}),s.family||(s.family=s.type)}return e}function Tp(r){return r.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ß/g,"ss")}function Wp(r,e){let t=Tp(e.query).split(/\s+/).filter(Boolean);return r.filter(n=>{if(e.room&&n.rooms.length&&!n.rooms.includes(e.room)||e.electric&&!n.electric||e.light&&!n.light||e.outdoor&&!n.outdoor||e.live&&!n.live||n.locked&&e.locked===!1)return!1;if(!t.length)return!0;let i=Tp(n.search);return t.every(s=>i.includes(s))})}function Vp(r,e){let t=r.filter(o=>o.kind===e),n=new Map;for(let o of t){if(!o.family)continue;let a=`${o.pack??"basic"}:${o.family}`;n.set(a,[...n.get(a)??[],o])}let i=[],s=new Set;for(let o of t){if(s.has(o.key))continue;let a=o.family?`${o.pack??"basic"}:${o.family}`:null,l=a?n.get(a):void 0;if(a&&l&&l.length>1){for(let d of l)s.add(d.key);let c=[...new Set(l.flatMap(d=>d.rooms))];i.push({key:a,label:Cg(o.label),kind:e,rooms:c,entries:l})}else s.add(o.key),i.push({key:o.key,label:o.label,kind:e,rooms:o.rooms,entries:[o]})}return i}function ho(r,e){let[t,n]=r,i=o=>Math.round(o*100),s=e.startsWith("de")||e.startsWith("fr")||e.startsWith("it")||e.startsWith("es")||e.startsWith("nl")?",":".";return t>=10||n>=10?`${(Math.round(t*10)/10).toString().replace(".",s)} \xD7 ${(Math.round(n*10)/10).toString().replace(".",s)} m`:`${i(t)} \xD7 ${i(n)} cm`}var jg="maison3d-thumbs",Oi="thumbs",Na=new Map,po=null;function Cp(){return po||(po=new Promise(r=>{try{if(typeof indexedDB>"u")return r(null);let e=indexedDB.open(jg,1);e.onupgradeneeded=()=>e.result.createObjectStore(Oi),e.onsuccess=()=>r(e.result),e.onerror=()=>r(null),e.onblocked=()=>r(null)}catch{r(null)}}),po)}async function Kg(r){let e=await Cp();return e?new Promise(t=>{try{let n=e.transaction(Oi,"readonly").objectStore(Oi).get(r);n.onsuccess=()=>t(typeof n.result=="string"?n.result:null),n.onerror=()=>t(null)}catch{t(null)}}):null}async function Gg(r,e){let t=await Cp();if(t)try{t.transaction(Oi,"readwrite").objectStore(Oi).put(e,r)}catch{}}async function Np(r,e){let t=Na.get(r);if(t)return t;let n=await Kg(r);if(n)return Na.set(r,n),n;let i=await e();return i&&(Na.set(r,i),Gg(r,i)),i}var Ug=10,Bp=24,qg=96,jp="maison3d.lib.open",Kp="maison3d.lib.fav",Gp="maison3d.lib.recent",Up="maison3d.lib.locked";function mo(r,e){try{let t=localStorage.getItem(r);return t?JSON.parse(t):e}catch{return e}}function fo(r,e){try{localStorage.setItem(r,JSON.stringify(e))}catch{}}var Ba=class extends be{static properties={entries:{attribute:!1},language:{attribute:!1},roomHint:{attribute:!1},admin:{type:Boolean},lite:{type:Boolean},t:{attribute:!1},thumb:{attribute:!1},_query:{state:!0},_room:{state:!0},_electric:{state:!0},_light:{state:!0},_outdoor:{state:!0},_live:{state:!0},_open:{state:!0},_fav:{state:!0},_recent:{state:!0},_thumbs:{state:!0},_shown:{state:!0},_limits:{state:!0},_locked:{state:!0},_detail:{state:!0},bundle:{attribute:!1}};roomTouched=!1;observer=null;observed=new WeakSet;wanted=new Set;drawing=0;queue=[];constructor(){super(),this.entries=[],this.language="en",this.roomHint=null,this.admin=!0,this.lite=(navigator.hardwareConcurrency??4)<=2||(navigator.deviceMemory??4)<=2,this.t=e=>e,this.thumb=null,this._query="",this._room=null,this._electric=!1,this._light=!1,this._outdoor=!1,this._live=!1,this._open=new Set(mo(jp,["sofa","lamp"])),this._fav=mo(Kp,[]),this._recent=mo(Gp,[]),this._thumbs=new Map,this._shown=new Map,this._limits=new Map,this._locked=mo(Up,!0),this._detail=null,this.bundle=null}x(e,t={}){let n=ke(this.language,e);for(let[i,s]of Object.entries(t))n=n.replace(`{${i}}`,s);return n}willUpdate(e){if(e.has("roomHint")&&!this.roomTouched&&(this._room=this.roomHint),e.has("entries")){let t=new Set(this.entries.map(n=>n.key));this._fav=this._fav.filter(n=>t.has(n)),this._recent=this._recent.filter(n=>t.has(n)),this.queue=[]}}disconnectedCallback(){super.disconnectedCallback(),this.observer?.disconnect(),this.observer=null}updated(){if(this.lite||!this.thumb)return;this.observer??=new IntersectionObserver(n=>{for(let i of n){if(!i.isIntersecting)continue;let s=this.byKey.get(i.target.dataset.key??"");s&&this.want(s)}},{root:null,rootMargin:"200px"});let e=this.byKey,t=window.innerHeight+200;for(let n of this.renderRoot.querySelectorAll(".m3d-lc-pic[data-key]")){this.observed.has(n)||(this.observed.add(n),this.observer.observe(n));let i=e.get(n.dataset.key??"");if(!i||i.locked||this._thumbs.has(i.type))continue;let s=n.getBoundingClientRect();s.bottom>=-200&&s.top<=t&&this.want(i)}}get byKey(){return new Map(this.entries.map(e=>[e.key,e]))}showVariant(e,t,n){if(this.lite||!this.thumb){this.preview(t?.type??null,n);return}let i=new Map(this._shown);t?i.set(e,t.key):i.delete(e),this._shown=i,t&&this.want(t)}want(e){e.locked||this._thumbs.has(e.type)||this.wanted.has(e.type)||(this.wanted.add(e.type),this.queue.push(e),this.drain())}drain(){for(;this.drawing<2&&this.queue.length;){let e=this.queue.shift();this.drawing++;let t=`${e.type}|${e.packRelease}|${qg}|1`;Np(t,()=>this.thumb?this.thumb(e):Promise.resolve(null)).then(n=>{if(n){let i=new Map(this._thumbs);i.set(e.type,n),this._thumbs=i}else this.wanted.delete(e.type)}).catch(()=>this.wanted.delete(e.type)).finally(()=>{this.drawing--,this.drain()})}}pick(e){if(e.locked){this._detail=e;return}if(this.admin){if(e.run)return e.run();this._recent=[e.key,...this._recent.filter(t=>t!==e.key)].slice(0,Ug),fo(Gp,this._recent),this.dispatchEvent(new CustomEvent("library-add",{detail:{type:e.type,mirror:!!e.mirror},bubbles:!0,composed:!0}))}}preview(e,t){this.lite&&this.dispatchEvent(new CustomEvent("library-preview",{detail:{type:e,element:t},bubbles:!0,composed:!0}))}toggleFav(e){this._fav=this._fav.includes(e)?this._fav.filter(t=>t!==e):[...this._fav,e],fo(Kp,this._fav)}toggleOpen(e){let t=new Set(this._open);t.has(e)?t.delete(e):t.add(e),this._open=t,fo(jp,[...t])}setRoom(e){this.roomTouched=!0,this._room=e}get hits(){return Wp(this.entries,{query:this._query,room:this._room,electric:this._electric,light:this._light,outdoor:this._outdoor,live:this._live,locked:this._locked})}render(){let e=this.t,t=this.hits,n=this._query.trim().length>0,i=this.byKey,s=new Set(t.map(h=>h.key)),o=h=>({key:h.key,label:h.label,kind:h.kind,rooms:h.rooms,entries:[h]}),a=this._recent.map(h=>i.get(h)).filter(h=>!!h&&s.has(h.key)),l=this._fav.map(h=>i.get(h)).filter(h=>!!h&&s.has(h.key)),c=Va.map(h=>({kind:h,cards:Vp(t,h)})).filter(h=>h.cards.length),d=c.filter(h=>h.kind!=="mine"),u=d.length&&!d.some(h=>this._open.has(h.kind))?d[0].kind:null,p=this.entries.some(h=>h.locked);return m`${this.renderDetail()}<input
         class="m3d-search"
         type="search"
         placeholder=${e("furniture_search")}
@@ -1519,7 +1519,7 @@ svg { flex: 1; width: 100%; min-height: 0; }
         color: var(--m3d-soft);
         font-size: 13px;
       }
-    `]};customElements.get("m3d-fun-packs")||customElements.define("m3d-fun-packs",Ga);var Yg="alarm_control_panel|automation|binary_sensor|button|calendar|camera|climate|counter|cover|date|datetime|device_tracker|event|fan|group|humidifier|image|input_boolean|input_button|input_datetime|input_number|input_select|input_text|lawn_mower|light|lock|media_player|notify|number|person|remote|scene|script|select|sensor|siren|sun|switch|text|time|timer|todo|update|vacuum|valve|water_heater|weather|zone",xw=[[/\b(?:https?|wss?|file|blob|data|ftp):[^\s'"<>)\]]*/gi,"<url>"],[/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g,"<token>"],[/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,"<email>"],[/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g,"<ip>"],[/\b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7}\b/gi,"<ip>"],[new RegExp(`\\b(?:${Yg})\\.[a-z0-9_]+\\b`,"g"),"<entity>"],[/\b[a-z][a-z0-9_]*\.[a-z0-9]*_[a-z0-9_]*\b/g,"<entity>"],[/\b[0-9a-f]{16,}\b/gi,"<id>"]];var Jp="4.2.0-m34";var Qp;function Xp(){let r=new URL("./maison3d-card-editor.js?v=b51a3a407285",new URL(import.meta.url)).href;return Qp??=import(r),Qp}var Ua="custom:maison3d-card",tm="maison3d.template_preview",nm="maison3d.template_screen",em=56,Xn={tablet:{w:1280,h:800,label:"card_template_screen_tablet"},small:{w:1024,h:600,label:"card_template_screen_small"},upright:{w:800,h:1280,label:"card_template_screen_upright"},phone:{w:390,h:844,label:"card_template_screen_phone"}};function Jg(){try{let r=localStorage.getItem(nm);return r&&r in Xn?r:"tablet"}catch{return"tablet"}}function Qg(){try{return localStorage.getItem(tm)!=="0"}catch{return!0}}var qa=class extends be{static properties={hass:{attribute:!1},building:{attribute:!1},plan:{attribute:!1},admin:{type:Boolean},edit:{attribute:!1},_selected:{state:!0},_ready:{state:!0},_note:{state:!0},_preview:{state:!0},_reloading:{state:!0},_scale:{state:!0},_screen:{state:!0},_open:{state:!0},_big:{state:!0},initial:{attribute:!1}};get planLine(){return!!this.plan&&this.plan!=="main"}openTimer;stageObserver=null;previewCard=null;previewKey="";shown="";noteTimer;constructor(){super(),this.plan=null,this.building=null,this.admin=!1,this.edit=null,this._selected=null,this._ready=!1,this._note=null,this._preview=Qg(),this._reloading=!1,this._scale=.5,this._screen=Jg(),this._open=null,this._big=!1,this.initial=null}disconnectedCallback(){super.disconnectedCallback(),clearInterval(this.openTimer),this.openTimer=void 0,this.stageObserver?.disconnect(),this.stageObserver=null}screenOf(e){return Ve(e).phone?"phone":this._screen}previewHeight(e){let t=Xn[this.screenOf(e)],n=Ve(e);return n.fill?t.h-em:Math.min(t.h-em,Math.max(150,n.height??420))}setScreen(e){this._screen=e,this.previewKey="";try{localStorage.setItem(nm,e)}catch{}}previewOf(e){if(!this._preview||!customElements.get("maison3d-card"))return b;this.previewCard||(this.previewCard=document.createElement("maison3d-card"),this.previewCard.preview=!0);let t=Ve(e),n=this.planLine?{plan:this.plan}:{},i=JSON.stringify([t,n,this.screenOf(e)]);if(i!==this.previewKey){this.previewKey=i;try{this.previewCard.setConfig({...t,...n,type:Ua,height:this.previewHeight(e),fill:!1,fullscreen_button:!1})}catch{}}this.hass&&(this.previewCard.hass={...this.hass,callService:async()=>{}});let s=this.previewHeight(e),o=Xn[this.screenOf(e)].w;return m`<div class="m3d-tpl-stage" style="height:${Math.round(s*this._scale)}px;max-width:${Math.round(o*this._scale)}px">
+    `]};customElements.get("m3d-fun-packs")||customElements.define("m3d-fun-packs",Ga);var Yg="alarm_control_panel|automation|binary_sensor|button|calendar|camera|climate|counter|cover|date|datetime|device_tracker|event|fan|group|humidifier|image|input_boolean|input_button|input_datetime|input_number|input_select|input_text|lawn_mower|light|lock|media_player|notify|number|person|remote|scene|script|select|sensor|siren|sun|switch|text|time|timer|todo|update|vacuum|valve|water_heater|weather|zone",xw=[[/\b(?:https?|wss?|file|blob|data|ftp):[^\s'"<>)\]]*/gi,"<url>"],[/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g,"<token>"],[/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,"<email>"],[/\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g,"<ip>"],[/\b[0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7}\b/gi,"<ip>"],[new RegExp(`\\b(?:${Yg})\\.[a-z0-9_]+\\b`,"g"),"<entity>"],[/\b[a-z][a-z0-9_]*\.[a-z0-9]*_[a-z0-9_]*\b/g,"<entity>"],[/\b[0-9a-f]{16,}\b/gi,"<id>"]];var Jp="4.2.0-m35";var Qp;function Xp(){let r=new URL("./maison3d-card-editor.js?v=b51a3a407285",new URL(import.meta.url)).href;return Qp??=import(r),Qp}var Ua="custom:maison3d-card",tm="maison3d.template_preview",nm="maison3d.template_screen",em=56,Xn={tablet:{w:1280,h:800,label:"card_template_screen_tablet"},small:{w:1024,h:600,label:"card_template_screen_small"},upright:{w:800,h:1280,label:"card_template_screen_upright"},phone:{w:390,h:844,label:"card_template_screen_phone"}};function Jg(){try{let r=localStorage.getItem(nm);return r&&r in Xn?r:"tablet"}catch{return"tablet"}}function Qg(){try{return localStorage.getItem(tm)!=="0"}catch{return!0}}var qa=class extends be{static properties={hass:{attribute:!1},building:{attribute:!1},plan:{attribute:!1},admin:{type:Boolean},edit:{attribute:!1},_selected:{state:!0},_ready:{state:!0},_note:{state:!0},_preview:{state:!0},_reloading:{state:!0},_scale:{state:!0},_screen:{state:!0},_open:{state:!0},_big:{state:!0},initial:{attribute:!1}};get planLine(){return!!this.plan&&this.plan!=="main"}openTimer;stageObserver=null;previewCard=null;previewKey="";shown="";noteTimer;constructor(){super(),this.plan=null,this.building=null,this.admin=!1,this.edit=null,this._selected=null,this._ready=!1,this._note=null,this._preview=Qg(),this._reloading=!1,this._scale=.5,this._screen=Jg(),this._open=null,this._big=!1,this.initial=null}disconnectedCallback(){super.disconnectedCallback(),clearInterval(this.openTimer),this.openTimer=void 0,this.stageObserver?.disconnect(),this.stageObserver=null}screenOf(e){return Ve(e).phone?"phone":this._screen}previewHeight(e){let t=Xn[this.screenOf(e)],n=Ve(e);return n.fill?t.h-em:Math.min(t.h-em,Math.max(150,n.height??420))}setScreen(e){this._screen=e,this.previewKey="";try{localStorage.setItem(nm,e)}catch{}}previewOf(e){if(!this._preview||!customElements.get("maison3d-card"))return b;this.previewCard||(this.previewCard=document.createElement("maison3d-card"),this.previewCard.preview=!0);let t=Ve(e),n=this.planLine?{plan:this.plan}:{},i=JSON.stringify([t,n,this.screenOf(e)]);if(i!==this.previewKey){this.previewKey=i;try{this.previewCard.setConfig({...t,...n,type:Ua,height:this.previewHeight(e),fill:!1,fullscreen_button:!1})}catch{}}this.hass&&(this.previewCard.hass={...this.hass,callService:async()=>{}});let s=this.previewHeight(e),o=Xn[this.screenOf(e)].w;return m`<div class="m3d-tpl-stage" style="height:${Math.round(s*this._scale)}px;max-width:${Math.round(o*this._scale)}px">
         <div class="m3d-tpl-screen" style="width:${o}px;height:${s}px;transform:scale(${this._scale})">${this.previewCard}</div>
       </div>
       <span class="m3d-sub">${this.t("card_template_preview_look")}</span>`}togglePreview(){this._preview=!this._preview,this._preview||(this.previewCard=null),this.previewKey="";try{localStorage.setItem(tm,this._preview?"1":"0")}catch{}}watchOpen(){if(this.openTimer||!this.hass||!this.admin)return;let e=()=>{this.hass&&Lc(this.hass).then(t=>this._open=t,()=>{clearInterval(this.openTimer),this._open=null})};e(),this.openTimer=setInterval(e,5e3)}connectedCallback(){super.connectedCallback(),Xp().then(()=>this._ready=!0,()=>this._note=this.t("card_templates_no_editor"))}t(e,t){return _e(this.hass,e,t)}get templates(){return this.building?.card_templates??[]}get current(){let e=this.templates,t=this._selected??this.initial;return e.find(n=>n.id===t)??e.find(n=>!!t&&n.aliases?.includes(t))??e[0]}editTemplates(e){this.edit?.(t=>{let n=t.card_templates??[];e(n),n.length?t.card_templates=n:delete t.card_templates})}add(e,t=!1){let n=e?this.t("card_template_copy_name",{name:e.name}):this.t(t?"card_template_new_name_phone":"card_template_new_name"),i=Di(n,this.templates.flatMap(s=>this.idsOf(s)));this.editTemplates(s=>s.push({id:i,name:n,config:e?structuredClone(e.config):t?{phone:!0,fill:!0}:{}})),this._selected=i}deleteTemplate(e){confirm(this.t("card_template_delete_ask",{name:e.name}))&&(this.editTemplates(t=>t.splice(t.findIndex(n=>n.id===e.id),1)),this._selected=null)}note(e){this._note=e,clearTimeout(this.noteTimer),this.noteTimer=setTimeout(()=>this._note=null,5e3)}async reload(e){if(!(!this.hass||this._reloading)){this._reloading=!0;try{window.fp3dReloadSent=Date.now(),await Oc(this.hass,e),this.note(this.t("card_template_reloaded")),setTimeout(()=>this._reloading=!1,8e3)}catch{this._reloading=!1,this.note(this.t("card_template_reload_failed"))}}}setOption(e,t){this.editTemplates(n=>{let i=n.find(s=>s.id===e.id);i&&uo(i,{...Ve(i),...t})})}whereOptions(e){let t=this.hass?.areas??{},n=(this.building?.floors??[]).map(o=>({name:o.name,rooms:o.rooms.filter(a=>a.area_id&&t[a.area_id])})).filter(o=>o.rooms.length),i=new Set(n.flatMap(o=>o.rooms.map(a=>a.area_id))),s=Object.values(t).filter(o=>!i.has(o.area_id)).sort((o,a)=>o.name.localeCompare(a.name));return m`${n.map(o=>m`<optgroup label=${o.name}>
@@ -2513,26 +2513,11 @@ ${this.planLine?`plan: ${this.plan}
         </button>`:b}renderWallSpaces(e){let t=cs(e.walls??[],this._doc.settings.wall_interior,e.rooms);return R`<g pointer-events="none">${t.map(n=>R`<polygon class="m3d-wallspace" points=${n.map(i=>this.toScreen(i).join(",")).join(" ")}></polygon>`)}</g>`}onKey=e=>{this.shiftHeld=e.shiftKey;let t=e.composedPath();if(t.some(i=>i instanceof HTMLInputElement||i instanceof HTMLSelectElement||i instanceof HTMLTextAreaElement)||!this.isConnected||!this.offsetParent)return;if(e.key===" "&&!(e.target instanceof HTMLButtonElement)&&!t.some(i=>i instanceof HTMLButtonElement)){this.spaceHeld=!0,e.preventDefault();return}let n=e.ctrlKey||e.metaKey;if(!(this._wallView&&!(n&&["z","y"].includes(e.key.toLowerCase())))){if(n&&e.key.toLowerCase()==="z")e.preventDefault(),e.shiftKey?this.redo():this.undo();else if(n&&e.key.toLowerCase()==="y")e.preventDefault(),this.redo();else if(n&&e.key.toLowerCase()==="d")e.preventDefault(),this._furnitureId?this.duplicateFurniture():this.duplicateRoom();else if(e.key==="Delete"||e.key==="Backspace"&&(this._tool==="select"||this._tool==="furniture"))this._deviceId?this.deleteItem("device",this._deviceId):this._outdoorId?this.deleteOutdoor():this._wallId?this.deleteFreeWall():this._openingId?this.deleteOpening():this._furnitureId?this.deleteFurniture():this._vertex!==null?this.deleteVertex(this._vertex):this.deleteRoom();else if(e.key.toLowerCase()==="l"&&!n&&this._tool==="roof"&&this.roofSection&&!this._doc.settings.lock_plan)this.updateRoofSection({locked:!this.roofSection.locked});else if(e.key.toLowerCase()==="l"&&!n&&this._furnitureId&&this.selection().length>1)this.lockSelection(!this.selection().every(i=>this.isFixedItem("furniture",i)));else if(e.key.toLowerCase()==="l"&&!n&&(this._furnitureId||this._deviceId)){let i=this.selectedFix;this.toggleFixed(i.kind,i.id)}else if(Object.prototype.hasOwnProperty.call(dm,e.key)&&!n&&(this._tool==="select"||this._tool==="furniture")){let i=e.altKey?.01:e.shiftKey?.1:this._doc.settings.grid,[s,o]=dm[e.key];this.nudge(s*i,o*i)&&e.preventDefault()}else if(e.key.toLowerCase()==="r"&&!n&&this._furnitureId)this.rotateFurniture(e.shiftKey?-90:90);else if(e.key==="Backspace"&&this.drawingPoints)this._draft=this._draft.slice(0,-1);else if(e.key==="Enter"&&this.drawingPoints)this.closeDraft();else if(e.key==="Escape"){if(this._ctx){this._ctx=null;return}if(this._pipeDraft){this._pipeDraft=null;return}if(this._pipeMode){this._pipeMode=!1;return}this._draft.length?this._draft=[]:this._tool!=="select"?this._tool="select":this.selectItem("room",null),this._cursor=null}}};nudge(e,t){let n=this.floor;if(!n||!this.isAdmin)return!1;let i=this.selectedFix,s=this._furnitureId?this.selection():[];if(i&&this.isFixedItem(i.kind,i.id)||s.some(a=>this.isFixedItem("furniture",a)))return this._fixedHint=!0,!0;let o=a=>[k(a[0]+e),k(a[1]+t)];if(s.length>1){let a=new Set(s);return this.change((l,c)=>{for(let d of c.furniture)a.has(d.id)&&([d.x,d.z]=o([d.x,d.z]))}),!0}if(this._deviceId){let a=this._deviceId;if(!n.placements.some(l=>l.entity_id===a))return!1;this.change((l,c)=>{let d=c.placements.find(u=>u.entity_id===a);[d.x,d.z]=o([d.x,d.z])})}else if(this._furnitureId){let a=this._furnitureId;this.change((l,c)=>{let d=c.furniture.find(u=>u.id===a);d&&([d.x,d.z]=o([d.x,d.z]))})}else if(this._openingId){let a=this.opening,l=a?Wt(a,n.rooms,n.walls??[]):null;if(!a||!l)return!1;let c=l.room.points[l.edge],d=l.room.points[(l.edge+1)%l.room.points.length],u=Math.hypot(d[0]-c[0],d[1]-c[1])||1,p=(e*(d[0]-c[0])+t*(d[1]-c[1]))/u;if(Math.abs(p)<1e-9)return!0;this.updateOpening({offset:this.clampOffset(l.room,l.edge,a.width,a.offset+p)})}else if(this._wallId){let a=this._wallId;this.change((l,c)=>{let d=(c.walls??[]).find(u=>u.id===a);d&&([d.a,d.b]=[o(d.a),o(d.b)])})}else if(this._outdoorId){let a=this._outdoorId;this.change((l,c)=>{let d=c.outdoor.find(u=>u.id===a);d&&(d.points=d.points.map(o))})}else if(this._roomId){let a=this._roomId,l=this._vertex,c=n.rooms.find(u=>u.id===a);if(!c)return!1;let d=new Set(n.placements.filter(u=>N([u.x,u.z],c.points)).map(u=>u.entity_id));this.change((u,p)=>{let h=p.rooms.find(f=>f.id===a);if(l!==null&&l<h.points.length){h.points[l]=o(h.points[l]);return}h.points=h.points.map(o);for(let f of p.placements)d.has(f.entity_id)&&([f.x,f.z]=o([f.x,f.z]))})}else return!1;return!0}get freeHaFloors(){let e=new Set(this._doc.floors.map(t=>t.ha_floor));return Object.values(this.hass?.floors??{}).filter(t=>!e.has(t.floor_id)).sort((t,n)=>(t.level??99)-(n.level??99)||t.name.localeCompare(n.name))}unplacedAreas(e){if(!e.ha_floor)return[];let t=new Set(this._doc.floors.flatMap(n=>[...n.rooms.map(i=>i.area_id),...(n.outdoor??[]).map(i=>i.area_id??null)]));return Object.values(this.hass?.areas??{}).filter(n=>n.floor_id===e.ha_floor&&!t.has(n.area_id)).sort((n,i)=>n.name.localeCompare(i.name))}addFloor(e=null){let t=this._doc.floors,n=q("floor"),i=e?.name??(t.length===0?this.t("default_floor"):this.t("new_floor",{n:t.length})),s=c=>c.ha_floor?this.hass?.floors?.[c.ha_floor]?.level:null,o={...ni(n,i,jl(t,e?.level,s)),ha_floor:e?.floor_id??null},a=structuredClone(this._doc),l=a.floors.findIndex(c=>c.elevation>o.elevation);a.floors.splice(l<0?a.floors.length:l,0,o),this.setDoc(a),this._floorId=n,this._roomId=null,this._floorMenu=!1,this.fit()}renderShellChoices(e){let t=this._doc.floors.filter(n=>zd(n));return t.length?m`<div class="m3d-shell">
       <small>${this.t("m3d_shell_from")}</small>
       ${t.map(n=>m`<div class="m3d-shell-row">
-            <span>${n.name}</span>
-            <button
-              class="m3d-chip"
-              title=${this.t("m3d_shell_below_hint")}
-              @click=${()=>(e(),this.addShellFloor(n.id,!0))}
-            >
-              ⬇ ${this.t("m3d_shell_below")}
-            </button>
-            <button
-              class="m3d-chip"
-              title=${this.t("m3d_shell_above_hint")}
-              @click=${()=>(e(),this.addShellFloor(n.id,!1))}
-            >
-              ⬆ ${this.t("m3d_shell_above")}
-            </button>
-          </div>`)}
-    </div>`:m`<div class="m3d-shell">
-        <small>${this.t("m3d_shell_from")}</small
-        ><small>${this.t("m3d_shell_empty")}</small>
-      </div>`}addShellFloor(e,t){let n=this._doc.floors,i=Math.min(...n.map(d=>d.elevation)),s=t&&i>=0?this.t("m3d_basement"):this.t("new_floor",{n:n.length}),o=q("floor"),a=Ad(this._doc,e,t,o,q("room"),s);if(!a){this._floorMenu=!1,alert(this.t("m3d_shell_none"));return}let l=structuredClone(this._doc),c=l.floors.findIndex(d=>d.elevation>a.elevation);l.floors.splice(c<0?l.floors.length:c,0,a),this.setDoc(l),this._floorId=o,this._roomId=a.rooms[0].id,this._floorMenu=!1,this.fit()}addAreaRooms(e){let t=this.unplacedAreas(e);if(!t.length)return;let n=Kl(e,t,()=>q("room"));this.change((i,s)=>s.rooms.push(...n)),this.fit()}moveFloor(e){if(!this._floorId)return;let t=structuredClone(this._doc),n=Bl(t.floors,this._floorId,e);n&&(t.floors=n,this.setDoc(t))}duplicateFloor(){let e=this.floor;if(!e)return;let t=du(this._doc,e.id,q,this.t("floor_copy_name",{name:e.name}),Ki(this._doc.floors,null));if(!t)return;let n=structuredClone(this._doc);n.floors.push(t),this.setDoc(n),this._floorId=t.id,this._roomId=null,this.fit()}deleteFloor(){let e=this.floor;if(!e||!confirm(this.t("delete_floor_confirm",{name:e.name})))return;let t=structuredClone(this._doc);t.floors=t.floors.filter(n=>n.id!==e.id),this.setDoc(t),this._floorId=t.floors[0]?.id??null,this._roomId=null}roomCard(e){let t=this._doc.card_templates??[],n=t.find(i=>i.config.rooms?.length===1&&i.config.rooms[0]===e.id);if(n)this.openSettings("cards",n.id);else{let i=Di(e.name||this.t("room_card"),t.flatMap(s=>[s.id,...s.aliases??[]]));this.change(s=>{s.card_templates=[...s.card_templates??[],{id:i,name:e.name||i,config:{rooms:[e.id],quality:"low"}}]}),this.openSettings("cards",i)}}deleteRoom(){let e=this._roomId;!e||!this.isAdmin||!this.confirmFixedDelete("room",e)||(this.change((t,n)=>{let i=n.rooms.find(s=>s.id===e);n.rooms=n.rooms.filter(s=>s.id!==e),n.openings=n.openings.filter(s=>s.room_id!==e||s.wall),i&&(n.placements=n.placements.filter(s=>!N([s.x,s.z],i.points)))}),this._roomId=null,this._vertex=null)}duplicateRoom(){let e=this.room;if(!e||!this.isAdmin)return;let t=q("room");this.change((n,i)=>i.rooms.push({...structuredClone(e),id:t,points:e.points.map(([s,o])=>[k(s+.5),k(o+.5)])})),this._roomId=t}roofFixed(e){return!!e&&(!!e.locked||!!this._doc.settings.lock_plan)}renderRoofFloors(){let e=[...this._doc.floors].sort((t,n)=>n.elevation-t.elevation);return e.length<2?b:m`<div class="m3d-seg m3d-dev-source">
+          <span>${n.name}</span>
+          <button class="m3d-chip" title=${this.t("m3d_shell_below_hint")} @click=${()=>(e(),this.addShellFloor(n.id,!0))}>⬇ ${this.t("m3d_shell_below")}</button>
+          <button class="m3d-chip" title=${this.t("m3d_shell_above_hint")} @click=${()=>(e(),this.addShellFloor(n.id,!1))}>⬆ ${this.t("m3d_shell_above")}</button>
+        </div>`)}
+    </div>`:m`<div class="m3d-shell"><small>${this.t("m3d_shell_from")}</small><small>${this.t("m3d_shell_empty")}</small></div>`}addShellFloor(e,t){let n=this._doc.floors,i=Math.min(...n.map(d=>d.elevation)),s=t&&i>=0?this.t("m3d_basement"):this.t("new_floor",{n:n.length}),o=q("floor"),a=Ad(this._doc,e,t,o,q("room"),s);if(!a){this._floorMenu=!1,alert(this.t("m3d_shell_none"));return}let l=structuredClone(this._doc),c=l.floors.findIndex(d=>d.elevation>a.elevation);l.floors.splice(c<0?l.floors.length:c,0,a),this.setDoc(l),this._floorId=o,this._roomId=a.rooms[0].id,this._floorMenu=!1,this.fit()}addAreaRooms(e){let t=this.unplacedAreas(e);if(!t.length)return;let n=Kl(e,t,()=>q("room"));this.change((i,s)=>s.rooms.push(...n)),this.fit()}moveFloor(e){if(!this._floorId)return;let t=structuredClone(this._doc),n=Bl(t.floors,this._floorId,e);n&&(t.floors=n,this.setDoc(t))}duplicateFloor(){let e=this.floor;if(!e)return;let t=du(this._doc,e.id,q,this.t("floor_copy_name",{name:e.name}),Ki(this._doc.floors,null));if(!t)return;let n=structuredClone(this._doc);n.floors.push(t),this.setDoc(n),this._floorId=t.id,this._roomId=null,this.fit()}deleteFloor(){let e=this.floor;if(!e||!confirm(this.t("delete_floor_confirm",{name:e.name})))return;let t=structuredClone(this._doc);t.floors=t.floors.filter(n=>n.id!==e.id),this.setDoc(t),this._floorId=t.floors[0]?.id??null,this._roomId=null}roomCard(e){let t=this._doc.card_templates??[],n=t.find(i=>i.config.rooms?.length===1&&i.config.rooms[0]===e.id);if(n)this.openSettings("cards",n.id);else{let i=Di(e.name||this.t("room_card"),t.flatMap(s=>[s.id,...s.aliases??[]]));this.change(s=>{s.card_templates=[...s.card_templates??[],{id:i,name:e.name||i,config:{rooms:[e.id],quality:"low"}}]}),this.openSettings("cards",i)}}deleteRoom(){let e=this._roomId;!e||!this.isAdmin||!this.confirmFixedDelete("room",e)||(this.change((t,n)=>{let i=n.rooms.find(s=>s.id===e);n.rooms=n.rooms.filter(s=>s.id!==e),n.openings=n.openings.filter(s=>s.room_id!==e||s.wall),i&&(n.placements=n.placements.filter(s=>!N([s.x,s.z],i.points)))}),this._roomId=null,this._vertex=null)}duplicateRoom(){let e=this.room;if(!e||!this.isAdmin)return;let t=q("room");this.change((n,i)=>i.rooms.push({...structuredClone(e),id:t,points:e.points.map(([s,o])=>[k(s+.5),k(o+.5)])})),this._roomId=t}roofFixed(e){return!!e&&(!!e.locked||!!this._doc.settings.lock_plan)}renderRoofFloors(){let e=[...this._doc.floors].sort((t,n)=>n.elevation-t.elevation);return e.length<2?b:m`<div class="m3d-seg m3d-dev-source">
       ${e.map(t=>m`<button aria-pressed=${t.id===this._floorId} @click=${()=>this._floorId=t.id}>${t.name}</button>`)}
     </div>`}get roofSection(){return this._roofId?this._doc.settings.roof.sections?.find(e=>e.id===this._roofId):void 0}useRoofSections(e=!1){if(!this.isAdmin)return;let t=(this._doc.settings.roof.sections??[]).length>0;e&&t&&!confirm(this.t("roof_regen_confirm"))||(this.change(n=>{n.settings.roof.type="custom",(e||!t)&&(n.settings.roof.sections=ir(n,()=>q("roof")))}),this._roofId=null)}addRoofSection(e,t){if(!this.isAdmin)return;let n=Sd(this._doc,e[0],e[1],t[0],t[1]),i=Math.min(...this._doc.floors.map(c=>c.elevation)),s=n===null,o=k(n??i+2.4),a=s?6:this._doc.settings.roof.pitch||35,l={id:q("roof"),x0:k(e[0]),z0:k(e[1]),x1:k(t[0]),z1:k(t[1]),shape:s?"pent":"gable",axis:t[0]-e[0]>=t[1]-e[1]?"x":"z",eave_a:o,eave_b:o,pitch_a:a,pitch_b:a,base:o,overhang:s?.15:null,...s?{open:!0}:{}};this.change(c=>{c.settings.roof.type="custom",c.settings.roof.sections=[...c.settings.roof.sections??[],l]}),this._roofId=l.id}takeRoofOutline(){let e=this.floor,t=this._roofId;if(!e||!t||!this.isAdmin)return;let[n,i]=[this._doc.settings.wall_exterior,this._doc.settings.wall_interior],s=Vt(e.rooms,e.walls??[],n,i)??Vt(e.rooms,e.walls??[],n,i,!0);if(!s)return;let o=s.map(([a,l])=>[k(a),k(l)]);this.updateRoofSection({shape:"flat",points:o,...hs(o)})}addDormer(e){let t=this.roofSection;if(!t||!this.isAdmin)return;let n=kd(t,e,q("roof"));this.change(i=>{i.settings.roof.sections=[...i.settings.roof.sections??[],n]}),this._roofId=n.id}updateRoofSection(e){let t=this._roofId;!t||!this.isAdmin||(e.locked===!1&&(this._fixedHint=!1),this.change(n=>{let i=n.settings.roof.sections?.find(s=>s.id===t);i&&Object.assign(i,e)}))}turnRoofSection(e){let t=this._roofId;!t||!this.isAdmin||this.change(n=>{let i=n.settings.roof.sections??[],s=i.find(c=>c.id===t);if(!s||s.points&&s.points.length>=3)return;let o=e-(s.rotation??0);if(!o)return;let a=s.pivot??[k((s.x0+s.x1)/2),k((s.z0+s.z1)/2)],l=new Set(i.filter(c=>c!==s&&nr(i,c)===s).map(c=>c.id));n.settings.roof.sections=i.map(c=>{if(c!==s&&!l.has(c.id))return c;let d=tr(c,o,a);return{...d,x0:k(d.x0),x1:k(d.x1),z0:k(d.z0),z1:k(d.z1),pivot:d.pivot&&[k(d.pivot[0]),k(d.pivot[1])],rotation:k(d.rotation??0)}})})}deleteRoofSection(){let e=this._roofId;!e||!this.isAdmin||(this.change(t=>t.settings.roof.sections=(t.settings.roof.sections??[]).filter(n=>n.id!==e)),this._roofId=null)}duplicateRoofSection(){let e=this.roofSection;if(!e||!this.isAdmin)return;let t={...structuredClone(e),id:q("roof"),x0:k(e.x0+1),x1:k(e.x1+1),z0:k(e.z0+1),z1:k(e.z1+1)};e.pivot&&(t.pivot=[k(e.pivot[0]+1),k(e.pivot[1]+1)]),this.change(n=>n.settings.roof.sections=[...n.settings.roof.sections??[],t]),this._roofId=t.id}renderRoofSections(){let e=this._doc.settings.roof,t=e.type==="custom"?e.sections??[]:[];return R`<g class="m3d-roof-layer">${t.map((n,i)=>{let s=n.id===this._roofId,o=je(n),a=n.shape==="flat"&&n.points&&n.points.length>=3?n.points:null,l=nr(t,n),c=l?je(Md(l,n)):o,d=(a??[c.at(c.u0,0),c.at(c.u1,0),c.at(c.u1,c.w),c.at(c.u0,c.w)]).map(_=>this.toScreen(_)),u=(_,w)=>{let[y,x]=this.toScreen(_),[M,z]=this.toScreen(w);return R`<line x1=${y} y1=${x} x2=${M} y2=${z} />`},p=n.shape==="flat"||n.shape==="parapet"?null:Qo(n,{u0:0,u1:0,a:0,b:0}),h=p?R`${p.ridges.map(([_,w])=>u(o.at(_[0],_[1]),o.at(w[0],w[1])))}`:b,[f,g]=this.toScreen(o.at((o.u0+o.u1)/2,o.w/2)),v=`${this.roofFixed(n)?"\u{1F512} ":""}${i+1} \xB7 ${n.dormer?this.t("roof_dormer"):n.open?this.t("roof_open_short"):this.t(`roof_shape_${n.shape}`)} \xB7 ${this.m(fs(n),1)}`;return R`<g data-roof=${n.id} class=${`m3d-roof-sec${s?" m3d-roof-sel":""}`}>
           <polygon points=${d.map(_=>_.join(",")).join(" ")} />
@@ -3533,9 +3518,7 @@ ${this.planLine?`plan: ${this.plan}
                             aria-expanded=${this._floorMenu}
                             @click=${()=>this._floorMenu=!this._floorMenu}
                           >
-                            ${this.t("add_floor")}<span class="m3d-menu-more"
-                              >${this._floorMenu?"\u25BE":"\u25B8"}</span
-                            >
+                            ${this.t("add_floor")}<span class="m3d-menu-more">${this._floorMenu?"\u25BE":"\u25B8"}</span>
                           </button>
                           ${this._floorMenu?m`<div class="m3d-menu-sub">
                                   ${this.freeHaFloors.map(o=>m`<button class="m3d-chip" @click=${()=>(s(),this.addFloor(o))}>${o.name}</button>`)}
@@ -3668,19 +3651,19 @@ ${this.planLine?`plan: ${this.plan}
             .locatePlan=${this.locatePlan??pe}
             @plan-pick=${()=>t()}
           ></m3d-plan-manager>`:e==="house"?this.renderHouseSettings():e==="weather"?this.renderWeatherSettings():e==="director"?this.renderDirector():e==="voice"?this.renderVoice():e==="favorites"?this.renderFavorites():e==="maison"?this.renderMaisonSettings():e==="styles"?this.renderStyleSettings():e==="backdrop"?this.renderBackdrop():e==="surroundings"?this.renderSurroundings():e==="terrain"?this.renderTerrain():e==="backup"?this.renderBackup():e==="diagnostics"?this.renderDiagnostics(!0):e==="fun"?m`<m3d-fun-packs
+                                    .hass=${this.hass}
+                                    .building=${this._doc}
+                                    .packs=${this.packs}
+                                    ?admin=${this.isAdmin}
+                                    .edit=${l=>this.change(c=>l(c))}
+                                  ></m3d-fun-packs>`:e==="cards"?m`<m3d-card-templates
                                       .hass=${this.hass}
                                       .building=${this._doc}
-                                      .packs=${this.packs}
+                                      .plan=${this.planId??null}
+                                      .initial=${this.openTemplate}
                                       ?admin=${this.isAdmin}
                                       .edit=${l=>this.change(c=>l(c))}
-                                    ></m3d-fun-packs>`:e==="cards"?m`<m3d-card-templates
-                                        .hass=${this.hass}
-                                        .building=${this._doc}
-                                        .plan=${this.planId??null}
-                                        .initial=${this.openTemplate}
-                                        ?admin=${this.isAdmin}
-                                        .edit=${l=>this.change(c=>l(c))}
-                                      ></m3d-card-templates>`:e.startsWith("page:")?this.renderModulePage(e.slice(5)):this.renderModuleSettings(),s=this.settingsGroups(),o=e==="cards"||e.startsWith("page:"),a=o&&!this._settingsNav;return m`<div
+                                    ></m3d-card-templates>`:e.startsWith("page:")?this.renderModulePage(e.slice(5)):this.renderModuleSettings(),s=this.settingsGroups(),o=e==="cards"||e.startsWith("page:"),a=o&&!this._settingsNav;return m`<div
       class="m3d-dialog-veil"
       @click=${l=>Wi(l)&&t()}
     >
@@ -5632,13 +5615,7 @@ ${this.planLine?`plan: ${this.plan}
                           >
                             ${this.t("floor_copy")}
                           </button>
-                          ${this.floor&&this.floor.rooms.some(a=>!a.m3d_zone)?m`<button
-                                  class="m3d-btn"
-                                  title=${this.t("m3d_walls_first_hint")}
-                                  @click=${()=>this.floorToWallsFirst()}
-                                >
-                                  🧱 ${this.t("m3d_walls_first")}
-                                </button>`:b}
+                          ${this.floor&&this.floor.rooms.some(a=>!a.m3d_zone)?m`<button class="m3d-btn" title=${this.t("m3d_walls_first_hint")} @click=${()=>this.floorToWallsFirst()}>🧱 ${this.t("m3d_walls_first")}</button>`:b}
                           <button
                             class="m3d-btn m3d-danger"
                             @click=${()=>this.deleteFloor()}
@@ -5791,8 +5768,7 @@ ${this.planLine?`plan: ${this.plan}
             @change=${o=>{this.updateRoom({floor_color:o.target.value}),this.showWallColours("floor_color_shown")}}
         /></label>
         ${n&&e.floor_color?m`<button class="m3d-btn" title=${this.t("color_reset")} @click=${()=>this.updateRoom({floor_color:null})}>↺</button>`:b}
-        ${this.renderZoneFields(e)} ${this.renderLaidFloor(e)}
-        ${this.renderWallFinish(e)}
+        ${this.renderZoneFields(e)} ${this.renderLaidFloor(e)} ${this.renderWallFinish(e)}
         ${i?m`${this.len(this.t("x"),s.x0,o=>this.setRect("x",o))}
               ${this.len(this.t("z"),s.z0,o=>this.setRect("z",o))}
               ${this.len(this.t("width"),s.x1-s.x0,o=>this.setRect("w",o),.01,.05)}
@@ -6039,65 +6015,30 @@ ${this.planLine?`plan: ${this.plan}
       ${e.type==="door"?this.renderGlbPick(e.m3d_model??null,c=>this.updateOpening({m3d_model:c}),"m3d_door_model"):b}
       ${this.renderCurtainFields(e)}
     </div>`}renderCurtainFields(e){let t=this.isAdmin,n=e.m3d_curtain??null,i=a=>this.updateOpening({m3d_curtain:{...n??{},...a}}),s=this.hass?Object.keys(this.hass.states).filter(a=>/^(cover|switch|input_boolean)\./.test(a)):[],o=`m3d-curtain-${e.id}`;return m`<label class="m3d-check m3d-wide"
-        ><input
-          type="checkbox"
-          ?disabled=${!t}
-          .checked=${!!n}
-          @change=${a=>this.updateOpening({m3d_curtain:a.target.checked?{}:null})}
-        />
+        ><input type="checkbox" ?disabled=${!t} .checked=${!!n} @change=${a=>this.updateOpening({m3d_curtain:a.target.checked?{}:null})} />
         🪟 ${this.t("m3d_curtains")}</label
       >
       ${n?m`<label class="m3d-field"
-                >${this.t("m3d_laid_color")}<input
-                  type="color"
-                  ?disabled=${!t}
-                  .value=${n.color??"#e9e1d3"}
-                  @change=${a=>i({color:a.target.value})}
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!t} .value=${n.color??"#e9e1d3"} @change=${a=>i({color:a.target.value})}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_curtain_kind")}<select
-                  ?disabled=${!t}
-                  @change=${a=>i({pair:a.target.value!=="one"})}
-                >
-                  <option value="pair" ?selected=${n.pair!==!1}>
-                    ${this.t("m3d_curtain_pair")}
-                  </option>
-                  <option value="one" ?selected=${n.pair===!1}>
-                    ${this.t("m3d_curtain_one")}
-                  </option>
+                >${this.t("m3d_curtain_kind")}<select ?disabled=${!t} @change=${a=>i({pair:a.target.value!=="one"})}>
+                  <option value="pair" ?selected=${n.pair!==!1}>${this.t("m3d_curtain_pair")}</option>
+                  <option value="one" ?selected=${n.pair===!1}>${this.t("m3d_curtain_one")}</option>
                 </select></label
               >
               <label class="m3d-field"
-                >${this.t("m3d_curtain_length")}<select
-                  ?disabled=${!t}
-                  @change=${a=>i({length:a.target.value==="sill"?"sill":null})}
-                >
-                  <option value="floor" ?selected=${n.length!=="sill"}>
-                    ${this.t("m3d_curtain_floor")}
-                  </option>
-                  <option value="sill" ?selected=${n.length==="sill"}>
-                    ${this.t("m3d_curtain_sill")}
-                  </option>
+                >${this.t("m3d_curtain_length")}<select ?disabled=${!t} @change=${a=>i({length:a.target.value==="sill"?"sill":null})}>
+                  <option value="floor" ?selected=${n.length!=="sill"}>${this.t("m3d_curtain_floor")}</option>
+                  <option value="sill" ?selected=${n.length==="sill"}>${this.t("m3d_curtain_sill")}</option>
                 </select></label
               >
-              <datalist id=${o}>
-                ${s.map(a=>m`<option value=${a}></option>`)}
-              </datalist>
+              <datalist id=${o}>${s.map(a=>m`<option value=${a}></option>`)}</datalist>
               <label class="m3d-field m3d-wide"
-                >${this.t("m3d_curtain_entity")}<input
-                  list=${o}
-                  ?disabled=${!t}
-                  placeholder="cover.rideau_salon"
-                  .value=${n.entity??""}
-                  @change=${a=>i({entity:a.target.value.trim()||null})}
+                >${this.t("m3d_curtain_entity")}<input list=${o} ?disabled=${!t} placeholder="cover.rideau_salon" .value=${n.entity??""} @change=${a=>i({entity:a.target.value.trim()||null})}
               /></label>`:b}`}renderGlbPick(e,t,n){let i=this.isAdmin;this.m3dModels===null&&this.loadModels();let s=(this.m3dModels??[]).filter(o=>o.name.toLowerCase().endsWith(".glb"));return m`<label class="m3d-field m3d-wide"
-        >${this.t(n)}<select
-          ?disabled=${!i}
-          @change=${o=>t(o.target.value||null)}
-        >
-          <option value="" ?selected=${!e}>
-            ${this.t("m3d_model_none")}
-          </option>
+        >${this.t(n)}<select ?disabled=${!i} @change=${o=>t(o.target.value||null)}>
+          <option value="" ?selected=${!e}>${this.t("m3d_model_none")}</option>
           ${s.map(o=>m`<option value=${o.url} ?selected=${!!e&&e.split("?")[0]===o.url.split("?")[0]}>${o.name}</option>`)}
         </select></label
       >
@@ -8135,11 +8076,7 @@ ${this.planLine?`plan: ${this.plan}
         <button class="m3d-btn" @click=${()=>this.exportPlan(!1)}>
           ${this.t("backup_export")}
         </button>
-        <button
-          class="m3d-btn"
-          title=${this.t("m3d_print_hint")}
-          @click=${()=>rd(this._doc,this.t("m3d_print_title"),{door:this.t("opening_door"),window:this.t("opening_window"),area:"m\xB2"})}
-        >
+        <button class="m3d-btn" title=${this.t("m3d_print_hint")} @click=${()=>rd(this._doc,this.t("m3d_print_title"),{door:this.t("opening_door"),window:this.t("opening_window"),area:"m\xB2"})}>
           🖨 ${this.t("m3d_print")}
         </button>
         <button
@@ -8245,19 +8182,13 @@ ${this.planLine?`plan: ${this.plan}
         </label>
         ${e.roof_color?m`<button class="m3d-btn" ?disabled=${!t} @click=${()=>this.setSettings({roof_color:null})}>${this.t("color_reset")}</button>`:b}
       </div>
+
     </div>`}m3dModels=null;m3dModelsLoading=!1;m3dUploadMsg="";async loadModels(){if(!(this.m3dModelsLoading||!this.hass?.fetchWithAuth)){this.m3dModelsLoading=!0;try{let e=await this.hass.fetchWithAuth("/api/maison3d/models");this.m3dModels=e.ok?await e.json():[]}catch{this.m3dModels=[]}this.m3dModelsLoading=!1,this.requestUpdate()}}async uploadModel(e,t){if(this.hass?.fetchWithAuth){this.m3dUploadMsg=`\u23F3 ${t.name}`,this.requestUpdate();try{let n=await this.hass.fetchWithAuth(`/api/maison3d/models?name=${encodeURIComponent(t.name)}`,{method:"POST",body:t}),i=await n.json();if(!n.ok)throw new Error(i?.message??n.statusText);this.m3dUploadMsg=`\u2705 ${i.name}`,this.m3dModels=null,this.loadModels(),this._furnitureId===e.id&&this.updateFurniture({model:i.url});let o=await(await tn()).checkModel(i.url);if(!o.ok)this.m3dUploadMsg=`\u26A0 ${i.name} : ${o.why}`;else{this.m3dUploadMsg=`\u2705 ${i.name} \xB7 ${o.tris} triangles`;let a=o.size;this._furnitureId===e.id&&this.updateFurniture({w:Math.round(a[0]*100)/100,d:Math.round(a[1]*100)/100,h:Math.round(a[2]*100)/100})}}catch(n){this.m3dUploadMsg=`\u26A0 ${n.message}`}this.requestUpdate()}}renderM3dStairFields(e){let t=this.isAdmin,n=e.m3d_stair??null,i=a=>this.updateFurniture({m3d_stair:{...n??{shape:"straight"},...a}}),s=(a,l,c,d)=>m`<label class="m3d-field"
-        >${this.t(l)}<select
-          ?disabled=${!t}
-          @change=${u=>i({[a]:u.target.value})}
-        >
+        >${this.t(l)}<select ?disabled=${!t} @change=${u=>i({[a]:u.target.value})}>
           ${c.map(u=>m`<option value=${u} ?selected=${String(n?.[a]??d)===u}>${this.t(`m3d_stair_${String(a)}_${u}`)}</option>`)}
         </select></label
       >`,o=(a,l,c)=>m`<label class="m3d-field"
-        >${this.t(l)}<input
-          type="color"
-          ?disabled=${!t}
-          .value=${n?.[a]??c}
-          @change=${d=>i({[a]:d.target.value})}
+        >${this.t(l)}<input type="color" ?disabled=${!t} .value=${n?.[a]??c} @change=${d=>i({[a]:d.target.value})}
       /></label>`;return m`<div class="m3d-form m3d-wide">
       <b class="m3d-wide">🪜 ${this.t("m3d_stair_section")}</b>
       <label class="m3d-field m3d-wide"
@@ -8265,37 +8196,21 @@ ${this.planLine?`plan: ${this.plan}
           ?disabled=${!t}
           @change=${a=>{let l=a.target.value;l?i({shape:l}):this.updateFurniture({m3d_stair:null})}}
         >
-          <option value="" ?selected=${!n}>
-            ${this.t("m3d_stair_plain")}
-          </option>
+          <option value="" ?selected=${!n}>${this.t("m3d_stair_plain")}</option>
           ${kl.map(a=>m`<option value=${a} ?selected=${n?.shape===a}>${this.t(`m3d_stair_shape_${a}`)}</option>`)}
         </select></label
       >
       ${n?m`<label class="m3d-field"
-                >${this.t("m3d_stair_steps")}<input
-                  type="number"
-                  min="3"
-                  max="30"
-                  ?disabled=${!t}
-                  placeholder=${String(Math.max(3,Math.round(e.h/.18)))}
-                  .value=${n.steps?String(n.steps):""}
-                  @change=${a=>{let l=Number(a.target.value);i({steps:Number.isFinite(l)&&l>=3?Math.min(30,Math.round(l)):null})}}
+                >${this.t("m3d_stair_steps")}<input type="number" min="3" max="30" ?disabled=${!t} placeholder=${String(Math.max(3,Math.round(e.h/.18)))} .value=${n.steps?String(n.steps):""} @change=${a=>{let l=Number(a.target.value);i({steps:Number.isFinite(l)&&l>=3?Math.min(30,Math.round(l)):null})}}
               /></label>
               <label class="m3d-check"
-                ><input
-                  type="checkbox"
-                  ?disabled=${!t}
-                  .checked=${!!n.open}
-                  @change=${a=>i({open:a.target.checked})}
-                />
+                ><input type="checkbox" ?disabled=${!t} .checked=${!!n.open} @change=${a=>i({open:a.target.checked})} />
                 ${this.t("m3d_stair_open")}</label
               >
               ${s("stringer","m3d_stair_stringer",["closed","central","wall"],"closed")}
               ${s("rail","m3d_stair_rail",["none","left","right","both"],"right")}
               ${s("rail_style","m3d_stair_rail_style",["bars","glass","cable"],"bars")}
-              ${o("tread","m3d_stair_tread","#c09468")}
-              ${o("structure","m3d_stair_structure","#f2f0ec")}
-              ${o("rail_color","m3d_stair_rail_color","#8a9099")}
+              ${o("tread","m3d_stair_tread","#c09468")} ${o("structure","m3d_stair_structure","#f2f0ec")} ${o("rail_color","m3d_stair_rail_color","#8a9099")}
               <p class="m3d-sub m3d-wide">${this.t("m3d_stair_hint")}</p>`:b}
       ${this.renderGlbPick(e.model??null,a=>this.updateFurniture({model:a}),"m3d_stair_model")}
     </div>`}renderM3dLampFields(e){let t=this.isAdmin,n=[...sn].filter(i=>i!=="led_strip");return m`<div class="m3d-form m3d-wide">
@@ -8319,33 +8234,19 @@ ${this.planLine?`plan: ${this.plan}
           @change=${i=>{let s=Math.max(5,Math.min(300,Number(i.target.value)||60));this.updateFurniture({glow_scale:Math.round(s/60*100)})}}
       /></label>
       <label class="m3d-field"
-        >${this.t("m3d_lamp_white")}<select
-          ?disabled=${!t}
-          @change=${i=>this.updateFurniture({glow_color:i.target.value||null})}
-        >
-          ${[["","m3d_white_auto"],["#ffbf73","m3d_white_amber"],["#ffd9a0","m3d_white_warm"],["#fff1dc","m3d_white_neutral"],["#e8f0ff","m3d_white_cool"]].map(([i,s])=>m`<option value=${i} ?selected=${(e.glow_color??"")===i}>
-                ${this.t(s)}
-              </option>`)}
+        >${this.t("m3d_lamp_white")}<select ?disabled=${!t} @change=${i=>this.updateFurniture({glow_color:i.target.value||null})}>
+          ${[["","m3d_white_auto"],["#ffbf73","m3d_white_amber"],["#ffd9a0","m3d_white_warm"],["#fff1dc","m3d_white_neutral"],["#e8f0ff","m3d_white_cool"]].map(([i,s])=>m`<option value=${i} ?selected=${(e.glow_color??"")===i}>${this.t(s)}</option>`)}
           ${e.glow_color&&!["#ffbf73","#ffd9a0","#fff1dc","#e8f0ff"].includes(e.glow_color)?m`<option value=${e.glow_color} selected>${e.glow_color}</option>`:b}
         </select></label
       >
       ${e.model?m`<label class="m3d-field m3d-wide"
-              >${this.t("m3d_lit")}<select
-                ?disabled=${!t}
-                @change=${i=>this.updateFurniture({m3d_lit:i.target.value||null})}
-              >
+              >${this.t("m3d_lit")}<select ?disabled=${!t} @change=${i=>this.updateFurniture({m3d_lit:i.target.value||null})}>
                 ${["auto","top","bottom","ends","all"].map(i=>m`<option value=${i==="auto"?"":i} ?selected=${(e.m3d_lit??"auto")===i}>${this.t(`m3d_lit_${i}`)}</option>`)}
               </select></label
             >`:b}
       ${this.renderModelFields(e,!0)}
     </div>`}renderLaidFloor(e){let t=this.isAdmin,n=e.m3d_floor??null,i=l=>this.updateRoom({m3d_floor:{...n??Fn.tile60,...l}}),s=n?Object.entries(Fn).find(([,l])=>JSON.stringify(l)===JSON.stringify(n))?.[0]??"own":"";n?.image&&this.m3dModels===null&&this.loadModels();let o=(this.m3dModels??[]).filter(l=>/\.(png|jpe?g|webp)$/i.test(l.name)),a=(l,c,d,u=1)=>m`<label class="m3d-field"
-        >${l}<input
-          type="number"
-          min=${u}
-          step="1"
-          ?disabled=${!t}
-          .value=${String(Math.round(c*1e3)/10)}
-          @change=${p=>{let h=Number(p.target.value);Number.isFinite(h)&&h>=u&&d(h/100)}}
+        >${l}<input type="number" min=${u} step="1" ?disabled=${!t} .value=${String(Math.round(c*1e3)/10)} @change=${p=>{let h=Number(p.target.value);Number.isFinite(h)&&h>=u&&d(h/100)}}
       /></label>`;return m`<div class="m3d-form m3d-wide">
       <b class="m3d-wide">🧱 ${this.t("m3d_laid")}</b>
       <label class="m3d-field m3d-wide"
@@ -8353,161 +8254,86 @@ ${this.planLine?`plan: ${this.plan}
           ?disabled=${!t}
           @change=${l=>{let c=l.target.value;c?c!=="own"&&this.updateRoom({m3d_floor:{...Fn[c]}}):this.updateRoom({m3d_floor:null})}}
         >
-          <option value="" ?selected=${s===""}>
-            ${this.t("m3d_laid_none")}
-          </option>
+          <option value="" ?selected=${s===""}>${this.t("m3d_laid_none")}</option>
           ${Object.keys(Fn).map(l=>m`<option value=${l} ?selected=${s===l}>${this.t(`m3d_laid_${l}`)}</option>`)}
           ${s==="own"?m`<option value="own" selected>${this.t("m3d_laid_own")}</option>`:b}
         </select></label
       >
       ${n?m`<label class="m3d-field m3d-wide"
-                >${this.t("m3d_laid_pattern")}<select
-                  ?disabled=${!t}
-                  @change=${l=>i({pattern:l.target.value,angle:null})}
-                >
+                >${this.t("m3d_laid_pattern")}<select ?disabled=${!t} @change=${l=>i({pattern:l.target.value,angle:null})}>
                   ${ko.map(l=>m`<option value=${l} ?selected=${l===n.pattern}>${this.t(`m3d_pattern_${l}`)}</option>`)}
                 </select></label
               >
               ${a(this.t("m3d_laid_w"),n.tile_w,l=>i({tile_w:l,tile_l:Math.max(l,n.tile_l)}))}
               ${a(this.t("m3d_laid_l"),n.tile_l,l=>i({tile_l:Math.max(l,n.tile_w)}))}
               <label class="m3d-field"
-                >${this.t("m3d_laid_joint")}<input
-                  type="number"
-                  min="0"
-                  max="20"
-                  step="0.5"
-                  ?disabled=${!t}
-                  .value=${String(Math.round((n.joint??.003)*1e4)/10)}
-                  @change=${l=>i({joint:Math.max(0,Number(l.target.value)||0)/1e3})}
+                >${this.t("m3d_laid_joint")}<input type="number" min="0" max="20" step="0.5" ?disabled=${!t} .value=${String(Math.round((n.joint??.003)*1e4)/10)} @change=${l=>i({joint:Math.max(0,Number(l.target.value)||0)/1e3})}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_laid_joint_color")}<input
-                  type="color"
-                  ?disabled=${!t}
-                  .value=${n.joint_color??"#9a948c"}
-                  @change=${l=>i({joint_color:l.target.value})}
+                >${this.t("m3d_laid_joint_color")}<input type="color" ?disabled=${!t} .value=${n.joint_color??"#9a948c"} @change=${l=>i({joint_color:l.target.value})}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_laid_color")}<input
-                  type="color"
-                  ?disabled=${!t}
-                  .value=${n.color??"#d9d4cc"}
-                  @change=${l=>i({color:l.target.value})}
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!t} .value=${n.color??"#d9d4cc"} @change=${l=>i({color:l.target.value})}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_laid_angle")}<input
-                  type="number"
-                  step="15"
-                  ?disabled=${!t}
-                  .value=${String(n.angle??(n.pattern==="diagonal"||n.pattern==="herringbone"?45:0))}
-                  @change=${l=>i({angle:Number(l.target.value)||0})}
+                >${this.t("m3d_laid_angle")}<input type="number" step="15" ?disabled=${!t} .value=${String(n.angle??(n.pattern==="diagonal"||n.pattern==="herringbone"?45:0))} @change=${l=>i({angle:Number(l.target.value)||0})}
               /></label>
               <label class="m3d-field m3d-wide"
-                >${this.t("m3d_laid_vary")} ·
-                ${Math.round((n.vary??.06)*100)} %<input
-                  type="range"
-                  min="0"
-                  max="30"
-                  step="1"
-                  ?disabled=${!t}
-                  .value=${String(Math.round((n.vary??.06)*100))}
-                  @change=${l=>i({vary:Number(l.target.value)/100})}
+                >${this.t("m3d_laid_vary")} · ${Math.round((n.vary??.06)*100)} %<input type="range" min="0" max="30" step="1" ?disabled=${!t} .value=${String(Math.round((n.vary??.06)*100))} @change=${l=>i({vary:Number(l.target.value)/100})}
               /></label>
-              <label
-                class="m3d-btn m3d-wide"
-                style="text-align:center;cursor:pointer"
-                >🖼 ${this.t("m3d_laid_upload")}<input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  hidden
-                  ?disabled=${!t}
-                  @change=${l=>{let c=l.target.files?.[0];c&&this.uploadFloorImage(c)}}
+              <label class="m3d-btn m3d-wide" style="text-align:center;cursor:pointer"
+                >🖼 ${this.t("m3d_laid_upload")}<input type="file" accept="image/png,image/jpeg,image/webp" hidden ?disabled=${!t} @change=${l=>{let c=l.target.files?.[0];c&&this.uploadFloorImage(c)}}
               /></label>
               ${this.m3dFloorMsg?m`<p class="m3d-sub m3d-wide">${this.m3dFloorMsg}</p>`:b}
               <label class="m3d-field m3d-wide"
-                >${this.t("m3d_laid_image")}<select
-                  ?disabled=${!t}
-                  @focus=${()=>this.m3dModels===null&&void this.loadModels()}
-                  @change=${l=>i({image:l.target.value||null})}
-                >
-                  <option value="" ?selected=${!n.image}>
-                    ${this.t("m3d_laid_no_image")}
-                  </option>
+                >${this.t("m3d_laid_image")}<select ?disabled=${!t} @focus=${()=>this.m3dModels===null&&void this.loadModels()} @change=${l=>i({image:l.target.value||null})}>
+                  <option value="" ?selected=${!n.image}>${this.t("m3d_laid_no_image")}</option>
                   ${o.map(l=>m`<option value=${l.url} ?selected=${!!n.image&&n.image.split("?")[0]===l.url}>${l.name}</option>`)}
                   ${n.image&&!o.some(l=>n.image.split("?")[0]===l.url)?m`<option value=${n.image} selected>${n.image.split("/").pop()?.split("?")[0]}</option>`:b}
                 </select></label
               >
               <p class="m3d-sub m3d-wide">${this.t("m3d_laid_hint")}</p>`:b}
     </div>`}m3dFloorMsg="";renderWallFinish(e){let t=this.isAdmin,n=e.m3d_walls??{},i=c=>this.updateRoom({m3d_walls:{...n,...c}}),s=(c,d,u)=>m`<label class="m3d-field"
-        >${this.t(c)}<input
-          type="number"
-          min="0"
-          max="400"
-          step="1"
-          ?disabled=${!t}
-          .value=${d?String(Math.round(d*100)):""}
-          placeholder="0"
-          @change=${p=>u(Math.max(0,Number(p.target.value)||0)/100)}
+        >${this.t(c)}<input type="number" min="0" max="400" step="1" ?disabled=${!t} .value=${d?String(Math.round(d*100)):""} placeholder="0" @change=${p=>u(Math.max(0,Number(p.target.value)||0)/100)}
       /></label>`,o=n.tile??null,a=o?Object.entries(ai).find(([,c])=>JSON.stringify(c)===JSON.stringify(o))?.[0]??"own":"",l=c=>i({tile:{...o??ai.metro,...c}});return m`<div class="m3d-form m3d-wide">
       <b class="m3d-wide">🧱 ${this.t("m3d_walls_section")}</b>
       ${s("m3d_plinth_h",n.plinth_h,c=>i({plinth_h:c||null}))}
       <label class="m3d-field"
-        >${this.t("m3d_plinth_color")}<input
-          type="color"
-          ?disabled=${!t}
-          .value=${n.plinth_color??"#f4f2ee"}
-          @change=${c=>i({plinth_color:c.target.value})}
+        >${this.t("m3d_plinth_color")}<input type="color" ?disabled=${!t} .value=${n.plinth_color??"#f4f2ee"} @change=${c=>i({plinth_color:c.target.value})}
       /></label>
       <label class="m3d-field m3d-wide"
         >${this.t("m3d_wall_tiles")}<select
           ?disabled=${!t}
           @change=${c=>{let d=c.target.value;d?d!=="own"&&i({tile:{...ai[d]},tile_h:n.tile_h??1.2}):i({tile:null,tile_h:null,tile_from:null})}}
         >
-          <option value="" ?selected=${a===""}>
-            ${this.t("m3d_laid_none")}
-          </option>
+          <option value="" ?selected=${a===""}>${this.t("m3d_laid_none")}</option>
           ${Object.keys(ai).map(c=>m`<option value=${c} ?selected=${a===c}>${this.t(`m3d_wtile_${c}`)}</option>`)}
           ${a==="own"?m`<option value="own" selected>${this.t("m3d_laid_own")}</option>`:b}
         </select></label
       >
-      ${o?m`${s("m3d_tile_from",n.tile_from,c=>i({tile_from:c||null}))}
-              ${s("m3d_tile_h",n.tile_h,c=>i({tile_h:c||null}))}
+      ${o?m`${s("m3d_tile_from",n.tile_from,c=>i({tile_from:c||null}))} ${s("m3d_tile_h",n.tile_h,c=>i({tile_h:c||null}))}
               <label class="m3d-field"
-                >${this.t("m3d_laid_pattern")}<select
-                  ?disabled=${!t}
-                  @change=${c=>l({pattern:c.target.value})}
-                >
+                >${this.t("m3d_laid_pattern")}<select ?disabled=${!t} @change=${c=>l({pattern:c.target.value})}>
                   ${ko.map(c=>m`<option value=${c} ?selected=${c===o.pattern}>${this.t(`m3d_pattern_${c}`)}</option>`)}
                 </select></label
               >
-              ${s("m3d_laid_w",o.tile_w,c=>c&&l({tile_w:c,tile_l:Math.max(c,o.tile_l)}))}
-              ${s("m3d_laid_l",o.tile_l,c=>c&&l({tile_l:Math.max(c,o.tile_w)}))}
+              ${s("m3d_laid_w",o.tile_w,c=>c&&l({tile_w:c,tile_l:Math.max(c,o.tile_l)}))} ${s("m3d_laid_l",o.tile_l,c=>c&&l({tile_l:Math.max(c,o.tile_w)}))}
               <label class="m3d-field"
-                >${this.t("m3d_laid_color")}<input
-                  type="color"
-                  ?disabled=${!t}
-                  .value=${o.color??"#f2efe9"}
-                  @change=${c=>l({color:c.target.value})}
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!t} .value=${o.color??"#f2efe9"} @change=${c=>l({color:c.target.value})}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_laid_joint_color")}<input
-                  type="color"
-                  ?disabled=${!t}
-                  .value=${o.joint_color??"#cfcac2"}
-                  @change=${c=>l({joint_color:c.target.value})}
+                >${this.t("m3d_laid_joint_color")}<input type="color" ?disabled=${!t} .value=${o.joint_color??"#cfcac2"} @change=${c=>l({joint_color:c.target.value})}
               /></label>
               <div class="m3d-wide">
                 <small>${this.t("m3d_tile_edges")}</small>
-                ${e.points.map((c,d)=>m`<label
-                      class="m3d-check"
-                      style="display:inline-flex;margin-right:8px"
-                      ><input
-                        type="checkbox"
-                        ?disabled=${!t}
-                        .checked=${!n.tile_edges||n.tile_edges.includes(d)}
-                        @change=${u=>{let p=e.points.map((f,g)=>g),h=new Set(n.tile_edges??p);u.target.checked?h.add(d):h.delete(d),i({tile_edges:h.size===p.length?null:[...h].sort((f,g)=>f-g)})}}
-                      />${this.t("m3d_wall_n",{n:d+1})}</label
-                    >`)}
+                ${e.points.map((c,d)=>m`<label class="m3d-check" style="display:inline-flex;margin-right:8px"
+                    ><input
+                      type="checkbox"
+                      ?disabled=${!t}
+                      .checked=${!n.tile_edges||n.tile_edges.includes(d)}
+                      @change=${u=>{let p=e.points.map((f,g)=>g),h=new Set(n.tile_edges??p);u.target.checked?h.add(d):h.delete(d),i({tile_edges:h.size===p.length?null:[...h].sort((f,g)=>f-g)})}}
+                    />${this.t("m3d_wall_n",{n:d+1})}</label
+                  >`)}
               </div>`:b}
     </div>`}async uploadFloorImage(e){if(!this.hass?.fetchWithAuth)return;let t=this._roomId;this.m3dFloorMsg=`\u23F3 ${e.name}`,this.requestUpdate();try{let n=await this.hass.fetchWithAuth(`/api/maison3d/models?name=${encodeURIComponent(e.name)}`,{method:"POST",body:e}),i=await n.json();if(!n.ok)throw new Error(i?.message??n.statusText);this.m3dFloorMsg=`\u2705 ${i.name}`,this.m3dModels=null,this.loadModels();let s=this.floor?.rooms.find(o=>o.id===t);s&&this._roomId===t&&this.updateRoom({m3d_floor:{...s.m3d_floor??Fn.tile60,image:i.url,color:"#ffffff"}})}catch(n){this.m3dFloorMsg=`\u26A0 ${n.message}`}this.requestUpdate()}renderModelFields(e,t=!1){let n=this.isAdmin;this.m3dModels===null&&this.loadModels();let i=(this.m3dModels??[]).filter(s=>s.name.toLowerCase().endsWith(".glb"));return m`<div class="m3d-form">
       <label class="m3d-btn m3d-wide" style="text-align:center;cursor:pointer"
@@ -8545,46 +8371,32 @@ ${this.planLine?`plan: ${this.plan}
         📐 ${this.t("m3d_model_size")}
       </button>
       ${t?m`<p class="m3d-sub m3d-wide">${this.t("m3d_lamp_model_hint")}</p>`:b}
-      ${!t&&e.model?m`<button
-              class="m3d-btn m3d-wide"
-              ?disabled=${!n}
-              @click=${()=>this.updateFurniture({type:"lamp_ceiling"})}
-            >
-              💡 ${this.t("m3d_make_lamp")}
-            </button>`:b}
+      ${!t&&e.model?m`<button class="m3d-btn m3d-wide" ?disabled=${!n} @click=${()=>this.updateFurniture({type:"lamp_ceiling"})}>💡 ${this.t("m3d_make_lamp")}</button>`:b}
       ${t?b:m`<label class="m3d-field"
                 >${this.t("m3d_part_motion")}<select
                   ?disabled=${!n}
                   @change=${s=>{let o=s.target.value;this.updateFurniture({m3d_part:o?{...e.m3d_part??{},motion:o}:null})}}
                 >
-                  <option value="" ?selected=${!e.m3d_part}>
-                    ${this.t("m3d_part_none")}
-                  </option>
+                  <option value="" ?selected=${!e.m3d_part}>${this.t("m3d_part_none")}</option>
                   ${["left","right","down","up","drawer"].map(s=>m`<option value=${s} ?selected=${e.m3d_part?.motion===s}>${this.t(`m3d_part_${s}`)}</option>`)}
                 </select></label
               >
               ${e.m3d_part?m`<label class="m3d-field"
-                        >${this.t("m3d_part_entity")}<input
-                          list="m3d-part-ids"
-                          ?disabled=${!n}
-                          placeholder="binary_sensor.four_porte"
-                          .value=${e.m3d_part.entity??""}
-                          @change=${s=>this.updateFurniture({m3d_part:{...e.m3d_part,entity:s.target.value.trim()||null}})}
-                        /><datalist id="m3d-part-ids">
-                          ${Object.keys(this.hass?.states??{}).filter(s=>/^(binary_sensor|switch|cover|input_boolean)\./.test(s)).map(s=>m`<option value=${s}></option>`)}
-                        </datalist></label
-                      >
-                      <p class="m3d-sub m3d-wide">
-                        ${this.t("m3d_part_hint")}
-                      </p>`:b}`}
+                      >${this.t("m3d_part_entity")}<input
+                        list="m3d-part-ids"
+                        ?disabled=${!n}
+                        placeholder="binary_sensor.four_porte"
+                        .value=${e.m3d_part.entity??""}
+                        @change=${s=>this.updateFurniture({m3d_part:{...e.m3d_part,entity:s.target.value.trim()||null}})}
+                      /><datalist id="m3d-part-ids">${Object.keys(this.hass?.states??{}).filter(s=>/^(binary_sensor|switch|cover|input_boolean)\./.test(s)).map(s=>m`<option value=${s}></option>`)}</datalist></label
+                    >
+                    <p class="m3d-sub m3d-wide">${this.t("m3d_part_hint")}</p>`:b}`}
       <label class="m3d-field m3d-wide" ?hidden=${t}
         >${this.t("m3d_model_colour")}<select
           ?disabled=${!n}
           @change=${s=>{let o=s.target.value;this.updateFurniture({m3d_colour:o||null})}}
         >
-          ${["","fabric","wood","white","metal","dark"].map(s=>m`<option value=${s} ?selected=${(e.m3d_colour??"")===s}>
-                ${this.t(`m3d_model_colour_${s||"own"}`)}
-              </option>`)}
+          ${["","fabric","wood","white","metal","dark"].map(s=>m`<option value=${s} ?selected=${(e.m3d_colour??"")===s}>${this.t(`m3d_model_colour_${s||"own"}`)}</option>`)}
         </select></label
       >
       <p class="m3d-sub m3d-wide">${this.t("m3d_model_hint")}</p>
@@ -8667,12 +8479,7 @@ ${this.planLine?`plan: ${this.plan}
             ?disabled=${!t}
             @change=${o=>{let a=o.target.value;this.setSettings({m3d_outer_walls:a==="glass"?null:a})}}
           >
-            ${["glass","house","solid"].map(o=>m`<option
-                  value=${o}
-                  ?selected=${(e.m3d_outer_walls??"glass")===o}
-                >
-                  ${this.t(`m3d_outer_walls_${o}`)}
-                </option>`)}
+            ${["glass","house","solid"].map(o=>m`<option value=${o} ?selected=${(e.m3d_outer_walls??"glass")===o}>${this.t(`m3d_outer_walls_${o}`)}</option>`)}
           </select></label
         >
         ${s("m3d_below_opacity",e.below_opacity??.22,.05,o=>this.setSettings({below_opacity:o}))}
@@ -8701,9 +8508,7 @@ ${this.planLine?`plan: ${this.plan}
         >
         ${this.num(this.t("m3d_director_back"),e.m3d_director_back??30,o=>this.setSettings({m3d_director_back:Math.max(10,Math.min(600,o))}),5,10)}
         <b class="m3d-wide">🚗 ${this.t("m3d_car_actions")}</b>
-        <datalist id="m3d-car-ids">
-          ${Object.keys(this.hass?.states??{}).filter(o=>/^(cover|lock|light|switch|scene|script|button|input_boolean|alarm_control_panel)\./.test(o)).map(o=>m`<option value=${o}></option>`)}
-        </datalist>
+        <datalist id="m3d-car-ids">${Object.keys(this.hass?.states??{}).filter(o=>/^(cover|lock|light|switch|scene|script|button|input_boolean|alarm_control_panel)\./.test(o)).map(o=>m`<option value=${o}></option>`)}</datalist>
         <label class="m3d-field m3d-wide"
           ><input
             list="m3d-car-ids"

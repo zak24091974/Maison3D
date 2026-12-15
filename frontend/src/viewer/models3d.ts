@@ -2,18 +2,7 @@
 // furniture. A model is loaded once per URL and turned into plain coloured triangles, so it is drawn, faded, picked
 // and themed like every other piece of furniture. Until it is there a light placeholder box stands in its place.
 
-import {
-  Box3,
-  Color,
-  DoubleSide,
-  Mesh,
-  SRGBColorSpace,
-  Vector3,
-  type BufferGeometry,
-  type Material,
-  type Object3D,
-  type Texture,
-} from "three";
+import { Box3, Color, DoubleSide, Mesh, SRGBColorSpace, Vector3, type BufferGeometry, type Material, type Object3D, type Texture } from "three";
 
 /** A model's triangles in its own metres: x and z centred, y from 0 up, front at +z (glTF's own axes). */
 export interface ModelData {
@@ -34,29 +23,30 @@ export interface ModelData {
   screen: Uint8Array;
   /** Per triangle: 1 where it is a pane (a material named glass, verre, vitrage, translucent … or see-through). */
   pane?: Uint8Array;
+  /** Per triangle: 1 where it is hardware – a handle, a hinge, a lock, metal (keeps its own colour on a tinted leaf). */
+  metal?: Uint8Array;
 }
 
 /** Material names that mean a pane of glass. */
-const PANE =
-  /glass|verre|vitr|translucent|transparent|depoli|dépoli|frosted|pane|carreau/i;
+const PANE = /glass|verre|vitr|translucent|transparent|depoli|dépoli|frosted|pane|carreau/i;
+
+/** Names that mean hardware: handles, hinges, locks, metal. */
+const METAL = /metal|métal|chrome|inox|steel|acier|alu|brass|laiton|handle|poign|hinge|charni|gond|paumelle|serrure|lock|cylind|knob|bouton/i;
 
 /** Names that mean a display or a pilot light, lit while the appliance runs. */
-const SCREEN =
-  /ecran|écran|display|afficheur|voyant|led|hublot|screen|indicator|temoin|témoin/i;
+const SCREEN = /ecran|écran|display|afficheur|voyant|led|hublot|screen|indicator|temoin|témoin/i;
 
 /** Maison 3D: which own models run now (furniture id → running), set by the view from Home Assistant. */
 export const runningItems = new Map<string, boolean>();
 
 /** Names that mean a moving part of a model. */
-const MOVING =
-  /door|porte|tiroir|drawer|lid|couvercle|abattant|flap|vantail|hatch/i;
+const MOVING = /door|porte|tiroir|drawer|lid|couvercle|abattant|flap|vantail|hatch/i;
 
 /** Maison 3D: which models' moving parts stand open (furniture id → open), set by the view from Home Assistant. */
 export const openParts = new Map<string, boolean>();
 
 /** Material names that mean the part that lights up. */
-const GLOWING =
-  /light|lamp|lumi|glass|verre|vitre|abat|shade|bulb|ampoule|emiss|led|diffus|opal|globe|tissu/i;
+const GLOWING = /light|lamp|lumi|glass|verre|vitre|abat|shade|bulb|ampoule|emiss|led|diffus|opal|globe|tissu/i;
 
 /** At most this many triangles are kept (a heavy model is thinned evenly beyond it). */
 const MAX_TRIS = 120_000;
@@ -77,49 +67,30 @@ export function onModelReady(fn: () => void): () => void {
 export function modelData(url: string | null | undefined): ModelData | null {
   if (!url) return null;
   const v = cache.get(url);
-  if (
-    v === undefined ||
-    (v === "failed" && Date.now() - (failures.get(url)?.at ?? 0) > 20_000)
-  )
-    void loadModel(url);
+  if (v === undefined || (v === "failed" && Date.now() - (failures.get(url)?.at ?? 0) > 20_000)) void loadModel(url);
   return typeof v === "object" ? v : null;
 }
 
 /** Why a model could not be loaded (null when it did or is still loading). */
 export function modelError(url: string | null | undefined): string | null {
-  return url && cache.get(url) === "failed"
-    ? (failures.get(url)?.why ?? "?")
-    : null;
+  return url && cache.get(url) === "failed" ? (failures.get(url)?.why ?? "?") : null;
 }
 
 /** Loads a model now (again, even after a failure) and tells whether it worked, with the reason when not. */
-export async function checkModel(
-  url: string,
-): Promise<{
-  ok: boolean;
-  why?: string;
-  tris?: number;
-  size?: [number, number, number];
-}> {
+export async function checkModel(url: string): Promise<{ ok: boolean; why?: string; tris?: number; size?: [number, number, number] }> {
   if (cache.get(url) === "failed") cache.delete(url);
   const m = await loadModel(url);
-  return m
-    ? { ok: true, tris: m.tris, size: [m.size[0], m.size[2], m.size[1]] }
-    : { ok: false, why: failures.get(url)?.why ?? "?" };
+  return m ? { ok: true, tris: m.tris, size: [m.size[0], m.size[2], m.size[1]] } : { ok: false, why: failures.get(url)?.why ?? "?" };
 }
 
-export function modelState(
-  url: string | null | undefined,
-): "none" | "loading" | "ready" | "failed" {
+export function modelState(url: string | null | undefined): "none" | "loading" | "ready" | "failed" {
   if (!url) return "none";
   const v = cache.get(url);
   return v === undefined ? "none" : typeof v === "object" ? "ready" : v;
 }
 
 /** The model's own size (width, depth, height in metres), loading it if needed. */
-export async function modelSize(
-  url: string,
-): Promise<[number, number, number] | null> {
+export async function modelSize(url: string): Promise<[number, number, number] | null> {
   const m = await loadModel(url);
   return m ? [m.size[0], m.size[2], m.size[1]] : null;
 }
@@ -127,8 +98,7 @@ export async function modelSize(
 function loadModel(url: string): Promise<ModelData | null> {
   const v = cache.get(url);
   if (typeof v === "object") return Promise.resolve(v);
-  if (v === "failed" && Date.now() - (failures.get(url)?.at ?? 0) < 20_000)
-    return Promise.resolve(null);
+  if (v === "failed" && Date.now() - (failures.get(url)?.at ?? 0) < 20_000) return Promise.resolve(null);
   const running = waiting.get(url);
   if (running) return running;
   cache.set(url, "loading");
@@ -143,10 +113,7 @@ function loadModel(url: string): Promise<ModelData | null> {
     .catch((err: unknown) => {
       console.warn("[Maison 3D] model could not be loaded:", url, err);
       cache.set(url, "failed");
-      failures.set(url, {
-        at: Date.now(),
-        why: err instanceof Error ? err.message : String(err),
-      });
+      failures.set(url, { at: Date.now(), why: err instanceof Error ? err.message : String(err) });
       return null;
     })
     .finally(() => {
@@ -177,23 +144,14 @@ function textureColour(map: Texture | null | undefined): Color | null {
       b += px[i + 2];
     }
     const n = px.length / 4;
-    return new Color().setRGB(
-      r / n / 255,
-      g / n / 255,
-      b / n / 255,
-      SRGBColorSpace,
-    );
+    return new Color().setRGB(r / n / 255, g / n / 255, b / n / 255, SRGBColorSpace);
   } catch {
     return null;
   }
 }
 
-function materialColour(
-  m: Material | Material[] | undefined,
-  group = 0,
-): Color {
-  const mat = (Array.isArray(m) ? (m[group] ?? m[0]) : m) as
-    (Material & { color?: Color; map?: Texture | null }) | undefined;
+function materialColour(m: Material | Material[] | undefined, group = 0): Color {
+  const mat = (Array.isArray(m) ? m[group] ?? m[0] : m) as (Material & { color?: Color; map?: Texture | null }) | undefined;
   const base = mat?.color ? mat.color.clone() : new Color(0xcccccc);
   const tex = textureColour(mat?.map);
   return tex ? base.multiply(tex) : base;
@@ -208,6 +166,7 @@ function flatten(root: Object3D): ModelData {
   const mov: number[] = [];
   const scr: number[] = [];
   const pan: number[] = [];
+  const met: number[] = [];
   const v = new Vector3();
   root.traverse((o) => {
     const mesh = o as Mesh;
@@ -217,35 +176,25 @@ function flatten(root: Object3D): ModelData {
     if (!p) return;
     const vc = g.getAttribute("color");
     const index = g.getIndex();
-    const groups = g.groups.length
-      ? g.groups
-      : [{ start: 0, count: index ? index.count : p.count, materialIndex: 0 }];
+    const groups = g.groups.length ? g.groups : [{ start: 0, count: index ? index.count : p.count, materialIndex: 0 }];
     // a mirrored node (negative scale) turns its triangles inside out
     const flipped = mesh.matrixWorld.determinant() < 0;
     for (const grp of groups) {
       const mc = materialColour(mesh.material, grp.materialIndex ?? 0);
       const raw = mesh.material as Material | Material[];
-      const mat = Array.isArray(raw)
-        ? (raw[grp.materialIndex ?? 0] ?? raw[0])
-        : raw;
+      const mat = Array.isArray(raw) ? (raw[grp.materialIndex ?? 0] ?? raw[0]) : raw;
       // SketchUp exports double-sided faces, many of them facing inwards: drawn one-sided they vanish (a sofa's
       // chaise without its seat) – such faces get their back as well
       const both = mat?.side === DoubleSide;
       let moving = MOVING.test(mat?.name ?? "");
-      for (let o: Object3D | null = mesh; o && !moving; o = o.parent)
-        moving = MOVING.test(o.name ?? "");
+      for (let o: Object3D | null = mesh; o && !moving; o = o.parent) moving = MOVING.test(o.name ?? "");
       let shows = SCREEN.test(mat?.name ?? "");
-      for (let o: Object3D | null = mesh; o && !shows; o = o.parent)
-        shows = SCREEN.test(o.name ?? "");
+      for (let o: Object3D | null = mesh; o && !shows; o = o.parent) shows = SCREEN.test(o.name ?? "");
       const em = mat as (Material & { emissive?: Color }) | undefined;
-      const pane =
-        !!mat &&
-        (PANE.test(mat.name ?? "") || (mat.transparent && mat.opacity < 0.9));
-      const glowing =
-        !!mat &&
-        (GLOWING.test(mat.name ?? "") ||
-          (!!em?.emissive &&
-            em.emissive.r + em.emissive.g + em.emissive.b > 0.3));
+      const pane = !!mat && (PANE.test(mat.name ?? "") || (mat.transparent && mat.opacity < 0.9));
+      let metal = METAL.test(mat?.name ?? "");
+      for (let o: Object3D | null = mesh; o && !metal; o = o.parent) metal = METAL.test(o.name ?? "");
+      const glowing = !!mat && (GLOWING.test(mat.name ?? "") || (!!em?.emissive && em.emissive.r + em.emissive.g + em.emissive.b > 0.3));
       for (let k = grp.start; k + 2 < grp.start + grp.count; k += 3) {
         const tri: number[] = [];
         const tc: number[] = [];
@@ -253,8 +202,7 @@ function flatten(root: Object3D): ModelData {
           const i = index ? index.getX(k + j) : k + j;
           v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
           tri.push(v.x, v.y, v.z);
-          if (vc)
-            tc.push(mc.r * vc.getX(i), mc.g * vc.getY(i), mc.b * vc.getZ(i));
+          if (vc) tc.push(mc.r * vc.getX(i), mc.g * vc.getY(i), mc.b * vc.getZ(i));
           else tc.push(mc.r, mc.g, mc.b);
         }
         const order = flipped ? [0, 2, 1] : [0, 1, 2];
@@ -266,6 +214,7 @@ function flatten(root: Object3D): ModelData {
         mov.push(moving ? 1 : 0);
         scr.push(shows ? 1 : 0);
         pan.push(pane ? 1 : 0);
+        met.push(metal ? 1 : 0);
         if (both) {
           for (const j of [order[0], order[2], order[1]]) {
             pos.push(tri[j * 3], tri[j * 3 + 1], tri[j * 3 + 2]);
@@ -275,6 +224,7 @@ function flatten(root: Object3D): ModelData {
           mov.push(moving ? 1 : 0);
           scr.push(shows ? 1 : 0);
           pan.push(pane ? 1 : 0);
+          met.push(metal ? 1 : 0);
         }
       }
     }
@@ -287,6 +237,7 @@ function flatten(root: Object3D): ModelData {
   let M = mov;
   let S = scr;
   let W = pan;
+  let X = met;
   if (tris > MAX_TRIS) {
     const step = tris / MAX_TRIS;
     P = [];
@@ -295,6 +246,7 @@ function flatten(root: Object3D): ModelData {
     M = [];
     S = [];
     W = [];
+    X = [];
     for (let t = 0; t < MAX_TRIS; t++) {
       const k = Math.floor(t * step);
       const i = k * 9;
@@ -304,23 +256,18 @@ function flatten(root: Object3D): ModelData {
       M.push(mov[k]);
       S.push(scr[k]);
       W.push(pan[k]);
+      X.push(met[k]);
     }
     tris = MAX_TRIS;
   }
   // no part named like a light: the brightest quarter of the model lights up
   if (!G.some((g) => g)) {
-    const lums = Array.from(
-      { length: tris },
-      (_, t) =>
-        0.2126 * Cc[t * 9] + 0.7152 * Cc[t * 9 + 1] + 0.0722 * Cc[t * 9 + 2],
-    );
-    const cut =
-      [...lums].sort((a, b) => a - b)[Math.floor(lums.length * 0.75)] ?? 1;
+    const lums = Array.from({ length: tris }, (_, t) => 0.2126 * Cc[t * 9] + 0.7152 * Cc[t * 9 + 1] + 0.0722 * Cc[t * 9 + 2]);
+    const cut = [...lums].sort((a, b) => a - b)[Math.floor(lums.length * 0.75)] ?? 1;
     G = lums.map((l) => (l >= cut ? 1 : 0));
   }
   const box = new Box3();
-  for (let i = 0; i < P.length; i += 3)
-    box.expandByPoint(v.set(P[i], P[i + 1], P[i + 2]));
+  for (let i = 0; i < P.length; i += 3) box.expandByPoint(v.set(P[i], P[i + 1], P[i + 2]));
   const cx = (box.min.x + box.max.x) / 2;
   const cz = (box.min.z + box.max.z) / 2;
   const out = new Float32Array(P.length);
@@ -329,24 +276,9 @@ function flatten(root: Object3D): ModelData {
     out[i + 1] = P[i + 1] - box.min.y;
     out[i + 2] = P[i + 2] - cz;
   }
-  const size: [number, number, number] = [
-    box.max.x - box.min.x || 0.01,
-    box.max.y - box.min.y || 0.01,
-    box.max.z - box.min.z || 0.01,
-  ];
+  const size: [number, number, number] = [box.max.x - box.min.x || 0.01, box.max.y - box.min.y || 0.01, box.max.z - box.min.z || 0.01];
   let lum = 0;
-  for (let i = 0; i < Cc.length; i += 3)
-    lum += 0.2126 * Cc[i] + 0.7152 * Cc[i + 1] + 0.0722 * Cc[i + 2];
+  for (let i = 0; i < Cc.length; i += 3) lum += 0.2126 * Cc[i] + 0.7152 * Cc[i + 1] + 0.0722 * Cc[i + 2];
   lum = Cc.length ? lum / (Cc.length / 3) : 0.5;
-  return {
-    p: out,
-    c: new Float32Array(Cc),
-    size,
-    tris,
-    lum,
-    glow: Uint8Array.from(G),
-    part: Uint8Array.from(M),
-    screen: Uint8Array.from(S),
-    pane: Uint8Array.from(W),
-  };
+  return { p: out, c: new Float32Array(Cc), size, tris, lum, glow: Uint8Array.from(G), part: Uint8Array.from(M), screen: Uint8Array.from(S), pane: Uint8Array.from(W), metal: Uint8Array.from(X) };
 }

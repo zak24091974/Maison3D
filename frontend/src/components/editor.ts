@@ -2,18 +2,8 @@
 
 // the texts only the editor needs come with its bundle (added to the translations on load)
 import { printPlan } from "../m3d-print.ts";
-import {
-  freeSpaces,
-  insidePoint,
-  roomInWalls,
-  toWallsFirst,
-} from "../m3d-wallrooms.ts";
-import {
-  FLOOR_PRESETS,
-  hasShell,
-  shellFloor,
-  WALL_TILE_PRESETS,
-} from "../m3d-floors.ts";
+import { FLOOR_PRESETS, hasShell, shellFloor, WALL_TILE_PRESETS } from "../m3d-floors.ts";
+import { freeSpaces, insidePoint, roomInWalls, toWallsFirst } from "../m3d-wallrooms.ts";
 import { batterySensorOf, detectorsOf } from "../m3d-cameras.ts";
 import "../i18n-editor.ts";
 import { SIGN_DEFAULT } from "../neon-sign.ts";
@@ -5790,32 +5780,15 @@ export class Fp3dEditor extends LitElement {
   private renderShellChoices(close: () => void) {
     // rooms or walls drawn one by one: either gives an outline to start from
     const floors = this._doc.floors.filter((f) => hasShell(f));
-    if (!floors.length)
-      return html`<div class="m3d-shell">
-        <small>${this.t("m3d_shell_from")}</small
-        ><small>${this.t("m3d_shell_empty")}</small>
-      </div>`;
+    if (!floors.length) return html`<div class="m3d-shell"><small>${this.t("m3d_shell_from")}</small><small>${this.t("m3d_shell_empty")}</small></div>`;
     return html`<div class="m3d-shell">
       <small>${this.t("m3d_shell_from")}</small>
       ${floors.map(
-        (f) =>
-          html`<div class="m3d-shell-row">
-            <span>${f.name}</span>
-            <button
-              class="m3d-chip"
-              title=${this.t("m3d_shell_below_hint")}
-              @click=${() => (close(), this.addShellFloor(f.id, true))}
-            >
-              ⬇ ${this.t("m3d_shell_below")}
-            </button>
-            <button
-              class="m3d-chip"
-              title=${this.t("m3d_shell_above_hint")}
-              @click=${() => (close(), this.addShellFloor(f.id, false))}
-            >
-              ⬆ ${this.t("m3d_shell_above")}
-            </button>
-          </div>`,
+        (f) => html`<div class="m3d-shell-row">
+          <span>${f.name}</span>
+          <button class="m3d-chip" title=${this.t("m3d_shell_below_hint")} @click=${() => (close(), this.addShellFloor(f.id, true))}>⬇ ${this.t("m3d_shell_below")}</button>
+          <button class="m3d-chip" title=${this.t("m3d_shell_above_hint")} @click=${() => (close(), this.addShellFloor(f.id, false))}>⬆ ${this.t("m3d_shell_above")}</button>
+        </div>`,
       )}
     </div>`;
   }
@@ -5824,10 +5797,7 @@ export class Fp3dEditor extends LitElement {
   private addShellFloor(sourceId: string, below: boolean): void {
     const floors = this._doc.floors;
     const lowest = Math.min(...floors.map((f) => f.elevation));
-    const name =
-      below && lowest >= 0
-        ? this.t("m3d_basement")
-        : this.t("new_floor", { n: floors.length });
+    const name = below && lowest >= 0 ? this.t("m3d_basement") : this.t("new_floor", { n: floors.length });
     const id = uid("floor");
     const floor = shellFloor(this._doc, sourceId, below, id, uid("room"), name);
     if (!floor) {
@@ -9928,9 +9898,7 @@ export class Fp3dEditor extends LitElement {
                             aria-expanded=${this._floorMenu}
                             @click=${() => (this._floorMenu = !this._floorMenu)}
                           >
-                            ${this.t("add_floor")}<span class="m3d-menu-more"
-                              >${this._floorMenu ? "▾" : "▸"}</span
-                            >
+                            ${this.t("add_floor")}<span class="m3d-menu-more">${this._floorMenu ? "▾" : "▸"}</span>
                           </button>
                           ${
                             this._floorMenu
@@ -10441,37 +10409,37 @@ export class Fp3dEditor extends LitElement {
                   : topic === "maison"
                     ? this.renderMaisonSettings()
                     : topic === "styles"
-                      ? this.renderStyleSettings()
-                      : topic === "backdrop"
-                        ? this.renderBackdrop()
-                        : topic === "surroundings"
-                          ? this.renderSurroundings()
-                          : topic === "terrain"
-                            ? this.renderTerrain()
-                            : topic === "backup"
-                              ? this.renderBackup()
-                              : topic === "diagnostics"
-                                ? this.renderDiagnostics(true)
-                                : topic === "fun"
-                                  ? html`<m3d-fun-packs
+                    ? this.renderStyleSettings()
+                    : topic === "backdrop"
+                      ? this.renderBackdrop()
+                      : topic === "surroundings"
+                        ? this.renderSurroundings()
+                        : topic === "terrain"
+                          ? this.renderTerrain()
+                          : topic === "backup"
+                            ? this.renderBackup()
+                            : topic === "diagnostics"
+                              ? this.renderDiagnostics(true)
+                              : topic === "fun"
+                                ? html`<m3d-fun-packs
+                                    .hass=${this.hass}
+                                    .building=${this._doc}
+                                    .packs=${this.packs}
+                                    ?admin=${this.isAdmin}
+                                    .edit=${(fn: (b: Building) => void) => this.change((d) => fn(d))}
+                                  ></m3d-fun-packs>`
+                                : topic === "cards"
+                                  ? html`<m3d-card-templates
                                       .hass=${this.hass}
                                       .building=${this._doc}
-                                      .packs=${this.packs}
+                                      .plan=${this.planId ?? null}
+                                      .initial=${this.openTemplate}
                                       ?admin=${this.isAdmin}
                                       .edit=${(fn: (b: Building) => void) => this.change((d) => fn(d))}
-                                    ></m3d-fun-packs>`
-                                  : topic === "cards"
-                                    ? html`<m3d-card-templates
-                                        .hass=${this.hass}
-                                        .building=${this._doc}
-                                        .plan=${this.planId ?? null}
-                                        .initial=${this.openTemplate}
-                                        ?admin=${this.isAdmin}
-                                        .edit=${(fn: (b: Building) => void) => this.change((d) => fn(d))}
-                                      ></m3d-card-templates>`
-                                    : topic.startsWith("page:")
-                                      ? this.renderModulePage(topic.slice(5))
-                                      : this.renderModuleSettings();
+                                    ></m3d-card-templates>`
+                                  : topic.startsWith("page:")
+                                    ? this.renderModulePage(topic.slice(5))
+                                    : this.renderModuleSettings();
     // one dialog for all topics: they stand in groups on the left, the chosen one on the right; the card templates
     // and a module's page (a workshop with its 3D view) take the room of a wide page, their topics folded away
     const groups = this.settingsGroups();
@@ -19097,15 +19065,8 @@ export class Fp3dEditor extends LitElement {
                             ${this.t("floor_copy")}
                           </button>
                           ${
-                            this.floor &&
-                            this.floor.rooms.some((r) => !r.m3d_zone)
-                              ? html`<button
-                                  class="m3d-btn"
-                                  title=${this.t("m3d_walls_first_hint")}
-                                  @click=${() => this.floorToWallsFirst()}
-                                >
-                                  🧱 ${this.t("m3d_walls_first")}
-                                </button>`
+                            this.floor && this.floor.rooms.some((r) => !r.m3d_zone)
+                              ? html`<button class="m3d-btn" title=${this.t("m3d_walls_first_hint")} @click=${() => this.floorToWallsFirst()}>🧱 ${this.t("m3d_walls_first")}</button>`
                               : nothing
                           }
                           <button
@@ -19353,8 +19314,7 @@ export class Fp3dEditor extends LitElement {
             }}
         /></label>
         ${admin && room.floor_color ? html`<button class="m3d-btn" title=${this.t("color_reset")} @click=${() => this.updateRoom({ floor_color: null })}>↺</button>` : nothing}
-        ${this.renderZoneFields(room)} ${this.renderLaidFloor(room)}
-        ${this.renderWallFinish(room)}
+        ${this.renderZoneFields(room)} ${this.renderLaidFloor(room)} ${this.renderWallFinish(room)}
         ${
           rect
             ? html`${this.len(this.t("x"), b.x0, (v) => this.setRect("x", v))}
@@ -19881,92 +19841,46 @@ export class Fp3dEditor extends LitElement {
   private renderCurtainFields(o: Opening) {
     const admin = this.isAdmin;
     const c = o.m3d_curtain ?? null;
-    const set = (patch: Partial<M3dCurtain>) =>
-      this.updateOpening({ m3d_curtain: { ...(c ?? {}), ...patch } });
-    const ids = this.hass
-      ? Object.keys(this.hass.states).filter((id) =>
-          /^(cover|switch|input_boolean)\./.test(id),
-        )
-      : [];
+    const set = (patch: Partial<M3dCurtain>) => this.updateOpening({ m3d_curtain: { ...(c ?? {}), ...patch } });
+    const ids = this.hass ? Object.keys(this.hass.states).filter((id) => /^(cover|switch|input_boolean)\./.test(id)) : [];
     const list = `m3d-curtain-${o.id}`;
     return html`<label class="m3d-check m3d-wide"
-        ><input
-          type="checkbox"
-          ?disabled=${!admin}
-          .checked=${!!c}
-          @change=${(e: Event) => this.updateOpening({ m3d_curtain: (e.target as HTMLInputElement).checked ? {} : null })}
-        />
+        ><input type="checkbox" ?disabled=${!admin} .checked=${!!c} @change=${(e: Event) => this.updateOpening({ m3d_curtain: (e.target as HTMLInputElement).checked ? {} : null })} />
         🪟 ${this.t("m3d_curtains")}</label
       >
       ${
         c
           ? html`<label class="m3d-field"
-                >${this.t("m3d_laid_color")}<input
-                  type="color"
-                  ?disabled=${!admin}
-                  .value=${c.color ?? "#e9e1d3"}
-                  @change=${(e: Event) => set({ color: (e.target as HTMLInputElement).value })}
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!admin} .value=${c.color ?? "#e9e1d3"} @change=${(e: Event) => set({ color: (e.target as HTMLInputElement).value })}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_curtain_kind")}<select
-                  ?disabled=${!admin}
-                  @change=${(e: Event) => set({ pair: (e.target as HTMLSelectElement).value !== "one" })}
-                >
-                  <option value="pair" ?selected=${c.pair !== false}>
-                    ${this.t("m3d_curtain_pair")}
-                  </option>
-                  <option value="one" ?selected=${c.pair === false}>
-                    ${this.t("m3d_curtain_one")}
-                  </option>
+                >${this.t("m3d_curtain_kind")}<select ?disabled=${!admin} @change=${(e: Event) => set({ pair: (e.target as HTMLSelectElement).value !== "one" })}>
+                  <option value="pair" ?selected=${c.pair !== false}>${this.t("m3d_curtain_pair")}</option>
+                  <option value="one" ?selected=${c.pair === false}>${this.t("m3d_curtain_one")}</option>
                 </select></label
               >
               <label class="m3d-field"
-                >${this.t("m3d_curtain_length")}<select
-                  ?disabled=${!admin}
-                  @change=${(e: Event) => set({ length: (e.target as HTMLSelectElement).value === "sill" ? "sill" : null })}
-                >
-                  <option value="floor" ?selected=${c.length !== "sill"}>
-                    ${this.t("m3d_curtain_floor")}
-                  </option>
-                  <option value="sill" ?selected=${c.length === "sill"}>
-                    ${this.t("m3d_curtain_sill")}
-                  </option>
+                >${this.t("m3d_curtain_length")}<select ?disabled=${!admin} @change=${(e: Event) => set({ length: (e.target as HTMLSelectElement).value === "sill" ? "sill" : null })}>
+                  <option value="floor" ?selected=${c.length !== "sill"}>${this.t("m3d_curtain_floor")}</option>
+                  <option value="sill" ?selected=${c.length === "sill"}>${this.t("m3d_curtain_sill")}</option>
                 </select></label
               >
-              <datalist id=${list}>
-                ${ids.map((id) => html`<option value=${id}></option>`)}
-              </datalist>
+              <datalist id=${list}>${ids.map((id) => html`<option value=${id}></option>`)}</datalist>
               <label class="m3d-field m3d-wide"
-                >${this.t("m3d_curtain_entity")}<input
-                  list=${list}
-                  ?disabled=${!admin}
-                  placeholder="cover.rideau_salon"
-                  .value=${c.entity ?? ""}
-                  @change=${(e: Event) => set({ entity: (e.target as HTMLInputElement).value.trim() || null })}
+                >${this.t("m3d_curtain_entity")}<input list=${list} ?disabled=${!admin} placeholder="cover.rideau_salon" .value=${c.entity ?? ""} @change=${(e: Event) => set({ entity: (e.target as HTMLInputElement).value.trim() || null })}
               /></label>`
           : nothing
       }`;
   }
 
   /** Maison 3D: picks an own model (GLB) – upload one or take one already there – for a door's leaf and the like. */
-  private renderGlbPick(
-    current: string | null,
-    pick: (url: string | null) => void,
-    label: I18nKey,
-  ) {
+  private renderGlbPick(current: string | null, pick: (url: string | null) => void, label: I18nKey) {
     const admin = this.isAdmin;
     if (this.m3dModels === null) void this.loadModels();
-    const models = (this.m3dModels ?? []).filter((m) =>
-      m.name.toLowerCase().endsWith(".glb"),
-    );
+    const models = (this.m3dModels ?? []).filter((m) => m.name.toLowerCase().endsWith(".glb"));
     return html`<label class="m3d-field m3d-wide"
-        >${this.t(label)}<select
-          ?disabled=${!admin}
-          @change=${(e: Event) => pick((e.target as HTMLSelectElement).value || null)}
-        >
-          <option value="" ?selected=${!current}>
-            ${this.t("m3d_model_none")}
-          </option>
+        >${this.t(label)}<select ?disabled=${!admin} @change=${(e: Event) => pick((e.target as HTMLSelectElement).value || null)}>
+          <option value="" ?selected=${!current}>${this.t("m3d_model_none")}</option>
           ${models.map((m) => html`<option value=${m.url} ?selected=${!!current && current.split("?")[0] === m.url.split("?")[0]}>${m.name}</option>`)}
         </select></label
       >
@@ -19984,10 +19898,7 @@ export class Fp3dEditor extends LitElement {
             this.m3dUploadMsg = `⏳ ${file.name}`;
             this.requestUpdate();
             try {
-              const r = await this.hass.fetchWithAuth(
-                `/api/maison3d/models?name=${encodeURIComponent(file.name)}`,
-                { method: "POST", body: file },
-              );
+              const r = await this.hass.fetchWithAuth(`/api/maison3d/models?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
               const out = await r.json();
               if (!r.ok) throw new Error(out?.message ?? r.statusText);
               this.m3dUploadMsg = `✅ ${out.name}`;
@@ -23598,9 +23509,7 @@ export class Fp3dEditor extends LitElement {
     const mods = this.hass ? moduleLibraryEntries(this.editorHost()) : [];
     // Maison 3D: every model uploaded (GLB) is a piece of "Mes meubles", placed with its real size
     if (this.m3dModels === null) void this.loadModels();
-    const glbs = (this.m3dModels ?? []).filter((m) =>
-      m.name.toLowerCase().endsWith(".glb"),
-    );
+    const glbs = (this.m3dModels ?? []).filter((m) => m.name.toLowerCase().endsWith(".glb"));
     const key = `${lang}|${libPacksVersion()}|${this.packs?.length ?? 0}|${extra.length}|${this.libPreviews?.items.length ?? 0}|${mods.map((m) => m.label + m.picture)}|${glbs.map((m) => m.url)}`;
     if (this.libIndex?.key === key) return this.libIndex.entries;
     const own = mods.map((m): LibraryEntry => {
@@ -23634,15 +23543,11 @@ export class Fp3dEditor extends LitElement {
           ? "lamp_pendant"
           : /lampadaire|floor.?lamp/i.test(name)
             ? "lamp_floor"
-            : /lampe.?de.?chevet|chevet|table.?lamp|desk.?lamp|lampe.?a.?poser/i.test(
-                  name,
-                )
+            : /lampe.?de.?chevet|chevet|table.?lamp|desk.?lamp|lampe.?a.?poser/i.test(name)
               ? "lamp_table"
               : /\bspot/i.test(name)
                 ? "lamp_spot"
-                : /lamp|lampe|plafonnier|luminaire|ceiling.?light|light/i.test(
-                      name,
-                    )
+                : /lamp|lampe|plafonnier|luminaire|ceiling.?light|light/i.test(name)
                   ? "lamp_ceiling"
                   : null;
     const mine = glbs.flatMap((m): LibraryEntry[] => {
@@ -23707,10 +23612,7 @@ export class Fp3dEditor extends LitElement {
   }
 
   /** Maison 3D: places an uploaded model (GLB) in the room shown, at its real size. */
-  private async addOwnModel(
-    url: string,
-    lamp: string | null = null,
-  ): Promise<void> {
+  private async addOwnModel(url: string, lamp: string | null = null): Promise<void> {
     this.addFurniture(lamp ?? "model3d");
     const id = this._furnitureId;
     if (!id) return;
@@ -23720,11 +23622,7 @@ export class Fp3dEditor extends LitElement {
     if (check.ok && check.size && this._furnitureId === id) {
       const r = (v: number) => Math.round(v * 100) / 100;
       // a pendant keeps its drop (its height under the ceiling); the others take the model's height
-      this.updateFurniture(
-        lamp === "lamp_pendant"
-          ? { w: r(check.size[0]), d: r(check.size[1]) }
-          : { w: r(check.size[0]), d: r(check.size[1]), h: r(check.size[2]) },
-      );
+      this.updateFurniture(lamp === "lamp_pendant" ? { w: r(check.size[0]), d: r(check.size[1]) } : { w: r(check.size[0]), d: r(check.size[1]), h: r(check.size[2]) });
     }
   }
 
@@ -24918,11 +24816,7 @@ export class Fp3dEditor extends LitElement {
         <button class="m3d-btn" @click=${() => this.exportPlan(false)}>
           ${this.t("backup_export")}
         </button>
-        <button
-          class="m3d-btn"
-          title=${this.t("m3d_print_hint")}
-          @click=${() => printPlan(this._doc, this.t("m3d_print_title"), { door: this.t("opening_door"), window: this.t("opening_window"), area: "m²" })}
-        >
+        <button class="m3d-btn" title=${this.t("m3d_print_hint")} @click=${() => printPlan(this._doc, this.t("m3d_print_title"), { door: this.t("opening_door"), window: this.t("opening_window"), area: "m²" })}>
           🖨 ${this.t("m3d_print")}
         </button>
         <button
@@ -25087,6 +24981,7 @@ export class Fp3dEditor extends LitElement {
         </label>
         ${st.roof_color ? html`<button class="m3d-btn" ?disabled=${!admin} @click=${() => this.setSettings({ roof_color: null })}>${this.t("color_reset")}</button>` : nothing}
       </div>
+
     </div>`;
   }
 
@@ -25148,35 +25043,16 @@ export class Fp3dEditor extends LitElement {
   private renderM3dStairFields(f: Furniture) {
     const admin = this.isAdmin;
     const st = f.m3d_stair ?? null;
-    const set = (patch: Partial<M3dStair>) =>
-      this.updateFurniture({
-        m3d_stair: { ...(st ?? { shape: "straight" }), ...patch },
-      });
-    const pick = <K extends keyof M3dStair>(
-      key: K,
-      label: I18nKey,
-      values: readonly string[],
-      fallback: string,
-    ) =>
+    const set = (patch: Partial<M3dStair>) => this.updateFurniture({ m3d_stair: { ...(st ?? { shape: "straight" }), ...patch } });
+    const pick = <K extends keyof M3dStair>(key: K, label: I18nKey, values: readonly string[], fallback: string) =>
       html`<label class="m3d-field"
-        >${this.t(label)}<select
-          ?disabled=${!admin}
-          @change=${(e: Event) => set({ [key]: (e.target as HTMLSelectElement).value } as Partial<M3dStair>)}
-        >
+        >${this.t(label)}<select ?disabled=${!admin} @change=${(e: Event) => set({ [key]: (e.target as HTMLSelectElement).value } as Partial<M3dStair>)}>
           ${values.map((v) => html`<option value=${v} ?selected=${String(st?.[key] ?? fallback) === v}>${this.t(`m3d_stair_${String(key)}_${v}` as I18nKey)}</option>`)}
         </select></label
       >`;
-    const colour = (
-      key: "tread" | "structure" | "rail_color",
-      label: I18nKey,
-      fallback: string,
-    ) =>
+    const colour = (key: "tread" | "structure" | "rail_color", label: I18nKey, fallback: string) =>
       html`<label class="m3d-field"
-        >${this.t(label)}<input
-          type="color"
-          ?disabled=${!admin}
-          .value=${st?.[key] ?? fallback}
-          @change=${(e: Event) => set({ [key]: (e.target as HTMLInputElement).value })}
+        >${this.t(label)}<input type="color" ?disabled=${!admin} .value=${st?.[key] ?? fallback} @change=${(e: Event) => set({ [key]: (e.target as HTMLInputElement).value })}
       /></label>`;
     return html`<div class="m3d-form m3d-wide">
       <b class="m3d-wide">🪜 ${this.t("m3d_stair_section")}</b>
@@ -25189,47 +25065,26 @@ export class Fp3dEditor extends LitElement {
             else set({ shape: v as M3dStair["shape"] });
           }}
         >
-          <option value="" ?selected=${!st}>
-            ${this.t("m3d_stair_plain")}
-          </option>
+          <option value="" ?selected=${!st}>${this.t("m3d_stair_plain")}</option>
           ${M3D_STAIR_SHAPES.map((s) => html`<option value=${s} ?selected=${st?.shape === s}>${this.t(`m3d_stair_shape_${s}` as I18nKey)}</option>`)}
         </select></label
       >
       ${
         st
           ? html`<label class="m3d-field"
-                >${this.t("m3d_stair_steps")}<input
-                  type="number"
-                  min="3"
-                  max="30"
-                  ?disabled=${!admin}
-                  placeholder=${String(Math.max(3, Math.round(f.h / 0.18)))}
-                  .value=${st.steps ? String(st.steps) : ""}
-                  @change=${(e: Event) => {
-                    const n = Number((e.target as HTMLInputElement).value);
-                    set({
-                      steps:
-                        Number.isFinite(n) && n >= 3
-                          ? Math.min(30, Math.round(n))
-                          : null,
-                    });
-                  }}
+                >${this.t("m3d_stair_steps")}<input type="number" min="3" max="30" ?disabled=${!admin} placeholder=${String(Math.max(3, Math.round(f.h / 0.18)))} .value=${st.steps ? String(st.steps) : ""} @change=${(e: Event) => {
+                  const n = Number((e.target as HTMLInputElement).value);
+                  set({ steps: Number.isFinite(n) && n >= 3 ? Math.min(30, Math.round(n)) : null });
+                }}
               /></label>
               <label class="m3d-check"
-                ><input
-                  type="checkbox"
-                  ?disabled=${!admin}
-                  .checked=${!!st.open}
-                  @change=${(e: Event) => set({ open: (e.target as HTMLInputElement).checked })}
-                />
+                ><input type="checkbox" ?disabled=${!admin} .checked=${!!st.open} @change=${(e: Event) => set({ open: (e.target as HTMLInputElement).checked })} />
                 ${this.t("m3d_stair_open")}</label
               >
               ${pick("stringer", "m3d_stair_stringer", ["closed", "central", "wall"], "closed")}
               ${pick("rail", "m3d_stair_rail", ["none", "left", "right", "both"], "right")}
               ${pick("rail_style", "m3d_stair_rail_style", ["bars", "glass", "cable"], "bars")}
-              ${colour("tread", "m3d_stair_tread", "#c09468")}
-              ${colour("structure", "m3d_stair_structure", "#f2f0ec")}
-              ${colour("rail_color", "m3d_stair_rail_color", "#8a9099")}
+              ${colour("tread", "m3d_stair_tread", "#c09468")} ${colour("structure", "m3d_stair_structure", "#f2f0ec")} ${colour("rail_color", "m3d_stair_rail_color", "#8a9099")}
               <p class="m3d-sub m3d-wide">${this.t("m3d_stair_hint")}</p>`
           : nothing
       }
@@ -25263,18 +25118,12 @@ export class Fp3dEditor extends LitElement {
           ?disabled=${!admin}
           .value=${String(Math.round(((f.glow_scale ?? 100) / 100) * 60))}
           @change=${(e: Event) => {
-            const w = Math.max(
-              5,
-              Math.min(300, Number((e.target as HTMLInputElement).value) || 60),
-            );
+            const w = Math.max(5, Math.min(300, Number((e.target as HTMLInputElement).value) || 60));
             this.updateFurniture({ glow_scale: Math.round((w / 60) * 100) });
           }}
       /></label>
       <label class="m3d-field"
-        >${this.t("m3d_lamp_white")}<select
-          ?disabled=${!admin}
-          @change=${(e: Event) => this.updateFurniture({ glow_color: (e.target as HTMLSelectElement).value || null })}
-        >
+        >${this.t("m3d_lamp_white")}<select ?disabled=${!admin} @change=${(e: Event) => this.updateFurniture({ glow_color: (e.target as HTMLSelectElement).value || null })}>
           ${(
             [
               ["", "m3d_white_auto"],
@@ -25283,22 +25132,14 @@ export class Fp3dEditor extends LitElement {
               ["#fff1dc", "m3d_white_neutral"],
               ["#e8f0ff", "m3d_white_cool"],
             ] as const
-          ).map(
-            ([v, k]) =>
-              html`<option value=${v} ?selected=${(f.glow_color ?? "") === v}>
-                ${this.t(k)}
-              </option>`,
-          )}
+          ).map(([v, k]) => html`<option value=${v} ?selected=${(f.glow_color ?? "") === v}>${this.t(k)}</option>`)}
           ${f.glow_color && !["#ffbf73", "#ffd9a0", "#fff1dc", "#e8f0ff"].includes(f.glow_color) ? html`<option value=${f.glow_color} selected>${f.glow_color}</option>` : nothing}
         </select></label
       >
       ${
         f.model
           ? html`<label class="m3d-field m3d-wide"
-              >${this.t("m3d_lit")}<select
-                ?disabled=${!admin}
-                @change=${(e: Event) => this.updateFurniture({ m3d_lit: ((e.target as HTMLSelectElement).value || null) as Furniture["m3d_lit"] })}
-              >
+              >${this.t("m3d_lit")}<select ?disabled=${!admin} @change=${(e: Event) => this.updateFurniture({ m3d_lit: ((e.target as HTMLSelectElement).value || null) as Furniture["m3d_lit"] })}>
                 ${(["auto", "top", "bottom", "ends", "all"] as const).map((v) => html`<option value=${v === "auto" ? "" : v} ?selected=${(f.m3d_lit ?? "auto") === v}>${this.t(`m3d_lit_${v}`)}</option>`)}
               </select></label
             >`
@@ -25312,31 +25153,16 @@ export class Fp3dEditor extends LitElement {
   private renderLaidFloor(room: Room) {
     const admin = this.isAdmin;
     const f = room.m3d_floor ?? null;
-    const set = (patch: Partial<M3dFloor>) =>
-      this.updateRoom({
-        m3d_floor: { ...(f ?? FLOOR_PRESETS.tile60), ...patch },
-      });
-    const preset = f
-      ? (Object.entries(FLOOR_PRESETS).find(
-          ([, p]) => JSON.stringify(p) === JSON.stringify(f),
-        )?.[0] ?? "own")
-      : "";
+    const set = (patch: Partial<M3dFloor>) => this.updateRoom({ m3d_floor: { ...(f ?? FLOOR_PRESETS.tile60), ...patch } });
+    const preset = f ? (Object.entries(FLOOR_PRESETS).find(([, p]) => JSON.stringify(p) === JSON.stringify(f))?.[0] ?? "own") : "";
     if (f?.image && this.m3dModels === null) void this.loadModels();
-    const images = (this.m3dModels ?? []).filter((m) =>
-      /\.(png|jpe?g|webp)$/i.test(m.name),
-    );
+    const images = (this.m3dModels ?? []).filter((m) => /\.(png|jpe?g|webp)$/i.test(m.name));
     const cm = (label: string, v: number, on: (v: number) => void, min = 1) =>
       html`<label class="m3d-field"
-        >${label}<input
-          type="number"
-          min=${min}
-          step="1"
-          ?disabled=${!admin}
-          .value=${String(Math.round(v * 1000) / 10)}
-          @change=${(e: Event) => {
-            const n = Number((e.target as HTMLInputElement).value);
-            if (Number.isFinite(n) && n >= min) on(n / 100);
-          }}
+        >${label}<input type="number" min=${min} step="1" ?disabled=${!admin} .value=${String(Math.round(v * 1000) / 10)} @change=${(e: Event) => {
+          const n = Number((e.target as HTMLInputElement).value);
+          if (Number.isFinite(n) && n >= min) on(n / 100);
+        }}
       /></label>`;
     return html`<div class="m3d-form m3d-wide">
       <b class="m3d-wide">🧱 ${this.t("m3d_laid")}</b>
@@ -25346,13 +25172,10 @@ export class Fp3dEditor extends LitElement {
           @change=${(e: Event) => {
             const v = (e.target as HTMLSelectElement).value;
             if (!v) this.updateRoom({ m3d_floor: null });
-            else if (v !== "own")
-              this.updateRoom({ m3d_floor: { ...FLOOR_PRESETS[v] } });
+            else if (v !== "own") this.updateRoom({ m3d_floor: { ...FLOOR_PRESETS[v] } });
           }}
         >
-          <option value="" ?selected=${preset === ""}>
-            ${this.t("m3d_laid_none")}
-          </option>
+          <option value="" ?selected=${preset === ""}>${this.t("m3d_laid_none")}</option>
           ${Object.keys(FLOOR_PRESETS).map((k) => html`<option value=${k} ?selected=${preset === k}>${this.t(`m3d_laid_${k}` as I18nKey)}</option>`)}
           ${preset === "own" ? html`<option value="own" selected>${this.t("m3d_laid_own")}</option>` : nothing}
         </select></label
@@ -25360,81 +25183,37 @@ export class Fp3dEditor extends LitElement {
       ${
         f
           ? html`<label class="m3d-field m3d-wide"
-                >${this.t("m3d_laid_pattern")}<select
-                  ?disabled=${!admin}
-                  @change=${(e: Event) => set({ pattern: (e.target as HTMLSelectElement).value as M3dFloor["pattern"], angle: null })}
-                >
+                >${this.t("m3d_laid_pattern")}<select ?disabled=${!admin} @change=${(e: Event) => set({ pattern: (e.target as HTMLSelectElement).value as M3dFloor["pattern"], angle: null })}>
                   ${M3D_FLOOR_PATTERNS.map((p) => html`<option value=${p} ?selected=${p === f.pattern}>${this.t(`m3d_pattern_${p}` as I18nKey)}</option>`)}
                 </select></label
               >
               ${cm(this.t("m3d_laid_w"), f.tile_w, (v) => set({ tile_w: v, tile_l: Math.max(v, f.tile_l) }))}
               ${cm(this.t("m3d_laid_l"), f.tile_l, (v) => set({ tile_l: Math.max(v, f.tile_w) }))}
               <label class="m3d-field"
-                >${this.t("m3d_laid_joint")}<input
-                  type="number"
-                  min="0"
-                  max="20"
-                  step="0.5"
-                  ?disabled=${!admin}
-                  .value=${String(Math.round((f.joint ?? 0.003) * 10000) / 10)}
-                  @change=${(e: Event) => set({ joint: Math.max(0, Number((e.target as HTMLInputElement).value) || 0) / 1000 })}
+                >${this.t("m3d_laid_joint")}<input type="number" min="0" max="20" step="0.5" ?disabled=${!admin} .value=${String(Math.round((f.joint ?? 0.003) * 10000) / 10)} @change=${(e: Event) => set({ joint: Math.max(0, Number((e.target as HTMLInputElement).value) || 0) / 1000 })}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_laid_joint_color")}<input
-                  type="color"
-                  ?disabled=${!admin}
-                  .value=${f.joint_color ?? "#9a948c"}
-                  @change=${(e: Event) => set({ joint_color: (e.target as HTMLInputElement).value })}
+                >${this.t("m3d_laid_joint_color")}<input type="color" ?disabled=${!admin} .value=${f.joint_color ?? "#9a948c"} @change=${(e: Event) => set({ joint_color: (e.target as HTMLInputElement).value })}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_laid_color")}<input
-                  type="color"
-                  ?disabled=${!admin}
-                  .value=${f.color ?? "#d9d4cc"}
-                  @change=${(e: Event) => set({ color: (e.target as HTMLInputElement).value })}
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!admin} .value=${f.color ?? "#d9d4cc"} @change=${(e: Event) => set({ color: (e.target as HTMLInputElement).value })}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_laid_angle")}<input
-                  type="number"
-                  step="15"
-                  ?disabled=${!admin}
-                  .value=${String(f.angle ?? (f.pattern === "diagonal" || f.pattern === "herringbone" ? 45 : 0))}
-                  @change=${(e: Event) => set({ angle: Number((e.target as HTMLInputElement).value) || 0 })}
+                >${this.t("m3d_laid_angle")}<input type="number" step="15" ?disabled=${!admin} .value=${String(f.angle ?? (f.pattern === "diagonal" || f.pattern === "herringbone" ? 45 : 0))} @change=${(e: Event) => set({ angle: Number((e.target as HTMLInputElement).value) || 0 })}
               /></label>
               <label class="m3d-field m3d-wide"
-                >${this.t("m3d_laid_vary")} ·
-                ${Math.round((f.vary ?? 0.06) * 100)} %<input
-                  type="range"
-                  min="0"
-                  max="30"
-                  step="1"
-                  ?disabled=${!admin}
-                  .value=${String(Math.round((f.vary ?? 0.06) * 100))}
-                  @change=${(e: Event) => set({ vary: Number((e.target as HTMLInputElement).value) / 100 })}
+                >${this.t("m3d_laid_vary")} · ${Math.round((f.vary ?? 0.06) * 100)} %<input type="range" min="0" max="30" step="1" ?disabled=${!admin} .value=${String(Math.round((f.vary ?? 0.06) * 100))} @change=${(e: Event) => set({ vary: Number((e.target as HTMLInputElement).value) / 100 })}
               /></label>
-              <label
-                class="m3d-btn m3d-wide"
-                style="text-align:center;cursor:pointer"
-                >🖼 ${this.t("m3d_laid_upload")}<input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  hidden
-                  ?disabled=${!admin}
-                  @change=${(e: Event) => {
-                    const file = (e.target as HTMLInputElement).files?.[0];
-                    if (file) void this.uploadFloorImage(file);
-                  }}
+              <label class="m3d-btn m3d-wide" style="text-align:center;cursor:pointer"
+                >🖼 ${this.t("m3d_laid_upload")}<input type="file" accept="image/png,image/jpeg,image/webp" hidden ?disabled=${!admin} @change=${(e: Event) => {
+                  const file = (e.target as HTMLInputElement).files?.[0];
+                  if (file) void this.uploadFloorImage(file);
+                }}
               /></label>
               ${this.m3dFloorMsg ? html`<p class="m3d-sub m3d-wide">${this.m3dFloorMsg}</p>` : nothing}
               <label class="m3d-field m3d-wide"
-                >${this.t("m3d_laid_image")}<select
-                  ?disabled=${!admin}
-                  @focus=${() => this.m3dModels === null && void this.loadModels()}
-                  @change=${(e: Event) => set({ image: (e.target as HTMLSelectElement).value || null })}
-                >
-                  <option value="" ?selected=${!f.image}>
-                    ${this.t("m3d_laid_no_image")}
-                  </option>
+                >${this.t("m3d_laid_image")}<select ?disabled=${!admin} @focus=${() => this.m3dModels === null && void this.loadModels()} @change=${(e: Event) => set({ image: (e.target as HTMLSelectElement).value || null })}>
+                  <option value="" ?selected=${!f.image}>${this.t("m3d_laid_no_image")}</option>
                   ${images.map((m) => html`<option value=${m.url} ?selected=${!!f.image && f.image.split("?")[0] === m.url}>${m.name}</option>`)}
                   ${f.image && !images.some((m) => f.image!.split("?")[0] === m.url) ? html`<option value=${f.image} selected>${f.image.split("/").pop()?.split("?")[0]}</option>` : nothing}
                 </select></label
@@ -25451,41 +25230,19 @@ export class Fp3dEditor extends LitElement {
   private renderWallFinish(room: Room) {
     const admin = this.isAdmin;
     const w = room.m3d_walls ?? {};
-    const set = (patch: Partial<M3dWalls>) =>
-      this.updateRoom({ m3d_walls: { ...w, ...patch } });
-    const cm = (
-      label: I18nKey,
-      v: number | null | undefined,
-      on: (v: number) => void,
-    ) =>
+    const set = (patch: Partial<M3dWalls>) => this.updateRoom({ m3d_walls: { ...w, ...patch } });
+    const cm = (label: I18nKey, v: number | null | undefined, on: (v: number) => void) =>
       html`<label class="m3d-field"
-        >${this.t(label)}<input
-          type="number"
-          min="0"
-          max="400"
-          step="1"
-          ?disabled=${!admin}
-          .value=${v ? String(Math.round(v * 100)) : ""}
-          placeholder="0"
-          @change=${(e: Event) => on(Math.max(0, Number((e.target as HTMLInputElement).value) || 0) / 100)}
+        >${this.t(label)}<input type="number" min="0" max="400" step="1" ?disabled=${!admin} .value=${v ? String(Math.round(v * 100)) : ""} placeholder="0" @change=${(e: Event) => on(Math.max(0, Number((e.target as HTMLInputElement).value) || 0) / 100)}
       /></label>`;
     const tile = w.tile ?? null;
-    const preset = tile
-      ? (Object.entries(WALL_TILE_PRESETS).find(
-          ([, p]) => JSON.stringify(p) === JSON.stringify(tile),
-        )?.[0] ?? "own")
-      : "";
-    const tset = (patch: Partial<M3dFloor>) =>
-      set({ tile: { ...(tile ?? WALL_TILE_PRESETS.metro), ...patch } });
+    const preset = tile ? (Object.entries(WALL_TILE_PRESETS).find(([, p]) => JSON.stringify(p) === JSON.stringify(tile))?.[0] ?? "own") : "";
+    const tset = (patch: Partial<M3dFloor>) => set({ tile: { ...(tile ?? WALL_TILE_PRESETS.metro), ...patch } });
     return html`<div class="m3d-form m3d-wide">
       <b class="m3d-wide">🧱 ${this.t("m3d_walls_section")}</b>
       ${cm("m3d_plinth_h", w.plinth_h, (v) => set({ plinth_h: v || null }))}
       <label class="m3d-field"
-        >${this.t("m3d_plinth_color")}<input
-          type="color"
-          ?disabled=${!admin}
-          .value=${w.plinth_color ?? "#f4f2ee"}
-          @change=${(e: Event) => set({ plinth_color: (e.target as HTMLInputElement).value })}
+        >${this.t("m3d_plinth_color")}<input type="color" ?disabled=${!admin} .value=${w.plinth_color ?? "#f4f2ee"} @change=${(e: Event) => set({ plinth_color: (e.target as HTMLInputElement).value })}
       /></label>
       <label class="m3d-field m3d-wide"
         >${this.t("m3d_wall_tiles")}<select
@@ -25493,74 +25250,46 @@ export class Fp3dEditor extends LitElement {
           @change=${(e: Event) => {
             const v = (e.target as HTMLSelectElement).value;
             if (!v) set({ tile: null, tile_h: null, tile_from: null });
-            else if (v !== "own")
-              set({
-                tile: { ...WALL_TILE_PRESETS[v] },
-                tile_h: w.tile_h ?? 1.2,
-              });
+            else if (v !== "own") set({ tile: { ...WALL_TILE_PRESETS[v] }, tile_h: w.tile_h ?? 1.2 });
           }}
         >
-          <option value="" ?selected=${preset === ""}>
-            ${this.t("m3d_laid_none")}
-          </option>
+          <option value="" ?selected=${preset === ""}>${this.t("m3d_laid_none")}</option>
           ${Object.keys(WALL_TILE_PRESETS).map((k) => html`<option value=${k} ?selected=${preset === k}>${this.t(`m3d_wtile_${k}` as I18nKey)}</option>`)}
           ${preset === "own" ? html`<option value="own" selected>${this.t("m3d_laid_own")}</option>` : nothing}
         </select></label
       >
       ${
         tile
-          ? html`${cm("m3d_tile_from", w.tile_from, (v) => set({ tile_from: v || null }))}
-              ${cm("m3d_tile_h", w.tile_h, (v) => set({ tile_h: v || null }))}
+          ? html`${cm("m3d_tile_from", w.tile_from, (v) => set({ tile_from: v || null }))} ${cm("m3d_tile_h", w.tile_h, (v) => set({ tile_h: v || null }))}
               <label class="m3d-field"
-                >${this.t("m3d_laid_pattern")}<select
-                  ?disabled=${!admin}
-                  @change=${(e: Event) => tset({ pattern: (e.target as HTMLSelectElement).value as M3dFloor["pattern"] })}
-                >
+                >${this.t("m3d_laid_pattern")}<select ?disabled=${!admin} @change=${(e: Event) => tset({ pattern: (e.target as HTMLSelectElement).value as M3dFloor["pattern"] })}>
                   ${M3D_FLOOR_PATTERNS.map((p) => html`<option value=${p} ?selected=${p === tile.pattern}>${this.t(`m3d_pattern_${p}` as I18nKey)}</option>`)}
                 </select></label
               >
-              ${cm("m3d_laid_w", tile.tile_w, (v) => v && tset({ tile_w: v, tile_l: Math.max(v, tile.tile_l) }))}
-              ${cm("m3d_laid_l", tile.tile_l, (v) => v && tset({ tile_l: Math.max(v, tile.tile_w) }))}
+              ${cm("m3d_laid_w", tile.tile_w, (v) => v && tset({ tile_w: v, tile_l: Math.max(v, tile.tile_l) }))} ${cm("m3d_laid_l", tile.tile_l, (v) => v && tset({ tile_l: Math.max(v, tile.tile_w) }))}
               <label class="m3d-field"
-                >${this.t("m3d_laid_color")}<input
-                  type="color"
-                  ?disabled=${!admin}
-                  .value=${tile.color ?? "#f2efe9"}
-                  @change=${(e: Event) => tset({ color: (e.target as HTMLInputElement).value })}
+                >${this.t("m3d_laid_color")}<input type="color" ?disabled=${!admin} .value=${tile.color ?? "#f2efe9"} @change=${(e: Event) => tset({ color: (e.target as HTMLInputElement).value })}
               /></label>
               <label class="m3d-field"
-                >${this.t("m3d_laid_joint_color")}<input
-                  type="color"
-                  ?disabled=${!admin}
-                  .value=${tile.joint_color ?? "#cfcac2"}
-                  @change=${(e: Event) => tset({ joint_color: (e.target as HTMLInputElement).value })}
+                >${this.t("m3d_laid_joint_color")}<input type="color" ?disabled=${!admin} .value=${tile.joint_color ?? "#cfcac2"} @change=${(e: Event) => tset({ joint_color: (e.target as HTMLInputElement).value })}
               /></label>
               <div class="m3d-wide">
                 <small>${this.t("m3d_tile_edges")}</small>
                 ${room.points.map(
-                  (_, i) =>
-                    html`<label
-                      class="m3d-check"
-                      style="display:inline-flex;margin-right:8px"
-                      ><input
-                        type="checkbox"
-                        ?disabled=${!admin}
-                        .checked=${!w.tile_edges || w.tile_edges.includes(i)}
-                        @change=${(e: Event) => {
-                          const all = room.points.map((__, k) => k);
-                          const cur = new Set(w.tile_edges ?? all);
-                          if ((e.target as HTMLInputElement).checked)
-                            cur.add(i);
-                          else cur.delete(i);
-                          set({
-                            tile_edges:
-                              cur.size === all.length
-                                ? null
-                                : [...cur].sort((a, b) => a - b),
-                          });
-                        }}
-                      />${this.t("m3d_wall_n", { n: i + 1 })}</label
-                    >`,
+                  (_, i) => html`<label class="m3d-check" style="display:inline-flex;margin-right:8px"
+                    ><input
+                      type="checkbox"
+                      ?disabled=${!admin}
+                      .checked=${!w.tile_edges || w.tile_edges.includes(i)}
+                      @change=${(e: Event) => {
+                        const all = room.points.map((__, k) => k);
+                        const cur = new Set(w.tile_edges ?? all);
+                        if ((e.target as HTMLInputElement).checked) cur.add(i);
+                        else cur.delete(i);
+                        set({ tile_edges: cur.size === all.length ? null : [...cur].sort((a, b) => a - b) });
+                      }}
+                    />${this.t("m3d_wall_n", { n: i + 1 })}</label
+                  >`,
                 )}
               </div>`
           : nothing
@@ -25575,24 +25304,14 @@ export class Fp3dEditor extends LitElement {
     this.m3dFloorMsg = `⏳ ${file.name}`;
     this.requestUpdate();
     try {
-      const r = await this.hass.fetchWithAuth(
-        `/api/maison3d/models?name=${encodeURIComponent(file.name)}`,
-        { method: "POST", body: file },
-      );
+      const r = await this.hass.fetchWithAuth(`/api/maison3d/models?name=${encodeURIComponent(file.name)}`, { method: "POST", body: file });
       const out = await r.json();
       if (!r.ok) throw new Error(out?.message ?? r.statusText);
       this.m3dFloorMsg = `✅ ${out.name}`;
       this.m3dModels = null;
       void this.loadModels();
       const room = this.floor?.rooms.find((x) => x.id === roomId);
-      if (room && this._roomId === roomId)
-        this.updateRoom({
-          m3d_floor: {
-            ...(room.m3d_floor ?? FLOOR_PRESETS.tile60),
-            image: out.url,
-            color: "#ffffff",
-          },
-        });
+      if (room && this._roomId === roomId) this.updateRoom({ m3d_floor: { ...(room.m3d_floor ?? FLOOR_PRESETS.tile60), image: out.url, color: "#ffffff" } });
     } catch (e) {
       this.m3dFloorMsg = `⚠ ${(e as Error).message}`;
     }
@@ -25603,9 +25322,7 @@ export class Fp3dEditor extends LitElement {
   private renderModelFields(f: Furniture, lamp = false) {
     const admin = this.isAdmin;
     if (this.m3dModels === null) void this.loadModels();
-    const models = (this.m3dModels ?? []).filter((m) =>
-      m.name.toLowerCase().endsWith(".glb"),
-    );
+    const models = (this.m3dModels ?? []).filter((m) => m.name.toLowerCase().endsWith(".glb"));
     return html`<div class="m3d-form">
       <label class="m3d-btn m3d-wide" style="text-align:center;cursor:pointer"
         >📤 ${this.t("m3d_model_upload")}<input
@@ -25667,13 +25384,7 @@ export class Fp3dEditor extends LitElement {
       ${lamp ? html`<p class="m3d-sub m3d-wide">${this.t("m3d_lamp_model_hint")}</p>` : nothing}
       ${
         !lamp && f.model
-          ? html`<button
-              class="m3d-btn m3d-wide"
-              ?disabled=${!admin}
-              @click=${() => this.updateFurniture({ type: "lamp_ceiling" })}
-            >
-              💡 ${this.t("m3d_make_lamp")}
-            </button>`
+          ? html`<button class="m3d-btn m3d-wide" ?disabled=${!admin} @click=${() => this.updateFurniture({ type: "lamp_ceiling" })}>💡 ${this.t("m3d_make_lamp")}</button>`
           : nothing
       }
       ${
@@ -25684,41 +25395,27 @@ export class Fp3dEditor extends LitElement {
                   ?disabled=${!admin}
                   @change=${(e: Event) => {
                     const v = (e.target as HTMLSelectElement).value;
-                    this.updateFurniture({
-                      m3d_part: v
-                        ? { ...(f.m3d_part ?? {}), motion: v as "left" }
-                        : null,
-                    });
+                    this.updateFurniture({ m3d_part: v ? { ...(f.m3d_part ?? {}), motion: v as "left" } : null });
                   }}
                 >
-                  <option value="" ?selected=${!f.m3d_part}>
-                    ${this.t("m3d_part_none")}
-                  </option>
+                  <option value="" ?selected=${!f.m3d_part}>${this.t("m3d_part_none")}</option>
                   ${(["left", "right", "down", "up", "drawer"] as const).map((v) => html`<option value=${v} ?selected=${f.m3d_part?.motion === v}>${this.t(`m3d_part_${v}` as I18nKey)}</option>`)}
                 </select></label
               >
               ${
                 f.m3d_part
                   ? html`<label class="m3d-field"
-                        >${this.t("m3d_part_entity")}<input
-                          list="m3d-part-ids"
-                          ?disabled=${!admin}
-                          placeholder="binary_sensor.four_porte"
-                          .value=${f.m3d_part.entity ?? ""}
-                          @change=${(e: Event) => this.updateFurniture({ m3d_part: { ...f.m3d_part, entity: (e.target as HTMLInputElement).value.trim() || null } })}
-                        /><datalist id="m3d-part-ids">
-                          ${Object.keys(this.hass?.states ?? {})
-                            .filter((id) =>
-                              /^(binary_sensor|switch|cover|input_boolean)\./.test(
-                                id,
-                              ),
-                            )
-                            .map((id) => html`<option value=${id}></option>`)}
-                        </datalist></label
-                      >
-                      <p class="m3d-sub m3d-wide">
-                        ${this.t("m3d_part_hint")}
-                      </p>`
+                      >${this.t("m3d_part_entity")}<input
+                        list="m3d-part-ids"
+                        ?disabled=${!admin}
+                        placeholder="binary_sensor.four_porte"
+                        .value=${f.m3d_part.entity ?? ""}
+                        @change=${(e: Event) => this.updateFurniture({ m3d_part: { ...f.m3d_part, entity: (e.target as HTMLInputElement).value.trim() || null } })}
+                      /><datalist id="m3d-part-ids">${Object.keys(this.hass?.states ?? {})
+                        .filter((id) => /^(binary_sensor|switch|cover|input_boolean)\./.test(id))
+                        .map((id) => html`<option value=${id}></option>`)}</datalist></label
+                    >
+                    <p class="m3d-sub m3d-wide">${this.t("m3d_part_hint")}</p>`
                   : nothing
               }`
       }
@@ -25727,18 +25424,11 @@ export class Fp3dEditor extends LitElement {
           ?disabled=${!admin}
           @change=${(e: Event) => {
             const v = (e.target as HTMLSelectElement).value;
-            this.updateFurniture({
-              m3d_colour: v
-                ? (v as NonNullable<Furniture["m3d_colour"]>)
-                : null,
-            });
+            this.updateFurniture({ m3d_colour: v ? (v as NonNullable<Furniture["m3d_colour"]>) : null });
           }}
         >
           ${(["", "fabric", "wood", "white", "metal", "dark"] as const).map(
-            (v) =>
-              html`<option value=${v} ?selected=${(f.m3d_colour ?? "") === v}>
-                ${this.t(`m3d_model_colour_${v || "own"}`)}
-              </option>`,
+            (v) => html`<option value=${v} ?selected=${(f.m3d_colour ?? "") === v}>${this.t(`m3d_model_colour_${v || "own"}`)}</option>`,
           )}
         </select></label
       >
@@ -25871,20 +25561,11 @@ export class Fp3dEditor extends LitElement {
             ?disabled=${!admin}
             @change=${(e: Event) => {
               const v = (e.target as HTMLSelectElement).value;
-              this.setSettings({
-                m3d_outer_walls:
-                  v === "glass" ? null : (v as "house" | "solid"),
-              });
+              this.setSettings({ m3d_outer_walls: v === "glass" ? null : (v as "house" | "solid") });
             }}
           >
             ${(["glass", "house", "solid"] as const).map(
-              (v) =>
-                html`<option
-                  value=${v}
-                  ?selected=${(st.m3d_outer_walls ?? "glass") === v}
-                >
-                  ${this.t(`m3d_outer_walls_${v}`)}
-                </option>`,
+              (v) => html`<option value=${v} ?selected=${(st.m3d_outer_walls ?? "glass") === v}>${this.t(`m3d_outer_walls_${v}`)}</option>`,
             )}
           </select></label
         >
@@ -25914,15 +25595,9 @@ export class Fp3dEditor extends LitElement {
         >
         ${this.num(this.t("m3d_director_back"), st.m3d_director_back ?? 30, (v) => this.setSettings({ m3d_director_back: Math.max(10, Math.min(600, v)) }), 5, 10)}
         <b class="m3d-wide">🚗 ${this.t("m3d_car_actions")}</b>
-        <datalist id="m3d-car-ids">
-          ${Object.keys(this.hass?.states ?? {})
-            .filter((id) =>
-              /^(cover|lock|light|switch|scene|script|button|input_boolean|alarm_control_panel)\./.test(
-                id,
-              ),
-            )
-            .map((id) => html`<option value=${id}></option>`)}
-        </datalist>
+        <datalist id="m3d-car-ids">${Object.keys(this.hass?.states ?? {})
+          .filter((id) => /^(cover|lock|light|switch|scene|script|button|input_boolean|alarm_control_panel)\./.test(id))
+          .map((id) => html`<option value=${id}></option>`)}</datalist>
         <label class="m3d-field m3d-wide"
           ><input
             list="m3d-car-ids"
