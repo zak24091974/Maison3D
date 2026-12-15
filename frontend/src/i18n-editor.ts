@@ -1348,6 +1348,20 @@ export const deEditor = {
   m3d_make_lamp: "Ist eine Leuchte (mit einem Licht verbinden)",
   m3d_lib_own_lamp: "Eigene Leuchte (GLB) …",
   m3d_shell_empty: "Zeichne zuerst die Außenwände eines Geschosses (Räume oder einzelne Wände), dann kannst du von seinem Umriss ausgehen.",
+  tool_roomwall: "Raum in Wänden",
+  hint_roomwall: "In einen geschlossenen Raum zwischen Wänden tippen: der Raum entsteht an den Innenseiten der Wände",
+  m3d_roomwall_none: "Hier ist kein von Wänden geschlossener Raum – schließe die Wände, dann noch einmal tippen.",
+  m3d_roomwall_all: "Alle geschlossenen Räume ({n})",
+  m3d_zone_on: "In die Wände gelegt: der Raum macht keine Wände, Wände verschieben ändert ihn nicht.",
+  m3d_zone_refit: "An Wände anpassen",
+  m3d_zone_refit_hint: "Den Raum wieder an die Innenseiten der umgebenden Wände anlegen (nach dem Verschieben einer Wand)",
+  m3d_zone_off: "Eigene Wände",
+  m3d_zone_off_hint: "Der Raum zeichnet wieder seine eigenen Wände (alte Methode)",
+  m3d_zone_set: "In die Wände legen",
+  m3d_zone_set_hint: "Der Raum übernimmt die Form des Raums zwischen den Wänden und macht keine eigenen Wände mehr",
+  m3d_walls_first: "Wände zuerst",
+  m3d_walls_first_hint: "Alle Wände dieses Geschosses werden einzelne Wände, die Räume werden in sie gelegt: Räume ändern verschiebt keine Wände mehr",
+  m3d_walls_first_confirm: "Alle Wände dieses Geschosses in einzelne Wände umwandeln? Türen und Fenster bleiben an ihrem Platz. (Rückgängig mit ↶)",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2696,6 +2710,20 @@ const enEditor: Record<EditorKey, string> = {
   m3d_make_lamp: "It is a lamp (link it to a light)",
   m3d_lib_own_lamp: "My own lamp (GLB) …",
   m3d_shell_empty: "Draw a floor's outer walls first (rooms or single walls), then you can start from its outline.",
+  tool_roomwall: "Room in walls",
+  hint_roomwall: "Tap inside a space closed by walls: the room is made at the walls' inner faces",
+  m3d_roomwall_none: "No space closed by walls here – close the walls, then tap again.",
+  m3d_roomwall_all: "All closed spaces ({n})",
+  m3d_zone_on: "Laid inside the walls: the room makes no walls, moving a wall leaves it as it is.",
+  m3d_zone_refit: "Fit to the walls",
+  m3d_zone_refit_hint: "Fit the room to the inner faces of the walls around it again (after a wall moved)",
+  m3d_zone_off: "Own walls",
+  m3d_zone_off_hint: "The room draws its own walls again (former method)",
+  m3d_zone_set: "Lay inside the walls",
+  m3d_zone_set_hint: "The room takes the shape of the space between the walls and makes no walls of its own",
+  m3d_walls_first: "Walls first",
+  m3d_walls_first_hint: "Every wall of this floor becomes a wall of its own and the rooms are laid inside: changing a room no longer moves walls",
+  m3d_walls_first_confirm: "Turn every wall of this floor into walls of their own? Doors and windows stay where they are. (Undo with ↶)",
 };
 
 addTexts(deEditor, enEditor);

@@ -47,7 +47,13 @@ export interface M3dWalls {
 }
 
 /** Maison 3D: a stair made to measure. */
-export const M3D_STAIR_SHAPES = ["straight", "l", "winder", "u", "spiral"] as const;
+export const M3D_STAIR_SHAPES = [
+  "straight",
+  "l",
+  "winder",
+  "u",
+  "spiral",
+] as const;
 export interface M3dStair {
   shape: (typeof M3D_STAIR_SHAPES)[number];
   /** Number of risers (null: about one per 18 cm). */
@@ -66,7 +72,14 @@ export interface M3dStair {
 }
 
 /** Maison 3D: how a floor is laid. */
-export const M3D_FLOOR_PATTERNS = ["straight", "offset", "offset_third", "diagonal", "herringbone", "chevron"] as const;
+export const M3D_FLOOR_PATTERNS = [
+  "straight",
+  "offset",
+  "offset_third",
+  "diagonal",
+  "herringbone",
+  "chevron",
+] as const;
 export type M3dFloorPattern = (typeof M3D_FLOOR_PATTERNS)[number];
 /** Maison 3D: a laid floor – tile or plank size, pattern, joints, colour or an image of one tile (or plank). */
 export interface M3dFloor {
@@ -145,6 +158,11 @@ export interface Room {
   /** Maison 3D: the room's walls – skirting boards and wall tiles (faïence) up to a height. */
   m3d_walls?: M3dWalls | null;
   /**
+   * Maison 3D: a room laid inside walls drawn one by one ("walls first"): it makes no walls of its own, so changing
+   * the room never moves a wall, and moving a wall never changes the room.
+   */
+  m3d_zone?: boolean;
+  /**
    * Split points on each edge (index = edge): distances in metres from points[i] where the wall is cut
    * into parts of their own (each with its own height), e.g. a 2.5 m wall next to a 1.7 m one in line.
    */
@@ -157,7 +175,12 @@ export type OpeningType = "door" | "window" | "garage";
 
 /** Where a window gets its board / sill: automatic, none, only inside or only outside (#655). */
 export type SillBoard = "auto" | "none" | "inside" | "outside";
-export const SILL_BOARDS: readonly SillBoard[] = ["auto", "none", "inside", "outside"];
+export const SILL_BOARDS: readonly SillBoard[] = [
+  "auto",
+  "none",
+  "inside",
+  "outside",
+];
 
 /** Entity link of an opening: null = assigned automatically by area, "none" = no entity. */
 export type EntityRef = string | null;
@@ -333,14 +356,28 @@ export interface Furniture {
   /** Awning: the cover counts the other way round (100 = in). */
   awning_invert?: boolean;
   /** Waste bin: what goes in (decides its usual colours and its words in the waste calendar; null = rest). */
-  bin_kind?: "rest" | "bio" | "paper" | "plastic" | "glass" | "garden" | "recycling" | "other" | null;
+  bin_kind?:
+    | "rest"
+    | "bio"
+    | "paper"
+    | "plastic"
+    | "glass"
+    | "garden"
+    | "recycling"
+    | "other"
+    | null;
   /** Waste bin: its body colour ("#rrggbb"; null = the usual one of its kind in the country). */
   bin_color?: string | null;
   /**
    * Own colours in the homely styles (finishes.ts): wood, fabric (and cushions), fronts and the carcass ("body"),
    * "#rrggbb" each; missing = the look's own (the carcass follows the fronts while it has none).
    */
-  finish?: { wood?: string | null; fabric?: string | null; front?: string | null; body?: string | null } | null;
+  finish?: {
+    wood?: string | null;
+    fabric?: string | null;
+    front?: string | null;
+    body?: string | null;
+  } | null;
   /** Live parts of a pack item (3.4): the entity of each of its slots (slot id -> entity id). */
   binds?: Record<string, string> | null;
   /** Neon sign: its own text (one or two lines, split with |) and the colour of its tubes while no light gives one. */
@@ -357,7 +394,17 @@ export interface Furniture {
   /** Haushalt Pro: an entity that is on while the bin is out (input_boolean, switch, binary_sensor; null = none). */
   bin_out?: EntityRef;
   /** Digital picture frames: what the frame's face shows (null = nothing, a dark pane). */
-  frame_kind?: "calendar" | "camera" | "media" | "person" | "photo" | "weather" | "todo" | "board" | "persons" | null;
+  frame_kind?:
+    | "calendar"
+    | "camera"
+    | "media"
+    | "person"
+    | "photo"
+    | "weather"
+    | "todo"
+    | "board"
+    | "persons"
+    | null;
   /**
    * Digital picture frames: where it comes from – calendar entities (several separated by commas), a camera, a media
    * player, a person, a weather entity, or for a photo an http(s) URL or a stored picture (see pictureUrl).
@@ -447,7 +494,10 @@ export interface Furniture {
    * Maison 3D: an own model's moving part (its groups or materials named door, porte, tiroir, drawer, lid,
    * abattant …) – how it moves and the entity that opens it (a contact, a switch, a cover).
    */
-  m3d_part?: { entity?: string | null; motion?: "left" | "right" | "down" | "up" | "drawer" | null } | null;
+  m3d_part?: {
+    entity?: string | null;
+    motion?: "left" | "right" | "down" | "up" | "drawer" | null;
+  } | null;
   /** LED strip: tilt about its length (°; 0 = lying flat, 90 = its face points sideways, e.g. along a roof slope). */
   tilt?: number;
   /** LED strip: rising along its length (°; up the stairs, a handrail; D539); its height above the floor is its middle. */
@@ -593,7 +643,16 @@ export interface FreeWall {
 export type RoofType = "none" | "flat" | "gable" | "custom";
 
 /** Shapes of a roof section. */
-export const ROOF_SHAPES = ["gable", "hip", "halfhip", "pyramid", "mansard", "pent", "flat", "parapet"] as const;
+export const ROOF_SHAPES = [
+  "gable",
+  "hip",
+  "halfhip",
+  "pyramid",
+  "mansard",
+  "pent",
+  "flat",
+  "parapet",
+] as const;
 export type RoofShape = (typeof ROOF_SHAPES)[number];
 
 /** How a gable, hip or half-hip section ends at one end of its ridge (#466: a hip at one end only). */
@@ -766,7 +825,12 @@ export interface HologramSettings {
   plant_floor?: boolean;
 }
 
-export const DEFAULT_HOLOGRAM: HologramSettings = { field: null, size: 1, right: 0, up: 0 };
+export const DEFAULT_HOLOGRAM: HologramSettings = {
+  field: null,
+  size: 1,
+  right: 0,
+  up: 0,
+};
 
 /**
  * Energie Pro: a cable laid by hand. Its id names the cable ("solar:<field>", "inv:<inverter>", "bat:<battery>",
@@ -816,7 +880,12 @@ export interface SolarString {
   inverter?: string | null;
 }
 
-export const BUTTON_ACTIONS = ["navigate", "more_info", "service", "fire_dom_event"] as const;
+export const BUTTON_ACTIONS = [
+  "navigate",
+  "more_info",
+  "service",
+  "fire_dom_event",
+] as const;
 export type ButtonAction = (typeof BUTTON_ACTIONS)[number];
 
 /**
@@ -860,7 +929,17 @@ export interface Pet {
   floor_id?: string | null;
 }
 
-export const PET_FURS = ["orange", "tabby", "black", "white", "grey", "brown", "calico", "golden", "cream"] as const;
+export const PET_FURS = [
+  "orange",
+  "tabby",
+  "black",
+  "white",
+  "grey",
+  "brown",
+  "calico",
+  "golden",
+  "cream",
+] as const;
 /** The furs each kind comes in (the first is the default). */
 export const PET_FURS_OF: Record<Pet["kind"], readonly string[]> = {
   cat: ["orange", "tabby", "black", "white", "grey", "calico", "cream"],
@@ -868,7 +947,13 @@ export const PET_FURS_OF: Record<Pet["kind"], readonly string[]> = {
   rabbit: ["white", "grey", "brown", "black", "cream"],
 };
 /** Dog breeds, small to large. */
-export const DOG_BREEDS = ["dachshund", "pug", "terrier", "labrador", "shepherd"] as const;
+export const DOG_BREEDS = [
+  "dachshund",
+  "pug",
+  "terrier",
+  "labrador",
+  "shepherd",
+] as const;
 
 export interface BuildingSettings extends StylePlan {
   /** The outside of the house in the homely styles ("#rrggbb", null = like the walls). */
@@ -901,7 +986,13 @@ export interface BuildingSettings extends StylePlan {
   /** Own styles: built-in ones adjusted and named (listed with the others everywhere). */
   styles_custom?: CustomStyle[] | null;
   /** The background behind the 3D house (null: the look's own sky): a colour, a gradient or a picture. */
-  backdrop?: { kind?: "color" | "gradient" | "image" | null; color?: string | null; color2?: string | null; image?: string | null; dim?: number | null } | null;
+  backdrop?: {
+    kind?: "color" | "gradient" | "image" | null;
+    color?: string | null;
+    color2?: string | null;
+    image?: string | null;
+    dim?: number | null;
+  } | null;
   /**
    * Kamera-Cockpit: the live director – which events make a screen (that has it switched on) show them by itself.
    * Every event is off unless switched on.
@@ -980,7 +1071,15 @@ export interface BuildingSettings extends StylePlan {
    * Haushalt Pro: from which hour the day before a bin glows (null = 14) and until which hour on the day (null = 12);
    * only the bins of the next pickup wear a tag (`bin_next_only`), tags only from `bin_days` days before (null = always).
    */
-  household?: { bin_from?: number | null; bin_until?: number | null; notes?: EntityRef; bin_next_only?: boolean | null; bin_days?: number | null; /** Calendars whose entries of today stand in "Today in the household". */ calendars?: string[] | null } | null;
+  household?: {
+    bin_from?: number | null;
+    bin_until?: number | null;
+    notes?: EntityRef;
+    bin_next_only?: boolean | null;
+    bin_days?: number | null;
+    /** Calendars whose entries of today stand in "Today in the household". */ calendars?:
+      string[] | null;
+  } | null;
   /** The floor the editor opens with (null: the first of the list) (D418). */
   editor_floor?: string | null;
   /** Located people in 3D: a neon figure (null = default), a pin, or not shown. */
@@ -988,7 +1087,14 @@ export interface BuildingSettings extends StylePlan {
   /** Fun pack "Halloween": the ghost that floats through the house now and then (on unless switched off). */
   halloween?: { ghost?: boolean } | null;
   /** Fun pack "Winter & Christmas": fairy lights along the eaves, snow on roof and lawn, the New Year's firework (winter.ts). */
-  winter?: { roof_lights?: boolean; roof_entity?: string | null; roof_color?: boolean; roof_outline?: boolean; snow?: boolean; firework?: boolean } | null;
+  winter?: {
+    roof_lights?: boolean;
+    roof_entity?: string | null;
+    roof_color?: boolean;
+    roof_outline?: boolean;
+    snow?: boolean;
+    firework?: boolean;
+  } | null;
   /** Size of the room names in 3D (null = 1, as before). */
   label_scale?: number | null;
   /** The neighbourhood from OpenStreetMap around the house (surroundings.ts), fetched once and kept in the plan. */
@@ -1072,17 +1178,48 @@ export interface StartView {
  * Whether an item is fixed: rooms, walls, doors, windows and outdoor areas follow the plan lock alone,
  * furniture and devices their own lock.
  */
-export function isFixed(item: object | null | undefined, structural: boolean, settings: Pick<BuildingSettings, "lock_plan">): boolean {
+export function isFixed(
+  item: object | null | undefined,
+  structural: boolean,
+  settings: Pick<BuildingSettings, "lock_plan">,
+): boolean {
   if (!item) return false;
-  return structural ? !!settings.lock_plan : !!(item as { locked?: boolean | null }).locked;
+  return structural
+    ? !!settings.lock_plan
+    : !!(item as { locked?: boolean | null }).locked;
 }
 
-export const WEATHER_EFFECTS = ["rain", "snow", "fog", "clouds", "lightning", "sky"] as const;
+export const WEATHER_EFFECTS = [
+  "rain",
+  "snow",
+  "fog",
+  "clouds",
+  "lightning",
+  "sky",
+] as const;
 export type WeatherEffect = (typeof WEATHER_EFFECTS)[number];
 /** The effects shown when the plan does not say: everything but fog (fog greys the whole scene). */
-export const DEFAULT_WEATHER_EFFECTS: WeatherEffect[] = ["rain", "snow", "clouds", "lightning", "sky"];
+export const DEFAULT_WEATHER_EFFECTS: WeatherEffect[] = [
+  "rain",
+  "snow",
+  "clouds",
+  "lightning",
+  "sky",
+];
 
-export const OUTDOOR_TYPES = ["lawn", "terrace", "path", "driveway", "pool", "bed", "wild", "hedge", "fence", "pergola", "balcony"] as const;
+export const OUTDOOR_TYPES = [
+  "lawn",
+  "terrace",
+  "path",
+  "driveway",
+  "pool",
+  "bed",
+  "wild",
+  "hedge",
+  "fence",
+  "pergola",
+  "balcony",
+] as const;
 export type OutdoorType = (typeof OUTDOOR_TYPES)[number];
 
 /** Top of each kind of outdoor area above ground level (pool: its water, below). */
@@ -1113,8 +1250,20 @@ export function outdoorStanding(type: OutdoorType): boolean {
  */
 export function outdoorZones(floor: Floor): Room[] {
   return (floor.outdoor ?? [])
-    .filter((a) => a.area_id && a.points.length >= 3 && !outdoorStanding(a.type))
-    .map((a) => ({ id: a.id, name: (a.name ?? "").trim(), area_id: a.area_id ?? null, points: a.points, floor_material: "wood", outdoor: true, panel: a.panel, hidden: a.hidden, no_state: a.no_state }));
+    .filter(
+      (a) => a.area_id && a.points.length >= 3 && !outdoorStanding(a.type),
+    )
+    .map((a) => ({
+      id: a.id,
+      name: (a.name ?? "").trim(),
+      area_id: a.area_id ?? null,
+      points: a.points,
+      floor_material: "wood",
+      outdoor: true,
+      panel: a.panel,
+      hidden: a.hidden,
+      no_state: a.no_state,
+    }));
 }
 
 /** The rooms of a floor and its outdoor areas that act as rooms. */
@@ -1127,10 +1276,22 @@ export function zonesOf(floor: Floor): Room[] {
  * it. A garden drawn around the whole house took every device of the house for its own – its panel listed them and
  * its "everything off" would have switched them (#1332); a room inside another keeps its devices to itself.
  */
-export function inZone(floor: Floor, room: Room): (x: number, z: number) => boolean {
+export function inZone(
+  floor: Floor,
+  room: Room,
+): (x: number, z: number) => boolean {
   const size = Math.abs(polygonArea(room.points));
-  const inner = zonesOf(floor).filter((r) => r.id !== room.id && r.points.length >= 3 && (room.outdoor && !r.outdoor ? true : Math.abs(polygonArea(r.points)) < size - 0.01));
-  return (x, z) => pointInPolygon([x, z], room.points) && !inner.some((r) => pointInPolygon([x, z], r.points));
+  const inner = zonesOf(floor).filter(
+    (r) =>
+      r.id !== room.id &&
+      r.points.length >= 3 &&
+      (room.outdoor && !r.outdoor
+        ? true
+        : Math.abs(polygonArea(r.points)) < size - 0.01),
+  );
+  return (x, z) =>
+    pointInPolygon([x, z], room.points) &&
+    !inner.some((r) => pointInPolygon([x, z], r.points));
 }
 
 /** The directions an area can fall towards: +x (right in the plan), −x, +z (down in the plan), −z. */
@@ -1145,7 +1306,8 @@ export function outdoorDrop(a: OutdoorArea, x: number, z: number): number {
   const slope = a.slope ?? 0;
   if (!slope || a.type === "pool") return 0;
   const dir = a.slope_dir ?? "x";
-  const proj = (px: number, pz: number) => (dir === "x" ? px : dir === "-x" ? -px : dir === "z" ? pz : -pz);
+  const proj = (px: number, pz: number) =>
+    dir === "x" ? px : dir === "-x" ? -px : dir === "z" ? pz : -pz;
   let lo = Infinity;
   let hi = -Infinity;
   for (const [px, pz] of a.points) {
@@ -1159,8 +1321,15 @@ export function outdoorDrop(a: OutdoorArea, x: number, z: number): number {
 }
 
 /** Height of the surface of an area at a point, in floor coordinates (offset and slope included). */
-export function outdoorTopAt(floor: Floor, a: OutdoorArea, x: number, z: number): number {
-  return areaGround(floor, a) + OUTDOOR_TOP[a.type] - groundDrop(floor, a, x, z);
+export function outdoorTopAt(
+  floor: Floor,
+  a: OutdoorArea,
+  x: number,
+  z: number,
+): number {
+  return (
+    areaGround(floor, a) + OUTDOOR_TOP[a.type] - groundDrop(floor, a, x, z)
+  );
 }
 
 /**
@@ -1177,7 +1346,10 @@ export interface Terrain {
 /** Default ground: the lawn 0.2 m under the ground floor. */
 export const DEFAULT_GROUND = -0.2;
 
-let terrainNow: { set: boolean; level: number } = { set: false, level: DEFAULT_GROUND };
+let terrainNow: { set: boolean; level: number } = {
+  set: false,
+  level: DEFAULT_GROUND,
+};
 
 /** The plan's ground for the height functions below (set with the building, like the packs). */
 export function setTerrain(b: Pick<Building, "settings"> | null): void {
@@ -1202,13 +1374,23 @@ export function areaGround(floor: Floor, a: OutdoorArea): number {
 }
 
 /** How far an outdoor area's surface lies below its level at a point: its own slope (pools stay level). */
-export function groundDrop(_floor: Floor, a: OutdoorArea, x: number, z: number): number {
+export function groundDrop(
+  _floor: Floor,
+  a: OutdoorArea,
+  x: number,
+  z: number,
+): number {
   return a.type === "pool" ? 0 : outdoorDrop(a, x, z);
 }
 
 /** Height outdoor lamps stand on at a point: ground level, or the top of a terrace or bed there. */
 export function outdoorGround(floor: Floor, x: number, z: number): number {
-  const inside = (floor.outdoor ?? []).filter((o) => !outdoorStanding(o.type) && o.type !== "pool" && pointInPolygon([x, z], o.points));
+  const inside = (floor.outdoor ?? []).filter(
+    (o) =>
+      !outdoorStanding(o.type) &&
+      o.type !== "pool" &&
+      pointInPolygon([x, z], o.points),
+  );
   // an area cut out of the one beneath it wins over that one
   const a = [...inside].reverse().find((o) => o.cut) ?? inside[0];
   return a ? outdoorTopAt(floor, a, x, z) : groundLevel(floor);
@@ -1219,10 +1401,17 @@ export function outdoorGround(floor: Floor, x: number, z: number): number {
  * areas lying there – a terrace drawn on a lawn is on top. The window light at night lies on it, not under it (#893).
  */
 export function outdoorSurface(floor: Floor, x: number, z: number): number {
-  const inside = (floor.outdoor ?? []).filter((o) => !outdoorStanding(o.type) && o.type !== "pool" && pointInPolygon([x, z], o.points));
+  const inside = (floor.outdoor ?? []).filter(
+    (o) =>
+      !outdoorStanding(o.type) &&
+      o.type !== "pool" &&
+      pointInPolygon([x, z], o.points),
+  );
   const cut = [...inside].reverse().find((o) => o.cut);
   if (cut) return outdoorTopAt(floor, cut, x, z);
-  return inside.length ? Math.max(...inside.map((a) => outdoorTopAt(floor, a, x, z))) : groundLevel(floor);
+  return inside.length
+    ? Math.max(...inside.map((a) => outdoorTopAt(floor, a, x, z)))
+    : groundLevel(floor);
 }
 
 /** Auto Pro: which entities tell the car's state; null = automatic (an entity of the car's Home Assistant device). */
@@ -1279,7 +1468,8 @@ export function gateSpans(a: OutdoorArea): GateSpan[] {
   const out: GateSpan[] = [];
   for (const gate of a.gates) {
     // an open fence has no closing edge
-    if (gate.edge < 0 || gate.edge >= n || (a.open && gate.edge === n - 1)) continue;
+    if (gate.edge < 0 || gate.edge >= n || (a.open && gate.edge === n - 1))
+      continue;
     const p = a.points[gate.edge];
     const q = a.points[(gate.edge + 1) % n];
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
@@ -1420,18 +1610,32 @@ export interface PoolJoint {
 }
 
 /** Position of a sand filter's six-way valve. */
-export type ValvePosition = "filter" | "backwash" | "rinse" | "waste" | "recirculate" | "closed";
-export const VALVE_POSITIONS: ValvePosition[] = ["filter", "backwash", "rinse", "waste", "recirculate", "closed"];
+export type ValvePosition =
+  "filter" | "backwash" | "rinse" | "waste" | "recirculate" | "closed";
+export const VALVE_POSITIONS: ValvePosition[] = [
+  "filter",
+  "backwash",
+  "rinse",
+  "waste",
+  "recirculate",
+  "closed",
+];
 
 /** Top of a pool's rim in floor coordinates: a little (or `rim` metres) above the lawn, or an above-ground pool's wall height. */
 export function poolRimY(floor: Floor, a: OutdoorArea): number {
   const g = areaGround(floor, a);
-  return g + (a.above ? poolHeight(a) : Math.min(2, Math.max(-0.3, a.rim ?? 0.06)));
+  return (
+    g + (a.above ? poolHeight(a) : Math.min(2, Math.max(-0.3, a.rim ?? 0.06)))
+  );
 }
 
 /** A pool's depth from the rim down to its floor (m): its own, else 1.5 m in the ground or the wall height of an above-ground pool. */
 export function poolDepth(a: OutdoorArea): number {
-  return a.depth && a.depth >= 0.3 ? Math.min(5, a.depth) : a.above ? poolHeight(a) : 1.5;
+  return a.depth && a.depth >= 0.3
+    ? Math.min(5, a.depth)
+    : a.above
+      ? poolHeight(a)
+      : 1.5;
 }
 
 /**
@@ -1441,7 +1645,13 @@ export function poolDepth(a: OutdoorArea): number {
 export function poolSunken(floor: Floor, a: OutdoorArea): boolean {
   if (a.above) return false;
   return (floor.outdoor ?? []).some(
-    (b) => b !== a && b.type !== "pool" && !outdoorStanding(b.type) && !b.cut && b.points.length >= 3 && a.points.every((p) => pointInPolygon(p, b.points)),
+    (b) =>
+      b !== a &&
+      b.type !== "pool" &&
+      !outdoorStanding(b.type) &&
+      !b.cut &&
+      b.points.length >= 3 &&
+      a.points.every((p) => pointInPolygon(p, b.points)),
   );
 }
 
@@ -1462,17 +1672,32 @@ export function poolHeight(a: OutdoorArea): number {
 }
 
 /** The outline of a pool of the given shape inside a box: rectangle, circle (as wide as the box's short side) or oval (a stadium). */
-export function poolShapePoints(shape: "rect" | "round" | "oval", x0: number, z0: number, x1: number, z1: number): Vec2[] {
+export function poolShapePoints(
+  shape: "rect" | "round" | "oval",
+  x0: number,
+  z0: number,
+  x1: number,
+  z1: number,
+): Vec2[] {
   const r2 = (v: number) => Math.round(v * 1000) / 1000;
   const w = x1 - x0;
   const d = z1 - z0;
   const cx = (x0 + x1) / 2;
   const cz = (z0 + z1) / 2;
-  if (shape === "rect") return [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+  if (shape === "rect")
+    return [
+      [x0, z0],
+      [x1, z0],
+      [x1, z1],
+      [x0, z1],
+    ];
   const n = 40;
   if (shape === "round") {
     const r = Math.min(w, d) / 2;
-    return Array.from({ length: n }, (_, i): Vec2 => [r2(cx + r * Math.cos((i / n) * Math.PI * 2)), r2(cz + r * Math.sin((i / n) * Math.PI * 2))]);
+    return Array.from({ length: n }, (_, i): Vec2 => [
+      r2(cx + r * Math.cos((i / n) * Math.PI * 2)),
+      r2(cz + r * Math.sin((i / n) * Math.PI * 2)),
+    ]);
   }
   // oval: straight long sides and half circles at the short ends
   const along = w >= d;
@@ -1555,14 +1780,37 @@ export const DEFAULT_ENERGY: EnergySettings = {
   tariff: null,
 };
 
-export const FLOOR_MATERIALS = ["wood", "oak", "tiles", "carpet", "stone", "concrete"] as const;
+export const FLOOR_MATERIALS = [
+  "wood",
+  "oak",
+  "tiles",
+  "carpet",
+  "stone",
+  "concrete",
+] as const;
 
-export const DEFAULT_ROOF: RoofSettings = { type: "none", pitch: 35, overhang: 0.4 };
+export const DEFAULT_ROOF: RoofSettings = {
+  type: "none",
+  pitch: 35,
+  overhang: 0.4,
+};
 
-export const DEFAULT_SETTINGS: BuildingSettings = { wall_exterior: 0.24, wall_interior: 0.12, grid: 0.05, north: 0, roof: { ...DEFAULT_ROOF } };
+export const DEFAULT_SETTINGS: BuildingSettings = {
+  wall_exterior: 0.24,
+  wall_interior: 0.12,
+  grid: 0.05,
+  north: 0,
+  roof: { ...DEFAULT_ROOF },
+};
 
 export function emptyBuilding(): Building {
-  return { version: 1, floors: [], settings: { ...DEFAULT_SETTINGS }, energy: { ...DEFAULT_ENERGY }, presence: [] };
+  return {
+    version: 1,
+    floors: [],
+    settings: { ...DEFAULT_SETTINGS },
+    energy: { ...DEFAULT_ENERGY },
+    presence: [],
+  };
 }
 
 export function newFloor(id: string, name: string, elevation: number): Floor {
@@ -1587,9 +1835,16 @@ export function newFloor(id: string, name: string, elevation: number): Floor {
 export const LEVEL_HEIGHT = 2.75;
 
 /** Where a new floor goes: at its Home Assistant level if known, otherwise on top. */
-export function floorElevation(floors: Floor[], level: number | null | undefined): number {
-  if (level != null && Number.isFinite(level)) return Math.round(level * LEVEL_HEIGHT * 100) / 100;
-  const top = floors.reduce<Floor | null>((t, f) => (!t || f.elevation > t.elevation ? f : t), null);
+export function floorElevation(
+  floors: Floor[],
+  level: number | null | undefined,
+): number {
+  if (level != null && Number.isFinite(level))
+    return Math.round(level * LEVEL_HEIGHT * 100) / 100;
+  const top = floors.reduce<Floor | null>(
+    (t, f) => (!t || f.elevation > t.elevation ? f : t),
+    null,
+  );
   return top ? Math.round((top.elevation + top.height + 0.25) * 100) / 100 : 0;
 }
 
@@ -1599,8 +1854,14 @@ export function floorElevation(floors: Floor[], level: number | null | undefined
  * the gap the two had between them. A floor that hangs in the air (the floor under it was deleted) goes down onto the
  * one below instead of swapping with it. The list comes back from bottom to top; null when there is nothing to do.
  */
-export function moveFloorInHouse(floors: Floor[], id: string, dir: -1 | 1): Floor[] | null {
-  const order = floors.map((f) => ({ ...f })).sort((x, y) => x.elevation - y.elevation);
+export function moveFloorInHouse(
+  floors: Floor[],
+  id: string,
+  dir: -1 | 1,
+): Floor[] | null {
+  const order = floors
+    .map((f) => ({ ...f }))
+    .sort((x, y) => x.elevation - y.elevation);
   const i = order.findIndex((f) => f.id === id);
   const j = i + dir;
   if (i < 0 || j < 0 || j >= order.length) return null;
@@ -1625,10 +1886,17 @@ export function moveFloorInHouse(floors: Floor[], id: string, dir: -1 | 1): Floo
  * the plan's linked floors means "on top of the house", whatever the heights of the floors below add up to (a new
  * attic stood between the ground floor and the upper floor when those were higher or lower than a standard storey).
  */
-export function linkedFloorElevation(floors: Floor[], level: number | null | undefined, levelOf: (f: Floor) => number | null | undefined): number {
+export function linkedFloorElevation(
+  floors: Floor[],
+  level: number | null | undefined,
+  levelOf: (f: Floor) => number | null | undefined,
+): number {
   if (level != null && Number.isFinite(level)) {
-    const levels = floors.map(levelOf).filter((l): l is number => l != null && Number.isFinite(l));
-    if (levels.length && levels.every((l) => l < level)) return floorElevation(floors, null);
+    const levels = floors
+      .map(levelOf)
+      .filter((l): l is number => l != null && Number.isFinite(l));
+    if (levels.length && levels.every((l) => l < level))
+      return floorElevation(floors, null);
   }
   return floorElevation(floors, level);
 }
@@ -1637,7 +1905,11 @@ export function linkedFloorElevation(floors: Floor[], level: number | null | und
  * Rooms for areas as 4 × 3 m tiles in rows beside a floor's existing rooms, to be dragged into place
  * and resized.
  */
-export function roomTiles(floor: Floor, areas: { area_id: string; name: string }[], id: () => string): Room[] {
+export function roomTiles(
+  floor: Floor,
+  areas: { area_id: string; name: string }[],
+  id: () => string,
+): Room[] {
   const xs = floor.rooms.flatMap((r) => r.points.map((p) => p[0]));
   const zs = floor.rooms.flatMap((r) => r.points.map((p) => p[1]));
   const x0 = xs.length ? Math.ceil(Math.max(...xs)) + 1 : 0;
@@ -1645,7 +1917,18 @@ export function roomTiles(floor: Floor, areas: { area_id: string; name: string }
   return areas.map((a, i) => {
     const x = x0 + (i % 3) * 4.5;
     const z = z0 + Math.floor(i / 3) * 3.5;
-    return { id: id(), name: a.name, area_id: a.area_id, points: [[x, z], [x + 4, z], [x + 4, z + 3], [x, z + 3]] as Vec2[], floor_material: "wood" };
+    return {
+      id: id(),
+      name: a.name,
+      area_id: a.area_id,
+      points: [
+        [x, z],
+        [x + 4, z],
+        [x + 4, z + 3],
+        [x, z + 3],
+      ] as Vec2[],
+      floor_material: "wood",
+    };
   });
 }
 
@@ -1654,15 +1937,27 @@ export function roomTiles(floor: Floor, areas: { area_id: string; name: string }
  * frame) to a plan point; the opposite corner stays in place. Sizes snap to `grid`.
  */
 /** A corner of an item in the plan, optionally `out` metres further out along both of its sides. */
-export function furnitureCorner(f: Pick<Furniture, "x" | "z" | "w" | "d" | "rotation">, corner: [1 | -1, 1 | -1], out = 0): Vec2 {
+export function furnitureCorner(
+  f: Pick<Furniture, "x" | "z" | "w" | "d" | "rotation">,
+  corner: [1 | -1, 1 | -1],
+  out = 0,
+): Vec2 {
   const a = (f.rotation * Math.PI) / 180;
   const [sx, sz] = corner;
   const hw = f.w / 2 + out;
   const hd = f.d / 2 + out;
-  return [f.x + sx * hw * Math.cos(a) - sz * hd * Math.sin(a), f.z + sx * hw * Math.sin(a) + sz * hd * Math.cos(a)];
+  return [
+    f.x + sx * hw * Math.cos(a) - sz * hd * Math.sin(a),
+    f.z + sx * hw * Math.sin(a) + sz * hd * Math.cos(a),
+  ];
 }
 
-export function resizeFurniture(f: Furniture, corner: [1 | -1, 1 | -1], p: Vec2, grid: number): Pick<Furniture, "x" | "z" | "w" | "d"> {
+export function resizeFurniture(
+  f: Furniture,
+  corner: [1 | -1, 1 | -1],
+  p: Vec2,
+  grid: number,
+): Pick<Furniture, "x" | "z" | "w" | "d"> {
   const a = (f.rotation * Math.PI) / 180;
   const c = Math.cos(a);
   const s = Math.sin(a);
@@ -1676,7 +1971,12 @@ export function resizeFurniture(f: Furniture, corner: [1 | -1, 1 | -1], p: Vec2,
   const w = snapSize((dx * c + dz * s) * sx);
   const d = snapSize((-dx * s + dz * c) * sz);
   const r = (v: number) => Math.round(v * 1000) / 1000;
-  return { x: r(ax + sx * (w / 2) * c - sz * (d / 2) * s), z: r(az + sx * (w / 2) * s + sz * (d / 2) * c), w: r(w), d: r(d) };
+  return {
+    x: r(ax + sx * (w / 2) * c - sz * (d / 2) * s),
+    z: r(az + sx * (w / 2) * s + sz * (d / 2) * c),
+    w: r(w),
+    d: r(d),
+  };
 }
 
 export const FURNITURE_TYPES = [
@@ -1772,13 +2072,75 @@ export const FURNITURE_TYPES = [
 
 /** Furniture library sections (the editor lists them in this order). */
 export const FURNITURE_GROUPS: Record<string, FurnitureType[]> = {
-  lights: ["lamp_ceiling", "lamp_downlight", "lamp_spot", "lamp_panel", "lamp_pendant", "lamp_fan", "lamp_floor", "lamp_uplight", "lamp_table", "lamp_wall", "led_strip", "lamp_bollard", "lamp_garden"],
-  living: ["sofa", "sofa_l", "sofa_u", "armchair", "stool", "coffee_table", "tv_board", "tv_wall", "sideboard", "shelf", "plant", "rug", "neon_sign", "wood_stove", "sofa_kivik", "besta", "model3d"],
-  dining: ["table", "table_round", "chair", "bench", "corner_bench", "bar_stool"],
-  kitchen: ["kitchen", "kitchen_wall", "kitchen_tall", "island", "worktop", "sink", "stove", "hob", "oven_column", "dishwasher", "fridge"],
+  lights: [
+    "lamp_ceiling",
+    "lamp_downlight",
+    "lamp_spot",
+    "lamp_panel",
+    "lamp_pendant",
+    "lamp_fan",
+    "lamp_floor",
+    "lamp_uplight",
+    "lamp_table",
+    "lamp_wall",
+    "led_strip",
+    "lamp_bollard",
+    "lamp_garden",
+  ],
+  living: [
+    "sofa",
+    "sofa_l",
+    "sofa_u",
+    "armchair",
+    "stool",
+    "coffee_table",
+    "tv_board",
+    "tv_wall",
+    "sideboard",
+    "shelf",
+    "plant",
+    "rug",
+    "neon_sign",
+    "wood_stove",
+    "sofa_kivik",
+    "besta",
+    "model3d",
+  ],
+  dining: [
+    "table",
+    "table_round",
+    "chair",
+    "bench",
+    "corner_bench",
+    "bar_stool",
+  ],
+  kitchen: [
+    "kitchen",
+    "kitchen_wall",
+    "kitchen_tall",
+    "island",
+    "worktop",
+    "sink",
+    "stove",
+    "hob",
+    "oven_column",
+    "dishwasher",
+    "fridge",
+  ],
   sleeping: ["bed", "bunk_bed", "nightstand", "wardrobe", "dresser"],
   bath: ["bathtub", "shower", "wc", "washbasin", "washer", "dryer"],
-  work: ["desk", "worktop", "office_chair", "tall_cabinet", "coat_rack", "radiator", "ac_unit", "stairs", "stairs_u", "robot_vacuum"],
+  work: [
+    "desk",
+    "worktop",
+    "office_chair",
+    "tall_cabinet",
+    "coat_rack",
+    "radiator",
+    "ac_unit",
+    "stairs",
+    "stairs_u",
+    "robot_vacuum",
+  ],
   vehicles: ["parking"],
   outdoor: ["awning"],
   household: ["waste_bin", "mailbox"],
@@ -1787,11 +2149,23 @@ export const FURNITURE_GROUPS: Record<string, FurnitureType[]> = {
 
 /** Energy devices: placed and set up in the Energy tool (stored like furniture, not in the library). */
 /** Pool Pro: the devices of a pool's technical room (they stand in the plan like furniture, the pipes join them). */
-export const POOL_DEVICES = ["pool_pump", "pool_filter", "pool_heat_pump", "pool_dosing", "pool_valve"] as const;
+export const POOL_DEVICES = [
+  "pool_pump",
+  "pool_filter",
+  "pool_heat_pump",
+  "pool_dosing",
+  "pool_valve",
+] as const;
 /** Height of a ball valve's pipe above the floor. */
 export const POOL_VALVE_Y = 0.3;
 
-export const ENERGY_DEVICES = ["meter", "inverter", "home_battery", "wallbox", "grid_point"] as const;
+export const ENERGY_DEVICES = [
+  "meter",
+  "inverter",
+  "home_battery",
+  "wallbox",
+  "grid_point",
+] as const;
 
 /** Furniture that can show a linked entity (TV state, power, …). */
 /** Lamps: drawn live (they glow with their light) and tapped directly in 3D. */
@@ -1820,7 +2194,11 @@ export const WALL_LAMP_Y = 1.75;
  * light (a downstand beam, ceiling beams) start under the ceiling and can be lowered (#287).
  */
 export function canLift(f: Pick<Furniture, "type">): boolean {
-  if (["lamp_pendant", "lamp_fan", "stairwell", "parking"].includes(f.type) || STAIR_TYPES.has(f.type)) return false;
+  if (
+    ["lamp_pendant", "lamp_fan", "stairwell", "parking"].includes(f.type) ||
+    STAIR_TYPES.has(f.type)
+  )
+    return false;
   const item = packItem(f.type);
   // a pack's flat ceiling light (a workshop batten, a hexagon panel) can be lowered like the built-in LED panel (#645)
   return !(item?.mount === "ceiling" && item.light && item.light !== "panel");
@@ -1831,10 +2209,16 @@ export function canLift(f: Pick<Furniture, "type">): boolean {
  * light the worktop (#311), under a staircase: their height above the floor is that of their underside, this far
  * below the top they hang from. Without a height of their own they stay at the ceiling.
  */
-export const LIFT_SPOTS = new Set<string>(["lamp_downlight", "lamp_spot", "lamp_ceiling", "lamp_panel"]);
+export const LIFT_SPOTS = new Set<string>([
+  "lamp_downlight",
+  "lamp_spot",
+  "lamp_ceiling",
+  "lamp_panel",
+]);
 export function spotDepth(type: string, h: number): number {
   if (type === "lamp_spot") return Math.max(0.06, h) + 0.008;
-  if (type === "lamp_ceiling" || type === "lamp_panel") return Math.max(0.02, h) + 0.005;
+  if (type === "lamp_ceiling" || type === "lamp_panel")
+    return Math.max(0.02, h) + 0.005;
   return 0.02;
 }
 
@@ -1883,14 +2267,22 @@ const SURFACES = new Set<string>([
  * Positions of a rows × cols grid of lamps in a room: cells of equal size over the room's bounding box,
  * one lamp per cell centre that lies inside the room (L-shaped rooms simply leave cells out).
  */
-export function spotGrid(room: Room, rows: number, cols: number, inset = 0): Vec2[] {
+export function spotGrid(
+  room: Room,
+  rows: number,
+  cols: number,
+  inset = 0,
+): Vec2[] {
   const b = bounds(room.points);
   const w = b.x1 - b.x0 - 2 * inset;
   const d = b.z1 - b.z0 - 2 * inset;
   const out: Vec2[] = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const p: Vec2 = [Math.round((b.x0 + inset + (w / cols) * (c + 0.5)) * 1000) / 1000, Math.round((b.z0 + inset + (d / rows) * (r + 0.5)) * 1000) / 1000];
+      const p: Vec2 = [
+        Math.round((b.x0 + inset + (w / cols) * (c + 0.5)) * 1000) / 1000,
+        Math.round((b.z0 + inset + (d / rows) * (r + 0.5)) * 1000) / 1000,
+      ];
       if (pointInPolygon(p, room.points)) out.push(p);
     }
   }
@@ -1902,7 +2294,9 @@ export type Direction = "right" | "down" | "left" | "up";
 /** Point `length` metres from `p` in a plan direction (right = +x, down = +z, as in the editor). */
 export function step(p: Vec2, length: number, dir: Direction): Vec2 {
   const r = (v: number) => Math.round(v * 1000) / 1000;
-  const [dx, dz] = { right: [1, 0], down: [0, 1], left: [-1, 0], up: [0, -1] }[dir];
+  const [dx, dz] = { right: [1, 0], down: [0, 1], left: [-1, 0], up: [0, -1] }[
+    dir
+  ];
   return [r(p[0] + dx * length), r(p[1] + dz * length)];
 }
 
@@ -1915,13 +2309,19 @@ export function step(p: Vec2, length: number, dir: Direction): Vec2 {
  * The change when an item's first "state from" entity is picked: "none" moves a second one up into its place (and
  * clears the second), so no hidden second state keeps lighting the item (#645).
  */
-export function clearFirstState(f: Pick<Furniture, "state_entity2">, v: string | null): Pick<Furniture, "state_entity" | "state_entity2"> {
+export function clearFirstState(
+  f: Pick<Furniture, "state_entity2">,
+  v: string | null,
+): Pick<Furniture, "state_entity" | "state_entity2"> {
   if (v && v !== "none") return { state_entity: v };
-  const second = f.state_entity2 && f.state_entity2 !== "none" ? f.state_entity2 : null;
+  const second =
+    f.state_entity2 && f.state_entity2 !== "none" ? f.state_entity2 : null;
   return { state_entity: second, state_entity2: null };
 }
 
-export function builtinBase(f: Pick<Furniture, "type" | "h"> & { variant?: string | null }): number {
+export function builtinBase(
+  f: Pick<Furniture, "type" | "h"> & { variant?: string | null },
+): number {
   switch (f.type) {
     case "home_battery":
       // a wall battery hangs at hip height
@@ -1943,7 +2343,13 @@ export function builtinBase(f: Pick<Furniture, "type" | "h"> & { variant?: strin
       return 2.3;
     case "mailbox":
       // a wall mailbox and a mailbox bank hang on the wall
-      return f.variant === "bank" ? 0.75 : f.variant === "pole" || f.variant === "pillar" || f.variant === "parcel" ? 0 : 1.0;
+      return f.variant === "bank"
+        ? 0.75
+        : f.variant === "pole" ||
+            f.variant === "pillar" ||
+            f.variant === "parcel"
+          ? 0
+          : 1.0;
     case "wall_switch":
       return 1.05;
     case "wall_socket":
@@ -1969,11 +2375,26 @@ const HIGH_SLAB = 1.2;
  * worktop high up (a step of stairs built from worktops, a shelf board) has room beneath it: what fits under it stays
  * on the floor (#614) – one at kitchen or bar height still carries what is put on it.
  */
-export function surfaceHeight(floor: Floor, x: number, z: number, itemH = 0): number {
+export function surfaceHeight(
+  floor: Floor,
+  x: number,
+  z: number,
+  itemH = 0,
+): number {
   let top = 0;
   for (const f of floor.furniture) {
-    if (!(SURFACES.has(f.type) || packItem(f.type)?.surface) || !pointInPolygon([x, z], furnitureFootprint(f))) continue;
-    if (f.type === "worktop" && itemH > 0 && f.h - WORKTOP_SLAB >= HIGH_SLAB && itemH <= f.h - WORKTOP_SLAB - 0.02) continue;
+    if (
+      !(SURFACES.has(f.type) || packItem(f.type)?.surface) ||
+      !pointInPolygon([x, z], furnitureFootprint(f))
+    )
+      continue;
+    if (
+      f.type === "worktop" &&
+      itemH > 0 &&
+      f.h - WORKTOP_SLAB >= HIGH_SLAB &&
+      itemH <= f.h - WORKTOP_SLAB - 0.02
+    )
+      continue;
     top = Math.max(top, f.h);
   }
   return top;
@@ -1981,7 +2402,11 @@ export function surfaceHeight(floor: Floor, x: number, z: number, itemH = 0): nu
 
 /** "Glotze, Wohnzimmerfernseher" → the names, trimmed, empty ones dropped (at most 12). */
 export function splitAliases(text: string): string[] | undefined {
-  const out = text.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean).slice(0, 12);
+  const out = text
+    .split(/[,;\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 12);
   return out.length ? out : undefined;
 }
 
@@ -1997,12 +2422,22 @@ export function gangsOf(f: Pick<Furniture, "gangs">): Gang[] {
 
 /** Width of a frame with n gangs (a single one 8.5 cm, each more 7.1 cm). */
 export function gangPlateWidth(n: number): number {
-  return Math.round((0.085 + 0.071 * (Math.max(1, Math.min(MAX_GANGS, n)) - 1)) * 1000) / 1000;
+  return (
+    Math.round(
+      (0.085 + 0.071 * (Math.max(1, Math.min(MAX_GANGS, n)) - 1)) * 1000,
+    ) / 1000
+  );
 }
 
 /** The different entities a wall switch or socket switches (two sockets on one relay count once). */
 export function gangEntities(f: Pick<Furniture, "gangs">): string[] {
-  return [...new Set(gangsOf(f).map((g) => g.entity).filter((e): e is string => !!e && e !== "none"))];
+  return [
+    ...new Set(
+      gangsOf(f)
+        .map((g) => g.entity)
+        .filter((e): e is string => !!e && e !== "none"),
+    ),
+  ];
 }
 
 /** Wi-Fi access point and water heater: technical items with their own form (D582). */
@@ -2016,8 +2451,12 @@ export const TECH_SIZE: Record<string, [number, number, number]> = {
 };
 
 /** Where an access point or water heater hangs by default: an access point under the ceiling or high on the wall, a slim tank at 1.1 m. */
-export function techBase(f: { type: string; variant?: string | null; h: number }, ceiling: number): number | null {
-  if (f.type === "wifi_ap") return f.variant === "wall" ? 2.1 : Math.max(0, ceiling - f.h);
+export function techBase(
+  f: { type: string; variant?: string | null; h: number },
+  ceiling: number,
+): number | null {
+  if (f.type === "wifi_ap")
+    return f.variant === "wall" ? 2.1 : Math.max(0, ceiling - f.h);
   if (f.type === "water_heater") return f.variant === "wall" ? 1.1 : 0;
   return null;
 }
@@ -2170,26 +2609,64 @@ export const OPENING_DEFAULTS = {
 
 /** Kinds of openings offered when placing one; a terrace door is a window down to the floor. */
 /** Door looks: room doors, front doors (with glass, one or two sidelights), a glass door, a sliding door. */
-export const DOOR_STYLES = ["interior", "front", "front_glass", "sidelight", "sidelights", "glass", "sliding", "pocket", "passage"] as const;
+export const DOOR_STYLES = [
+  "interior",
+  "front",
+  "front_glass",
+  "sidelight",
+  "sidelights",
+  "glass",
+  "sliding",
+  "pocket",
+  "passage",
+] as const;
 /** "glass_wall": fixed floor-to-ceiling glazing without sashes, slim mullions (an indoor glass wall, #163). */
 /** "slide": a lift-and-slide door or sliding window – one pane fixed, the other slides in front of it (#397, #361). */
-export const WINDOW_STYLES = ["standard", "bars", "glass_wall", "slide"] as const;
-export type OpeningStyle = (typeof DOOR_STYLES)[number] | (typeof WINDOW_STYLES)[number];
+export const WINDOW_STYLES = [
+  "standard",
+  "bars",
+  "glass_wall",
+  "slide",
+] as const;
+export type OpeningStyle =
+  (typeof DOOR_STYLES)[number] | (typeof WINDOW_STYLES)[number];
 /** Maison 3D: faces of a door leaf. */
-export const DOOR_FACES = ["flat", "panels", "panels4", "grooves", "half_glass", "glass_strip"] as const;
+export const DOOR_FACES = [
+  "flat",
+  "panels",
+  "panels4",
+  "grooves",
+  "half_glass",
+  "glass_strip",
+] as const;
 export type DoorFace = (typeof DOOR_FACES)[number];
 
 /** Maison 3D: glazing bars of an opening – the counts set, or one of each for the "bars" style (clamped to 0 … 8). */
-export function glazingBars(o: Pick<Opening, "style" | "bars_v" | "bars_h">): { v: number; h: number } {
-  const clamp = (n: number | null | undefined) => Math.max(0, Math.min(12, Math.round(Number(n) || 0)));
-  if (o.bars_v == null && o.bars_h == null) return o.style === "bars" ? { v: 1, h: 1 } : { v: 0, h: 0 };
+export function glazingBars(o: Pick<Opening, "style" | "bars_v" | "bars_h">): {
+  v: number;
+  h: number;
+} {
+  const clamp = (n: number | null | undefined) =>
+    Math.max(0, Math.min(12, Math.round(Number(n) || 0)));
+  if (o.bars_v == null && o.bars_h == null)
+    return o.style === "bars" ? { v: 1, h: 1 } : { v: 0, h: 0 };
   return { v: clamp(o.bars_v), h: clamp(o.bars_h) };
 }
 
 /** The style an opening is drawn with: its own, or the automatic one for its wall. */
-export function openingStyle(o: Pick<Opening, "type" | "style">, exterior: boolean): OpeningStyle {
-  if (o.type === "door") return o.style && (DOOR_STYLES as readonly string[]).includes(o.style) ? o.style : exterior ? "front" : "interior";
-  return o.style && (WINDOW_STYLES as readonly string[]).includes(o.style) ? o.style : "standard";
+export function openingStyle(
+  o: Pick<Opening, "type" | "style">,
+  exterior: boolean,
+): OpeningStyle {
+  if (o.type === "door")
+    return o.style && (DOOR_STYLES as readonly string[]).includes(o.style)
+      ? o.style
+      : exterior
+        ? "front"
+        : "interior";
+  return o.style && (WINDOW_STYLES as readonly string[]).includes(o.style)
+    ? o.style
+    : "standard";
 }
 
 /**
@@ -2218,17 +2695,39 @@ export function sidelightLayout(
     s1 *= k;
     s2 *= k;
   }
-  if (both) return { panels: [[0.02, 0.02 + s1], [W - 0.02 - s2, W - 0.02]], x0: 0.02 + s1, x1: W - 0.02 - s2 };
+  if (both)
+    return {
+      panels: [
+        [0.02, 0.02 + s1],
+        [W - 0.02 - s2, W - 0.02],
+      ],
+      x0: 0.02 + s1,
+      x1: W - 0.02 - s2,
+    };
   // one panel: at the start when the hinge is at the end (opposite), or at the hinge when asked for
   const atStart = hingeAtStart ? !!o.sidelight_hinge : !o.sidelight_hinge;
-  return atStart ? { panels: [[0.02, 0.02 + s1]], x0: 0.02 + s1, x1: W - 0.02 } : { panels: [[W - 0.02 - s1, W - 0.02]], x0: 0.02, x1: W - 0.02 - s1 };
+  return atStart
+    ? { panels: [[0.02, 0.02 + s1]], x0: 0.02 + s1, x1: W - 0.02 }
+    : { panels: [[W - 0.02 - s1, W - 0.02]], x0: 0.02, x1: W - 0.02 - s1 };
 }
 
 /**
  * Where a door's lock sits along the opening (0 … W from its start): the middle of the leaf, beside any sidelight;
  * on a double door or terrace door the middle of the main leaf – the one on the hinge side – not the seam (#645).
  */
-export function lockAlong(o: Pick<Opening, "type" | "style" | "width" | "leaves" | "sidelight_hinge" | "sidelight_width" | "sidelight_width2">, hingeAtStart: boolean): number {
+export function lockAlong(
+  o: Pick<
+    Opening,
+    | "type"
+    | "style"
+    | "width"
+    | "leaves"
+    | "sidelight_hinge"
+    | "sidelight_width"
+    | "sidelight_width2"
+  >,
+  hingeAtStart: boolean,
+): number {
   const W = o.width;
   const lights = sidelightLayout(W, openingStyle(o, false), hingeAtStart, o);
   const x0 = lights?.x0 ?? 0;
@@ -2239,30 +2738,95 @@ export function lockAlong(o: Pick<Opening, "type" | "style" | "width" | "leaves"
 
 /** A front door look (thick leaf, threshold, light above it). */
 export function isFrontDoor(style: OpeningStyle): boolean {
-  return style === "front" || style === "front_glass" || style === "sidelight" || style === "sidelights";
+  return (
+    style === "front" ||
+    style === "front_glass" ||
+    style === "sidelight" ||
+    style === "sidelights"
+  );
 }
 
 export const OPENING_PRESETS = {
-  door: { type: "door", leaves: 1, width: 0.9, sill: 0, height: 2.05, style: "interior" },
-  front: { type: "door", leaves: 1, width: 1.0, sill: 0, height: 2.1, style: "front" },
+  door: {
+    type: "door",
+    leaves: 1,
+    width: 0.9,
+    sill: 0,
+    height: 2.05,
+    style: "interior",
+  },
+  front: {
+    type: "door",
+    leaves: 1,
+    width: 1.0,
+    sill: 0,
+    height: 2.1,
+    style: "front",
+  },
   door_double: { type: "door", leaves: 2, width: 1.6, sill: 0, height: 2.05 },
   window: { type: "window", leaves: 1, width: 1.2, sill: 0.9, height: 1.3 },
-  window_double: { type: "window", leaves: 2, width: 1.6, sill: 0.9, height: 1.3 },
+  window_double: {
+    type: "window",
+    leaves: 2,
+    width: 1.6,
+    sill: 0.9,
+    height: 1.3,
+  },
   terrace: { type: "window", leaves: 1, width: 1.0, sill: 0, height: 2.1 },
-  terrace_double: { type: "window", leaves: 2, width: 1.8, sill: 0, height: 2.1 },
+  terrace_double: {
+    type: "window",
+    leaves: 2,
+    width: 1.8,
+    sill: 0,
+    height: 2.1,
+  },
   garage: { type: "garage", leaves: 1, width: 2.5, sill: 0, height: 2.1 },
-  glass_wall: { type: "window", leaves: 1, width: 2.0, sill: 0, height: 2.4, style: "glass_wall" },
-  terrace_slide: { type: "window", leaves: 1, width: 2.4, sill: 0, height: 2.15, style: "slide" },
-  window_slide: { type: "window", leaves: 1, width: 1.6, sill: 0.9, height: 1.3, style: "slide" },
-} as const satisfies Record<string, { type: OpeningType; leaves: 1 | 2; width: number; sill: number; height: number; style?: OpeningStyle }>;
+  glass_wall: {
+    type: "window",
+    leaves: 1,
+    width: 2.0,
+    sill: 0,
+    height: 2.4,
+    style: "glass_wall",
+  },
+  terrace_slide: {
+    type: "window",
+    leaves: 1,
+    width: 2.4,
+    sill: 0,
+    height: 2.15,
+    style: "slide",
+  },
+  window_slide: {
+    type: "window",
+    leaves: 1,
+    width: 1.6,
+    sill: 0.9,
+    height: 1.3,
+    style: "slide",
+  },
+} as const satisfies Record<
+  string,
+  {
+    type: OpeningType;
+    leaves: 1 | 2;
+    width: number;
+    sill: number;
+    height: number;
+    style?: OpeningStyle;
+  }
+>;
 
 export type OpeningPreset = keyof typeof OPENING_PRESETS;
 
 /** The preset an opening matches (by type, leaves, style and whether it reaches the floor). */
-export function openingPreset(o: Pick<Opening, "type" | "leaves" | "sill" | "style">): OpeningPreset {
+export function openingPreset(
+  o: Pick<Opening, "type" | "leaves" | "sill" | "style">,
+): OpeningPreset {
   if (o.type === "garage") return "garage";
   if (o.type === "window" && o.style === "glass_wall") return "glass_wall";
-  if (o.type === "window" && o.style === "slide") return o.sill < 0.1 ? "terrace_slide" : "window_slide";
+  if (o.type === "window" && o.style === "slide")
+    return o.sill < 0.1 ? "terrace_slide" : "window_slide";
   const two = o.leaves === 2;
   if (o.type === "door") {
     if (!two && o.style && isFrontDoor(o.style)) return "front";
@@ -2276,25 +2840,62 @@ export function openingPreset(o: Pick<Opening, "type" | "leaves" | "sill" | "sty
 export function normalizeBuilding(b: Building): Building {
   b.energy = { ...DEFAULT_ENERGY, ...(b.energy ?? {}) };
   b.presence = b.presence ?? [];
-  b.settings = { ...DEFAULT_SETTINGS, ...b.settings, roof: { ...DEFAULT_ROOF, ...(b.settings?.roof ?? {}) } };
+  b.settings = {
+    ...DEFAULT_SETTINGS,
+    ...b.settings,
+    roof: { ...DEFAULT_ROOF, ...(b.settings?.roof ?? {}) },
+  };
   for (const f of b.floors) {
     f.outdoor = f.outdoor ?? [];
     f.walls = f.walls ?? [];
     f.rooms = f.rooms.map((r) => ({ ...r, panel: r.panel ?? [] }));
     f.ha_floor = f.ha_floor ?? null;
-    f.placements = f.placements.map((p) => ({ ...p, mount: p.mount ?? null, rotation: p.rotation ?? 0 }));
-    f.furniture = f.furniture.map((m) => ({ ...m, entity: m.entity ?? null, power: m.power ?? null, ...(m.show_if && !m.show_if.entity ? { show_if: null } : {}) }));
+    f.placements = f.placements.map((p) => ({
+      ...p,
+      mount: p.mount ?? null,
+      rotation: p.rotation ?? 0,
+    }));
+    f.furniture = f.furniture.map((m) => ({
+      ...m,
+      entity: m.entity ?? null,
+      power: m.power ?? null,
+      ...(m.show_if && !m.show_if.entity ? { show_if: null } : {}),
+    }));
     // lights placed as devices (before lamps existed) become lamps of their mount type
     // (a light turned back into a pin on purpose stays a pin)
-    const lights = f.placements.filter((p) => p.entity_id.startsWith("light.") && !p.pin);
+    const lights = f.placements.filter(
+      (p) => p.entity_id.startsWith("light.") && !p.pin,
+    );
     if (lights.length) {
-      const type: Record<LampMount, FurnitureType> = { ceiling: "lamp_ceiling", floor: "lamp_floor", table: "lamp_table", wall: "lamp_wall" };
+      const type: Record<LampMount, FurnitureType> = {
+        ceiling: "lamp_ceiling",
+        floor: "lamp_floor",
+        table: "lamp_table",
+        wall: "lamp_wall",
+      };
       for (const p of lights) {
         const t = type[p.mount ?? "ceiling"];
         const [w, d, h] = FURNITURE_SIZE[t];
-        f.furniture.push({ id: `lamp_${p.entity_id.slice(6).replace(/[^A-Za-z0-9_\-.]/g, "_")}`.slice(0, 64), type: t, x: p.x, z: p.z, rotation: 0, w, d, h, variant: null, entity: p.entity_id, power: null });
+        f.furniture.push({
+          id: `lamp_${p.entity_id.slice(6).replace(/[^A-Za-z0-9_\-.]/g, "_")}`.slice(
+            0,
+            64,
+          ),
+          type: t,
+          x: p.x,
+          z: p.z,
+          rotation: 0,
+          w,
+          d,
+          h,
+          variant: null,
+          entity: p.entity_id,
+          power: null,
+        });
       }
-      f.placements = f.placements.filter((p) => !p.entity_id.startsWith("light.") || p.pin);
+      f.placements = f.placements.filter(
+        (p) => !p.entity_id.startsWith("light.") || p.pin,
+      );
     }
     f.openings = f.openings.map((o) => ({
       ...o,
@@ -2334,7 +2935,9 @@ export function polygonArea(points: readonly Vec2[]): number {
 export function labelPoint(room: Pick<Room, "points" | "label_offset">): Vec2 {
   const [x, z] = centroid(room.points);
   const o = room.label_offset;
-  return o && Number.isFinite(o[0]) && Number.isFinite(o[1]) ? [x + o[0], z + o[1]] : [x, z];
+  return o && Number.isFinite(o[0]) && Number.isFinite(o[1])
+    ? [x + o[0], z + o[1]]
+    : [x, z];
 }
 
 /** How far a point lies from a polygon's outline (m). */
@@ -2346,8 +2949,17 @@ function edgeDistance(p: Vec2, points: readonly Vec2[]): number {
     const dx = b[0] - a[0];
     const dz = b[1] - a[1];
     const l = dx * dx + dz * dz;
-    const t = l > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l)) : 0;
-    best = Math.min(best, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz));
+    const t =
+      l > 0
+        ? Math.max(
+            0,
+            Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l),
+          )
+        : 0;
+    best = Math.min(
+      best,
+      Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz),
+    );
   }
   return best;
 }
@@ -2359,10 +2971,19 @@ function edgeDistance(p: Vec2, points: readonly Vec2[]): number {
  */
 export function innerPoint(points: readonly Vec2[]): Vec2 {
   const c = centroid(points);
-  if (points.length < 3 || (pointInPolygon(c, points) && edgeDistance(c, points) >= 0.6)) return c;
+  if (
+    points.length < 3 ||
+    (pointInPolygon(c, points) && edgeDistance(c, points) >= 0.6)
+  )
+    return c;
   const xs = points.map((p) => p[0]);
   const zs = points.map((p) => p[1]);
-  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  const [x0, x1, z0, z1] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...zs),
+    Math.max(...zs),
+  ];
   const n = 24;
   let best: Vec2 = c;
   let far = pointInPolygon(c, points) ? edgeDistance(c, points) : -1;
@@ -2382,7 +3003,10 @@ export function centroid(points: readonly Vec2[]): Vec2 {
   const a = signedArea(points);
   if (Math.abs(a) < 1e-9) {
     const n = points.length || 1;
-    return [points.reduce((s, p) => s + p[0], 0) / n, points.reduce((s, p) => s + p[1], 0) / n];
+    return [
+      points.reduce((s, p) => s + p[0], 0) / n,
+      points.reduce((s, p) => s + p[1], 0) / n,
+    ];
   }
   let cx = 0;
   let cz = 0;
@@ -2407,7 +3031,12 @@ export function isAxisRect(points: readonly Vec2[]): boolean {
   return true;
 }
 
-export function bounds(points: readonly Vec2[]): { x0: number; z0: number; x1: number; z1: number } {
+export function bounds(points: readonly Vec2[]): {
+  x0: number;
+  z0: number;
+  x1: number;
+  z1: number;
+} {
   let x0 = Infinity;
   let z0 = Infinity;
   let x1 = -Infinity;
@@ -2441,7 +3070,11 @@ export function pointInPolygon(p: Vec2, points: readonly Vec2[]): boolean {
   for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
     const [xi, zi] = points[i];
     const [xj, zj] = points[j];
-    if (zi > p[1] !== zj > p[1] && p[0] < ((xj - xi) * (p[1] - zi)) / (zj - zi) + xi) inside = !inside;
+    if (
+      zi > p[1] !== zj > p[1] &&
+      p[0] < ((xj - xi) * (p[1] - zi)) / (zj - zi) + xi
+    )
+      inside = !inside;
   }
   return inside;
 }
@@ -2476,8 +3109,13 @@ export function syncCameraLooks(next: Building, base: Building): void {
       if (!pl) return false;
       const pl0 = before?.placements.find((p) => p.entity_id === m.look_of);
       const m0 = before?.furniture.find((x) => x.id === m.id);
-      const camMoved = !pl0 || pl0.x !== pl.x || pl0.z !== pl.z || (pl0.rotation ?? 0) !== (pl.rotation ?? 0);
-      const lookMoved = !!m0 && (m0.x !== m.x || m0.z !== m.z || m0.rotation !== m.rotation);
+      const camMoved =
+        !pl0 ||
+        pl0.x !== pl.x ||
+        pl0.z !== pl.z ||
+        (pl0.rotation ?? 0) !== (pl.rotation ?? 0);
+      const lookMoved =
+        !!m0 && (m0.x !== m.x || m0.z !== m.z || m0.rotation !== m.rotation);
       if (lookMoved && !camMoved) {
         pl.x = m.x;
         pl.z = m.z;
@@ -2491,7 +3129,13 @@ export function syncCameraLooks(next: Building, base: Building): void {
       // camera (the same default heights as the pin's)
       const ceiling = pl.mount === "ceiling";
       const y = pl.y ?? (ceiling ? Math.max(0.5, floor.height - 0.05) : 2.2);
-      const mountY = Math.round(Math.max(0, ceiling && pl.y == null ? floor.height - m.h : y - m.h / 2) * 1000) / 1000;
+      const mountY =
+        Math.round(
+          Math.max(
+            0,
+            ceiling && pl.y == null ? floor.height - m.h : y - m.h / 2,
+          ) * 1000,
+        ) / 1000;
       if (m.mount_y !== mountY) m.mount_y = mountY;
       return true;
     });
@@ -2512,7 +3156,10 @@ export interface HobZone {
 
 /** The glass of an induction hob on its cabinet: at most 80 × 52 cm, the rest is worktop. */
 export function hobGlass(w: number, d: number): { w: number; d: number } {
-  return { w: Math.max(0.2, Math.min(w - 0.02, 0.8)), d: Math.max(0.2, Math.min(d - 0.06, 0.52)) };
+  return {
+    w: Math.max(0.2, Math.min(w - 0.02, 0.8)),
+    d: Math.max(0.2, Math.min(d - 0.06, 0.52)),
+  };
 }
 
 /**
@@ -2546,11 +3193,34 @@ export function woodStoveBody(h: number): number {
  * Maison 3D: the models a type comes in (the furniture's `variant`, "" = the stock one) and the size each brings
  * when picked – the item keeps its own size for a model without one.
  */
-export const M3D_VARIANTS: Partial<Record<string, { value: string; size?: [number, number, number] }[]>> = {
-  sofa_kivik: [{ value: "", size: [3.87, 2.57, 0.83] }, { value: "no_chaise", size: [3.15, 2.57, 0.83] }],
-  besta: [{ value: "", size: [3.0, 0.42, 1.92] }, { value: "tall_left", size: [3.0, 0.42, 1.92] }, { value: "low", size: [2.4, 0.42, 0.48] }],
-  oven_column: [{ value: "", size: [0.6, 0.58, 2.1] }, { value: "micro", size: [0.6, 0.58, 2.1] }, { value: "under", size: [0.6, 0.6, 0.92] }],
-  wood_stove: [{ value: "", size: [0.5, 0.45, 2.4] }, { value: "aduro15", size: [0.78, 0.37, 2.45] }],
-  radiator: [{ value: "", size: [1, 0.1, 0.6] }, { value: "san_marco", size: [0.78, 0.1, 0.58] }, { value: "panel", size: [0.7, 0.08, 0.5] }],
-  ac_unit: [{ value: "", size: [0.85, 0.22, 0.3] }, { value: "airton", size: [0.8, 0.2, 0.29] }],
+export const M3D_VARIANTS: Partial<
+  Record<string, { value: string; size?: [number, number, number] }[]>
+> = {
+  sofa_kivik: [
+    { value: "", size: [3.87, 2.57, 0.83] },
+    { value: "no_chaise", size: [3.15, 2.57, 0.83] },
+  ],
+  besta: [
+    { value: "", size: [3.0, 0.42, 1.92] },
+    { value: "tall_left", size: [3.0, 0.42, 1.92] },
+    { value: "low", size: [2.4, 0.42, 0.48] },
+  ],
+  oven_column: [
+    { value: "", size: [0.6, 0.58, 2.1] },
+    { value: "micro", size: [0.6, 0.58, 2.1] },
+    { value: "under", size: [0.6, 0.6, 0.92] },
+  ],
+  wood_stove: [
+    { value: "", size: [0.5, 0.45, 2.4] },
+    { value: "aduro15", size: [0.78, 0.37, 2.45] },
+  ],
+  radiator: [
+    { value: "", size: [1, 0.1, 0.6] },
+    { value: "san_marco", size: [0.78, 0.1, 0.58] },
+    { value: "panel", size: [0.7, 0.08, 0.5] },
+  ],
+  ac_unit: [
+    { value: "", size: [0.85, 0.22, 0.3] },
+    { value: "airton", size: [0.8, 0.2, 0.29] },
+  ],
 };

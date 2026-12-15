@@ -3,6 +3,12 @@
 // the texts only the editor needs come with its bundle (added to the translations on load)
 import { printPlan } from "../m3d-print.ts";
 import {
+  freeSpaces,
+  insidePoint,
+  roomInWalls,
+  toWallsFirst,
+} from "../m3d-wallrooms.ts";
+import {
   FLOOR_PRESETS,
   hasShell,
   shellFloor,
@@ -534,6 +540,7 @@ type Tool =
   | "outdoor"
   | "hole"
   | "wall"
+  | "roomwall"
   | "roof"
   | "energy"
   | "pool";
@@ -3063,6 +3070,10 @@ export class Fp3dEditor extends LitElement {
       }
       this._bgEdit = false;
     }
+    if (this._tool === "roomwall") {
+      this.addRoomInWalls(world);
+      return;
+    }
     if (this._tool === "wall") {
       const start = this.snap(world, undefined, e.altKey);
       this.drag = { kind: "freewall", start, end: start };
@@ -5361,7 +5372,7 @@ export class Fp3dEditor extends LitElement {
     this.selectItem("outdoor", copy.id);
   }
 
-  private addRoom(points: Vec2[]): void {
+  private addRoom(points: Vec2[], zone = false): void {
     if (!this.floor) return;
     const id = uid("room");
     const n = this.floor.rooms.length + 1;
@@ -5372,11 +5383,152 @@ export class Fp3dEditor extends LitElement {
         area_id: null,
         points: points.map(([x, z]) => [round(x), round(z)]),
         floor_material: "wood",
+        ...(zone ? { m3d_zone: true } : {}),
       }),
     );
     this._roomId = id;
     this._vertex = null;
     // the tool stays: one room after the other (Esc or "Select" ends it)
+  }
+
+  /** Maison 3D "walls first": the room of the closed space under a tap, at the walls' inner faces. */
+  private addRoomInWalls(at: Vec2): void {
+    const floor = this.floor;
+    if (!floor || !this.isAdmin) return;
+    const taken = floor.rooms.find(
+      (r) => r.points.length >= 3 && pointInPolygon(at, r.points),
+    );
+    if (taken) {
+      this._roomId = taken.id;
+      return;
+    }
+    const pts = roomInWalls(
+      floor.walls ?? [],
+      this._doc.settings.wall_interior,
+      at,
+    );
+    if (!pts) {
+      this._notice = this.t("m3d_roomwall_none");
+      return;
+    }
+    this.addRoom(pts, true);
+  }
+
+  /** Every closed space of the walls without a room yet gets one. */
+  private addAllRoomsInWalls(): void {
+    const floor = this.floor;
+    if (!floor || !this.isAdmin) return;
+    const spaces = freeSpaces(
+      floor.walls ?? [],
+      this._doc.settings.wall_interior,
+      floor.rooms,
+    );
+    if (!spaces.length) return;
+    const first = floor.rooms.length;
+    const ids = spaces.map(() => uid("room"));
+    this.change((_, f) =>
+      spaces.forEach((pts, i) =>
+        f.rooms.push({
+          id: ids[i],
+          name: this.t("new_room", { n: first + i + 1 }),
+          area_id: null,
+          points: pts.map(([x, z]) => [round(x), round(z)] as Vec2),
+          floor_material: "wood",
+          m3d_zone: true,
+        }),
+      ),
+    );
+    this._roomId = ids[0];
+  }
+
+  /** The room fitted again to the walls around it (after a wall moved). */
+  private refitRoomInWalls(): void {
+    const room = this.room;
+    const floor = this.floor;
+    if (!room || !floor) return;
+    const pts = roomInWalls(
+      floor.walls ?? [],
+      this._doc.settings.wall_interior,
+      insidePoint(room.points),
+    );
+    if (!pts) {
+      this._notice = this.t("m3d_roomwall_none");
+      return;
+    }
+    this.updateRoom({ points: pts, m3d_zone: true });
+  }
+
+  /** A room's link to the walls: laid inside walls drawn one by one, or making its own walls. */
+  private renderZoneFields(room: Room) {
+    const floor = this.floor;
+    if (!floor || !this.isAdmin) return nothing;
+    const walls = (floor.walls ?? []).length;
+    if (room.m3d_zone)
+      return html`<div class="m3d-zone-box">
+        <small>🧱 ${this.t("m3d_zone_on")}</small>
+        <button
+          class="m3d-btn"
+          title=${this.t("m3d_zone_refit_hint")}
+          @click=${() => this.refitRoomInWalls()}
+        >
+          ${this.t("m3d_zone_refit")}
+        </button>
+        <button
+          class="m3d-btn"
+          title=${this.t("m3d_zone_off_hint")}
+          @click=${() => this.updateRoom({ m3d_zone: false })}
+        >
+          ${this.t("m3d_zone_off")}
+        </button>
+      </div>`;
+    return walls >= 3
+      ? html`<div class="m3d-zone-box">
+          <button
+            class="m3d-btn"
+            title=${this.t("m3d_zone_set_hint")}
+            @click=${() => this.refitRoomInWalls()}
+          >
+            🧱 ${this.t("m3d_zone_set")}
+          </button>
+        </div>`
+      : nothing;
+  }
+
+  /** The whole floor turned "walls first" (its rooms' walls become walls of their own). */
+  private floorToWallsFirst(): void {
+    const floor = this.floor;
+    if (!floor || !this.isAdmin || !confirm(this.t("m3d_walls_first_confirm")))
+      return;
+    const s = this._doc.settings;
+    this.change((_, f) =>
+      toWallsFirst(f, s.wall_exterior, s.wall_interior, () => uid("wall")),
+    );
+  }
+
+  private renderAllRoomsButton(floor: Floor) {
+    const n = freeSpaces(
+      floor.walls ?? [],
+      this._doc.settings.wall_interior,
+      floor.rooms,
+    ).length;
+    return n
+      ? html`<button
+          class="m3d-btn m3d-hint-btn"
+          @click=${() => this.addAllRoomsInWalls()}
+        >
+          ${this.t("m3d_roomwall_all", { n })}
+        </button>`
+      : nothing;
+  }
+
+  /** The plan: the closed spaces of the walls without a room, while the "room in walls" tool is on. */
+  private renderWallSpaces(floor: Floor) {
+    const spaces = freeSpaces(
+      floor.walls ?? [],
+      this._doc.settings.wall_interior,
+      floor.rooms,
+    );
+    return svg`<g pointer-events="none">${spaces.map((pts) => svg`<polygon class="m3d-wallspace" points=${pts.map((p) => this.toScreen(p).join(",")).join(" ")}></polygon>`)}</g>`;
   }
 
   // ------------------------------------------------------------------ keyboard
@@ -9928,6 +10080,7 @@ export class Fp3dEditor extends LitElement {
         entries: [
           room,
           { tool: "wall", label: this.t("tool_wall") },
+          { tool: "roomwall", label: this.t("tool_roomwall") },
           { tool: "opening", label: this.t("tool_opening") },
           { tool: "hole", label: this.t("tool_hole") },
           { tool: "roof", label: this.t("tool_roof") },
@@ -10643,11 +10796,13 @@ export class Fp3dEditor extends LitElement {
                 ${this.room && this._tool === "select" ? this.renderSplitMarks(this.room) : nothing}
                 ${floor ? this.renderHeadroom(floor) : nothing}
                 ${this._tool === "roof" ? svg`${this.renderRoofSections()}${this.renderRoofWindows()}` : this._tool === "energy" ? svg`${this.renderRoofSections()}${this.renderSolarFields()}${this.renderCables()}${this.renderEnergyMarkers()}` : this._tool === "pool" && floor && this.pipeRules ? this.renderPoolPlan(floor) : nothing}
+                ${this._tool === "roomwall" && floor ? this.renderWallSpaces(floor) : nothing}
                 ${this.renderDraft()} ${this.renderGuides()}
               </svg>
               ${this.renderContext()}
               <p class="m3d-hint ${this._fixedHint ? "m3d-hint-fixed" : ""}">
                 ${!floor ? this.t("hint_empty") : this._bgMap ? this.t(`bg_map_${this._bgMap.length + 1}` as I18nKey) : this._wallPick ? this.t("hint_wall_pick") : this._fixedHint ? this.t("fixed_drag_hint") : this._tool === "outdoor" && this._outdoorFree ? this.t("hint_outdoor_free") : this._tool === "pool" && this._jointPlace ? this.t("hint_joint_place") : this._tool === "pool" && this._pipeMode ? this.t(!this.poolArea ? "hint_pipe_pool" : this._pipeDraft ? "hint_pipe_next" : "hint_pipe_start") : this._tool === "pool" && released("pool") ? this.t("hint_pool_tech") : this.t(`hint_${this._tool}` as I18nKey)}
+                ${this._tool === "roomwall" && floor ? this.renderAllRoomsButton(floor) : nothing}
               </p>
             </div>
             ${
@@ -18941,6 +19096,18 @@ export class Fp3dEditor extends LitElement {
                           >
                             ${this.t("floor_copy")}
                           </button>
+                          ${
+                            this.floor &&
+                            this.floor.rooms.some((r) => !r.m3d_zone)
+                              ? html`<button
+                                  class="m3d-btn"
+                                  title=${this.t("m3d_walls_first_hint")}
+                                  @click=${() => this.floorToWallsFirst()}
+                                >
+                                  🧱 ${this.t("m3d_walls_first")}
+                                </button>`
+                              : nothing
+                          }
                           <button
                             class="m3d-btn m3d-danger"
                             @click=${() => this.deleteFloor()}
@@ -19186,7 +19353,8 @@ export class Fp3dEditor extends LitElement {
             }}
         /></label>
         ${admin && room.floor_color ? html`<button class="m3d-btn" title=${this.t("color_reset")} @click=${() => this.updateRoom({ floor_color: null })}>↺</button>` : nothing}
-        ${this.renderLaidFloor(room)} ${this.renderWallFinish(room)}
+        ${this.renderZoneFields(room)} ${this.renderLaidFloor(room)}
+        ${this.renderWallFinish(room)}
         ${
           rect
             ? html`${this.len(this.t("x"), b.x0, (v) => this.setRect("x", v))}
@@ -27284,6 +27452,28 @@ export class Fp3dEditor extends LitElement {
         fill: none;
         stroke: #ff5fd2;
         stroke-width: 2;
+      }
+      .m3d-hint-btn {
+        pointer-events: auto;
+        margin-left: 8px;
+        padding: 4px 10px;
+      }
+      .m3d-zone-box {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        grid-column: 1 / -1;
+      }
+      .m3d-zone-box small {
+        width: 100%;
+        color: var(--m3d-muted);
+      }
+      .m3d-wallspace {
+        fill: rgba(56, 214, 255, 0.12);
+        stroke: rgba(56, 214, 255, 0.7);
+        stroke-dasharray: 6 4;
+        stroke-width: 1.5;
       }
       .m3d-hint {
         position: absolute;

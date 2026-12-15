@@ -2923,5 +2923,19 @@
  "m3d_car_running": "{n} en marche",
  "m3d_map": "Carte de la maison",
  "m3d_map_empty": "Aucune pièce dessinée pour l'instant.",
- "m3d_shell_empty": "Dessine d'abord les murs extérieurs d'un étage (pièces ou murs seuls) : tu pourras ensuite partir de son contour."
+ "m3d_shell_empty": "Dessine d'abord les murs extérieurs d'un étage (pièces ou murs seuls) : tu pourras ensuite partir de son contour.",
+ "tool_roomwall": "Pièce dans les murs",
+ "hint_roomwall": "Clique dans un espace fermé par des murs : la pièce se crée contre la face intérieure des murs",
+ "m3d_roomwall_none": "Pas d'espace fermé par des murs ici : ferme les murs puis clique à nouveau.",
+ "m3d_roomwall_all": "Toutes les pièces fermées ({n})",
+ "m3d_zone_on": "Posée dans les murs : la pièce ne crée aucun mur, et déplacer un mur ne la modifie pas.",
+ "m3d_zone_refit": "Recaler sur les murs",
+ "m3d_zone_refit_hint": "Redonne à la pièce la forme de l'intérieur des murs qui l'entourent (après avoir déplacé un mur)",
+ "m3d_zone_off": "Murs créés par la pièce",
+ "m3d_zone_off_hint": "La pièce dessine de nouveau ses propres murs (ancienne méthode)",
+ "m3d_zone_set": "Poser dans les murs",
+ "m3d_zone_set_hint": "La pièce prend la forme de l'espace entre les murs et ne crée plus ses propres murs",
+ "m3d_walls_first": "Passer en « murs d'abord »",
+ "m3d_walls_first_hint": "Tous les murs de l'étage deviennent des murs indépendants et les pièces sont posées dedans : modifier une pièce ne déplace plus les murs",
+ "m3d_walls_first_confirm": "Transformer tous les murs de cet étage en murs indépendants ? Portes et fenêtres restent à leur place. (Annulable avec ↶)"
 }
