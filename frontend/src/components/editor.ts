@@ -25602,6 +25602,23 @@ export class Fp3dEditor extends LitElement {
           ${this.t("m3d_director_person")}</label
         >
         ${this.num(this.t("m3d_director_back"), st.m3d_director_back ?? 30, (v) => this.setSettings({ m3d_director_back: Math.max(10, Math.min(600, v)) }), 5, 10)}
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_cam_bubble !== false} @change=${(e: Event) => this.setSettings({ m3d_cam_bubble: (e.target as HTMLInputElement).checked })} />
+          ${this.t("m3d_cam_bubble")}</label
+        >
+        ${this.num(this.t("m3d_bubble_secs"), st.m3d_bubble_secs ?? 30, (v) => this.setSettings({ m3d_bubble_secs: Math.max(10, Math.min(600, v)) }), 5, 10)}
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${!!st.m3d_bubble_motion} @change=${(e: Event) => this.setSettings({ m3d_bubble_motion: (e.target as HTMLInputElement).checked })} />
+          ${this.t("m3d_bubble_motion")}</label
+        >
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_figures !== false} @change=${(e: Event) => this.setSettings({ m3d_figures: (e.target as HTMLInputElement).checked })} />
+          ${this.t("m3d_figures")}</label
+        >
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_people !== false} @change=${(e: Event) => this.setSettings({ m3d_people: (e.target as HTMLInputElement).checked })} />
+          ${this.t("m3d_people")}</label
+        >
         <b class="m3d-wide">🚗 ${this.t("m3d_car_actions")}</b>
         <datalist id="m3d-car-ids">${Object.keys(this.hass?.states ?? {})
           .filter((id) => /^(cover|lock|light|switch|scene|script|button|input_boolean|alarm_control_panel)\./.test(id))

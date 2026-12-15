@@ -4,6 +4,7 @@
 // services do nothing.
 
 import type { Building } from "./model.ts";
+import { detectKind, detectorsOf, placedCameras } from "./m3d-cameras.ts";
 import type { HassEntity, HomeAssistant } from "./types.ts";
 
 export type TTRange = "6h" | "24h" | "7d";
@@ -24,7 +25,9 @@ export interface TTChange {
 }
 export type TTHistory = Map<string, TTChange[]>;
 
-export type MarkKind = "open" | "motion" | "light" | "alarm";
+export type MarkKind = "open" | "motion" | "light" | "alarm" | "person" | "vehicle" | "animal" | "ring";
+/** Marks told by an icon above the bar (what a camera saw). */
+export const EVENT_MARKS = new Set<MarkKind>(["person", "vehicle", "animal", "ring"]);
 export interface TTMark {
   t: number;
   kind: MarkKind;
@@ -36,7 +39,7 @@ const ENTITY_ID = /^[a-z_]+\.[a-z0-9_]+$/;
 /** Every entity the plan refers to (placements, openings, furniture, settings …) that Home Assistant knows, plus the sun. */
 export function entitiesOfBuilding(
   b: Building,
-  hass: Pick<HomeAssistant, "states">,
+  hass: Pick<HomeAssistant, "states"> & Partial<Pick<HomeAssistant, "entities">>,
 ): string[] {
   const out = new Set<string>();
   const walk = (v: unknown): void => {
@@ -46,6 +49,8 @@ export function entitiesOfBuilding(
     else if (v && typeof v === "object") Object.values(v).forEach(walk);
   };
   walk(b);
+  // what the cameras detect, found on their device (not written in the plan)
+  for (const { p } of placedCameras(b)) for (const d of detectorsOf(hass as HomeAssistant, p)) if (hass.states[d.id]) out.add(d.id);
   if (hass.states["sun.sun"]) out.add("sun.sun");
   return [...out].sort();
 }
@@ -187,6 +192,9 @@ export function markOf(
     )
       return "open";
     if (/smoke|gas|moisture|safety|problem|tamper/.test(dc)) return "alarm";
+    // what a camera saw (by its name, like the camera cockpit): a person, a vehicle, an animal, the doorbell
+    const kind = detectKind({ attributes: attributes ?? {} } as HassEntity, id);
+    if (kind === "person" || kind === "vehicle" || kind === "animal" || kind === "ring") return kind;
     if (
       /motion|occupancy|presence|person|moving/.test(dc) ||
       /motion|person|presence|mouvement/.test(id)

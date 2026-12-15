@@ -1,6 +1,7 @@
 // Lit wrapper around the lazily loaded 3D viewer.
 
 import "./m3d-map.ts";
+import "./m3d-stage-bits.ts";
 import {
   batteryLevel,
   batterySensorOf,
@@ -1801,6 +1802,7 @@ export class Fp3dView3d extends LitElement {
         }
       this.viewer.m3dSetRunning(running);
       this.m3dRunningNow = running;
+      this.viewer.m3dSetFigures(this.building.settings.m3d_figures === false ? [] : this.m3dFiguresNow(this.hass, this.building));
     }
     if (changed.has("m3dTour")) this.m3dWake();
     if (this.m3dMapStart && !this.m3dMapStarted) {
@@ -7873,6 +7875,25 @@ export class Fp3dView3d extends LitElement {
     };
   }
 
+  /** Maison 3D: the figures of what the cameras see right now (a person a few steps in front, a car farther away). */
+  private m3dFiguresNow(hass: HomeAssistant, b: Building) {
+    const out: { id: string; kind: "person" | "vehicle" | "animal"; x: number; y: number; z: number; rot: number }[] = [];
+    const dist = { person: 2.2, vehicle: 5, animal: 1.6 } as const;
+    for (const { p, floor } of placedCameras(b)) {
+      const seen = new Set<string>();
+      for (const d of detectorsOf(hass, p)) {
+        if (hass.states[d.id]?.state !== "on") continue;
+        const kind = d.kind === "ring" ? "person" : d.kind;
+        if (kind !== "person" && kind !== "vehicle" && kind !== "animal") continue;
+        if (seen.has(kind)) continue;
+        seen.add(kind);
+        const at = inFront(p, dist[kind]);
+        out.push({ id: `${p.entity_id}:${kind}`, kind, x: at.x, y: floor.elevation, z: at.z, rot: Math.atan2(p.x - at.x, p.z - at.z) });
+      }
+    }
+    return out;
+  }
+
   /** Maison 3D: one pin in front of a camera per detection going on right now – "Personne · 18:42". */
   private m3dDetectionPins(hass: HomeAssistant, b: Building): DeviceMarker[] {
     const out: DeviceMarker[] = [];
@@ -12019,6 +12040,10 @@ export class Fp3dView3d extends LitElement {
       ${this.clean ? nothing : this.renderEnergy()} ${this.renderHologram()}
       ${this.clean ? nothing : this.renderLegend()}
       ${this.clean && this._find !== null && !this._walk ? this.renderFind() : nothing}
+      ${this.building && this.building.settings.m3d_cam_bubble !== false && !this._m3dLook
+        ? html`<m3d-cam-bubble class="m3d-bubble-spot" .hass=${this.hass} .building=${this.building} @m3d-cam-look=${(e: CustomEvent<{ entity: string }>) => this.lookThrough(e.detail.entity)}></m3d-cam-bubble>`
+        : nothing}
+      ${this.building && this.building.settings.m3d_people !== false ? html`<m3d-people class="m3d-people-spot" .hass=${this.hass}></m3d-people>` : nothing}
       ${this.renderClock()} ${this.renderM3dCameras()} ${this.renderM3dWall()} ${this.renderM3dFlat()} ${this.renderM3dCar()}
       ${this._m3dFlash ? html`<div class="m3d-flash"></div>` : nothing}
       ${this.renderAlerts()}
@@ -14952,6 +14977,18 @@ export class Fp3dView3d extends LitElement {
         .m3d-pin {
           padding: 8px 12px;
         }
+      }
+      .m3d-bubble-spot {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 7;
+      }
+      .m3d-people-spot {
+        position: absolute;
+        left: 104px;
+        bottom: 18px;
+        z-index: 5;
       }
       /* Maison 3D "Maquette": devices as round white bubbles, filled blue when on, the state text only on hover */
       .m3d-bubbles .m3d-dev {

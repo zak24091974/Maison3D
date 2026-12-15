@@ -154,3 +154,11 @@ test("hass at two moments: an unchanged past state is the same object", () => {
     hassAt(live, hist, 6000).states["light.a"],
   );
 });
+
+test("what a camera saw is marked by its kind", async () => {
+  const { markOf } = await import("./m3d-timetravel.ts");
+  assert.equal(markOf("binary_sensor.entree_vehicule_detecte", "off", "on", { device_class: "motion" }), "vehicle");
+  assert.equal(markOf("binary_sensor.entree_personne", "off", "on", { device_class: "motion" }), "person");
+  assert.equal(markOf("binary_sensor.sonnette_ring", "off", "on", {}), "ring");
+  assert.equal(markOf("binary_sensor.salon_motion", "off", "on", { device_class: "motion" }), "motion");
+});

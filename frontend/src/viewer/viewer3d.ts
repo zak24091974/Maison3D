@@ -11,7 +11,7 @@ import { modelData, onModelReady, openParts, runningItems, type ModelData } from
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
 import type { HassEntity } from "../types.ts";
-import { AdditiveBlending, CustomBlending, DstColorFactor, OneMinusDstColorFactor, NormalBlending, OneFactor, OneMinusSrcAlphaFactor, RingGeometry, Fog, CircleGeometry, Box3, CanvasTexture, ClampToEdgeWrapping, Color, BackSide, DoubleSide, FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MultiplyBlending, OrthographicCamera, PerspectiveCamera, Points, PointsMaterial, PlaneGeometry, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, type Texture, Float32BufferAttribute, Uint32BufferAttribute, DynamicDrawUsage, BufferGeometry as Geometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Material, BufferGeometry, type Object3D } from "three";
+import { CylinderGeometry, SphereGeometry, BoxGeometry, AdditiveBlending, CustomBlending, DstColorFactor, OneMinusDstColorFactor, NormalBlending, OneFactor, OneMinusSrcAlphaFactor, RingGeometry, Fog, CircleGeometry, Box3, CanvasTexture, ClampToEdgeWrapping, Color, BackSide, DoubleSide, FrontSide, Group, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, MultiplyBlending, OrthographicCamera, PerspectiveCamera, Points, PointsMaterial, PlaneGeometry, Raycaster, RepeatWrapping, Scene, SRGBColorSpace, TextureLoader, type Texture, Float32BufferAttribute, Uint32BufferAttribute, DynamicDrawUsage, BufferGeometry as Geometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Material, BufferGeometry, type Object3D } from "three";
 import type { Building, Floor, Furniture, Room, StartView, Vec2 } from "../model.ts";
 import { markLit, recolorLamps, SHADE_SENTINEL, shadeFactors } from "./lamp-colors.ts";
 import { centroid, GANG_TYPES, labelPoint, gateSpans, outdoorSurface, outdoorTopAt, outdoorZones, pointInPolygon, openingStyle, setTerrain, WALL_LAMP_Y, zonesOf } from "../model.ts";
@@ -6504,6 +6504,70 @@ export class FloorplanViewer {
   }
 
   /** Maison 3D: which own models run now (furniture id → running); rebuilt when that changes. */
+  /** Maison 3D: what the cameras see right now, as little white figures in front of them (person, vehicle, animal). */
+  private m3dFigures: Group | null = null;
+  private m3dFiguresKey = "";
+
+  m3dSetFigures(list: { id: string; kind: "person" | "vehicle" | "animal"; x: number; y: number; z: number; rot: number }[]): void {
+    const key = list.map((f) => `${f.id}:${f.kind}:${f.x.toFixed(2)}:${f.z.toFixed(2)}`).join("|");
+    if (key === this.m3dFiguresKey) return;
+    this.m3dFiguresKey = key;
+    if (this.m3dFigures) {
+      this.scene.remove(this.m3dFigures);
+      this.m3dFigures.traverse((o) => {
+        if (o instanceof Mesh) {
+          o.geometry.dispose();
+          (o.material as Material).dispose();
+        }
+      });
+      this.m3dFigures = null;
+    }
+    if (list.length) {
+      const g = new Group();
+      const mat = (c: number) => new MeshBasicMaterial({ color: c });
+      const add = (parent: Group, geo: BufferGeometry, c: number, x: number, y: number, z: number) => {
+        const m = new Mesh(geo, mat(c));
+        m.position.set(x, y, z);
+        parent.add(m);
+        return m;
+      };
+      for (const f of list) {
+        const one = new Group();
+        one.position.set(f.x, f.y, f.z);
+        one.rotation.y = f.rot;
+        if (f.kind === "person") {
+          add(one, new CylinderGeometry(0.17, 0.2, 1.05, 14), 0xd5dae1, 0, 0.53, 0);
+          add(one, new SphereGeometry(0.15, 16, 12), 0xeef1f4, 0, 1.26, 0);
+          add(one, new CylinderGeometry(0.06, 0.06, 0.6, 8), 0xc4cad3, 0.23, 0.75, 0).rotation.z = 0.15;
+          add(one, new CylinderGeometry(0.06, 0.06, 0.6, 8), 0xc4cad3, -0.23, 0.75, 0).rotation.z = -0.15;
+        } else if (f.kind === "vehicle") {
+          add(one, new BoxGeometry(1.8, 0.62, 4.3), 0xd5dae1, 0, 0.55, 0);
+          add(one, new BoxGeometry(1.6, 0.5, 2.2), 0xeef1f4, 0, 1.1, -0.2);
+          for (const [wx, wz] of [
+            [0.85, 1.35],
+            [-0.85, 1.35],
+            [0.85, -1.35],
+            [-0.85, -1.35],
+          ])
+            add(one, new CylinderGeometry(0.33, 0.33, 0.22, 16), 0x6b7280, wx, 0.33, wz).rotation.z = Math.PI / 2;
+        } else {
+          add(one, new BoxGeometry(0.28, 0.3, 0.7), 0xd5dae1, 0, 0.42, 0);
+          add(one, new SphereGeometry(0.14, 12, 10), 0xeef1f4, 0, 0.62, 0.38);
+        }
+        // a soft blue ring on the ground: something is there right now
+        const ring = new Mesh(new RingGeometry(0.45, 0.62, 32), new MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.45, depthWrite: false, side: DoubleSide }));
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.02;
+        if (f.kind === "vehicle") ring.scale.setScalar(3.2);
+        one.add(ring);
+        g.add(one);
+      }
+      this.m3dFigures = g;
+      this.scene.add(g);
+    }
+    this.invalidate();
+  }
+
   m3dSetRunning(next: Map<string, boolean>): void {
     let changed = next.size !== runningItems.size;
     for (const [id, on] of next) if (runningItems.get(id) !== on) changed = true;

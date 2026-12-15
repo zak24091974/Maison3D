@@ -7,6 +7,7 @@ import { translate, type I18nKey } from "../i18n.ts";
 import type { Building } from "../model.ts";
 import type { HomeAssistant } from "../types.ts";
 import {
+  EVENT_MARKS,
   entitiesOfBuilding,
   hassAt,
   loadHistory,
@@ -25,7 +26,12 @@ const MARK_COLOURS: Record<TTMark["kind"], string> = {
   motion: "#e0a030",
   light: "#ffd75e",
   alarm: "#ff3b3b",
+  person: "#3b82f6",
+  vehicle: "#3b82f6",
+  animal: "#3b82f6",
+  ring: "#3b82f6",
 };
+const MARK_ICONS: Partial<Record<TTMark["kind"], string>> = { person: "🧍", vehicle: "🚗", animal: "🐾", ring: "🔔" };
 
 export class M3dTimebar extends LitElement {
   static properties = {
@@ -223,6 +229,23 @@ export class M3dTimebar extends LitElement {
                   <div class="marks">
                     ${this.marks.map((m) => html`<i style="left:${pos(m.t)};background:${MARK_COLOURS[m.kind]}" title=${`${this.label(m.t)} · ${m.entity}`}></i>`)}
                   </div>
+                  <div class="events">
+                    ${this.marks
+                      .filter((m) => EVENT_MARKS.has(m.kind))
+                      .map(
+                        (m) =>
+                          html`<button
+                            style="left:${pos(m.t)}"
+                            title=${`${this.label(m.t)} · ${m.entity}`}
+                            @click=${() => {
+                              this.pause();
+                              this.seek(m.t - 2000);
+                            }}
+                          >
+                            ${MARK_ICONS[m.kind]}
+                          </button>`,
+                      )}
+                  </div>
                   <input
                     type="range"
                     min=${this.start}
@@ -304,6 +327,26 @@ export class M3dTimebar extends LitElement {
       top: 0;
       bottom: 0;
       pointer-events: none;
+    }
+    .events {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: calc(100% + 2px);
+      height: 0;
+    }
+    .events button {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      border: 2px solid #fff;
+      background: #3b82f6;
+      border-radius: 8px;
+      padding: 1px 5px;
+      font-size: 13px;
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
     }
     .marks i {
       position: absolute;

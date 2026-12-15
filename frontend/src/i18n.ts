@@ -1756,6 +1756,13 @@ const de = {
   m3d_rr_covers: "Rollläden",
   m3d_rr_open: "{n} von {total} offen",
   style_maquette: "Maquette (Blasen)",
+  m3d_look_through: "Durch die Kamera sehen",
+  m3d_people_home: "zu Hause",
+  m3d_cam_bubble: "Kamera-Medaillon: rundes Livebild, wenn eine Kamera jemanden sieht oder es klingelt",
+  m3d_bubble_secs: "Medaillon sichtbar (s)",
+  m3d_bubble_motion: "Medaillon auch bei einfacher Bewegung",
+  m3d_figures: "Figuren: Person, Fahrzeug, Tier vor der Kamera, die sie sieht",
+  m3d_people: "Wer zu Hause ist (Gesichter unten links)",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3513,6 +3520,13 @@ const en: Record<keyof typeof de, string> = {
   m3d_rr_covers: "Blinds",
   m3d_rr_open: "{n} of {total} open",
   style_maquette: "Model with bubbles",
+  m3d_look_through: "Look through the camera",
+  m3d_people_home: "at home",
+  m3d_cam_bubble: "Camera medallion: a round live picture when a camera sees someone or the doorbell rings",
+  m3d_bubble_secs: "Medallion shown for (s)",
+  m3d_bubble_motion: "Medallion on plain motion too",
+  m3d_figures: "Figures: a person, a vehicle, an animal in front of the camera that sees it",
+  m3d_people: "Who is at home (faces bottom left)",
 };
 
 export type I18nKey = Key;

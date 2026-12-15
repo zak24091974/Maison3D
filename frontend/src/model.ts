@@ -896,6 +896,14 @@ export interface BuildingSettings extends StylePlan {
   m3d_director_ring?: boolean | null;
   m3d_director_person?: boolean | null;
   m3d_director_back?: number | null;
+  /** Maison 3D: the camera medallion (a round live picture when a camera sees someone; false = off), how long, with motion. */
+  m3d_cam_bubble?: boolean | null;
+  m3d_bubble_secs?: number | null;
+  m3d_bubble_motion?: boolean | null;
+  /** Maison 3D: little white figures where cameras see a person, a vehicle, an animal (false = off). */
+  m3d_figures?: boolean | null;
+  /** Maison 3D: the faces of who is at home in a corner of the 3D view (false = off). */
+  m3d_people?: boolean | null;
   /**
    * Maison 3D: the outer walls facing the camera – "glass" (see-through, the default), "house" (solid in the house
    * view, see-through once a floor or a room is chosen) or "solid" (never see-through).
