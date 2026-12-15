@@ -1347,6 +1347,7 @@ export const deEditor = {
   m3d_lit_all: "alles",
   m3d_make_lamp: "Ist eine Leuchte (mit einem Licht verbinden)",
   m3d_lib_own_lamp: "Eigene Leuchte (GLB) …",
+  m3d_shell_empty: "Zeichne zuerst die Außenwände eines Geschosses (Räume oder einzelne Wände), dann kannst du von seinem Umriss ausgehen.",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2694,6 +2695,7 @@ const enEditor: Record<EditorKey, string> = {
   m3d_lit_all: "all of it",
   m3d_make_lamp: "It is a lamp (link it to a light)",
   m3d_lib_own_lamp: "My own lamp (GLB) …",
+  m3d_shell_empty: "Draw a floor's outer walls first (rooms or single walls), then you can start from its outline.",
 };
 
 addTexts(deEditor, enEditor);

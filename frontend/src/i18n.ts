@@ -1725,6 +1725,7 @@ const de = {
   m3d_car_running: "{n} in Betrieb",
   m3d_map: "Hauskarte",
   m3d_map_empty: "Noch keine Räume gezeichnet.",
+  m3d_shell_empty: "Zeichne zuerst die Außenwände eines Geschosses (Räume oder einzelne Wände), dann kannst du von seinem Umriss ausgehen.",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3451,6 +3452,7 @@ const en: Record<keyof typeof de, string> = {
   m3d_car_running: "{n} running",
   m3d_map: "House map",
   m3d_map_empty: "No rooms drawn yet.",
+  m3d_shell_empty: "Draw a floor's outer walls first (rooms or single walls), then you can start from its outline.",
 };
 
 export type I18nKey = Key;

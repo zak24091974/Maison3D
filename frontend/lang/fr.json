@@ -2922,5 +2922,6 @@
  "m3d_lib_own_lamp": "Mon luminaire (GLB)…",
  "m3d_car_running": "{n} en marche",
  "m3d_map": "Carte de la maison",
- "m3d_map_empty": "Aucune pièce dessinée pour l'instant."
+ "m3d_map_empty": "Aucune pièce dessinée pour l'instant.",
+ "m3d_shell_empty": "Dessine d'abord les murs extérieurs d'un étage (pièces ou murs seuls) : tu pourras ensuite partir de son contour."
 }
