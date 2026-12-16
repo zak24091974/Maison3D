@@ -1374,6 +1374,13 @@ export const deEditor = {
   m3d_people: "Wer zu Hause ist (Gesichter unten links)",
   m3d_cam_event_image: "Bild des letzten Ereignisses (image.*)",
   m3d_tt_no_shot: "Home Assistant hat für diesen Moment kein Bild behalten (nur das letzte Ereignis).",
+  m3d_room_view: "Raum antippen",
+  m3d_room_view_above: "von oben zeigen",
+  m3d_room_view_inside: "hineinfliegen (niedriger Blick)",
+  m3d_scan: "Raumscan importieren (GLB)",
+  m3d_scan_hint: "Ein Scan einer Handy-App mit RoomPlan (iPhone/iPad mit LiDAR), als GLB exportiert: Wände, Türen, Fenster und Möbel kommen in dieses Geschoss, die Räume werden in die Wände gelegt",
+  m3d_scan_empty: "In dieser Datei sind keine benannten Wände oder Möbel (Wall0, Door0, Bed0 …).",
+  m3d_scan_done: "Scan übernommen: {walls} Wände, {openings} Türen/Fenster, {furniture} Möbel.",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2748,6 +2755,13 @@ const enEditor: Record<EditorKey, string> = {
   m3d_people: "Who is at home (faces bottom left)",
   m3d_cam_event_image: "Picture of the last event (image.*)",
   m3d_tt_no_shot: "Home Assistant kept no picture for this moment (only the last event).",
+  m3d_room_view: "Tapping a room",
+  m3d_room_view_above: "shows it from above",
+  m3d_room_view_inside: "flies into it (low view)",
+  m3d_scan: "Import a room scan (GLB)",
+  m3d_scan_hint: "A scan from a phone app built on RoomPlan (iPhone/iPad with LiDAR), exported as GLB: walls, doors, windows and furniture go into this floor, rooms are laid inside the walls",
+  m3d_scan_empty: "No named walls or furniture in this file (Wall0, Door0, Bed0 …).",
+  m3d_scan_done: "Scan taken in: {walls} walls, {openings} doors/windows, {furniture} pieces of furniture.",
 };
 
 addTexts(deEditor, enEditor);

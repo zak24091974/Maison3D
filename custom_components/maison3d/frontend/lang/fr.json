@@ -1433,7 +1433,7 @@
  "tool_roof": "Toit",
  "tool_energy": "Énergie",
  "tool_wall": "Mur",
- "hint_wall": "Glisse pour dessiner un mur seul (cloison, demi-mur) · Maj le garde droit · Alt sans magnétisme",
+ "hint_wall": "Fais glisser pour un mur – ou clique, clique, clique pour enchaîner : tape une longueur + Entrée, Maj = droit, clic sur le départ pour fermer, Échap pour finir",
  "free_wall": "Mur",
  "wall_length": "Longueur (m)",
  "wall_thickness": "Épaisseur du mur (m)",
@@ -2964,5 +2964,12 @@
  "m3d_figures": "Silhouettes : personne, véhicule, animal devant la caméra qui les voit",
  "m3d_people": "Qui est à la maison (visages en bas à gauche)",
  "m3d_cam_event_image": "Image du dernier événement (image.*)",
- "m3d_tt_no_shot": "Home Assistant n'a pas gardé d'image pour ce moment (seulement celle du dernier événement)."
+ "m3d_tt_no_shot": "Home Assistant n'a pas gardé d'image pour ce moment (seulement celle du dernier événement).",
+ "m3d_room_view": "Clic sur une pièce",
+ "m3d_room_view_above": "la montrer de haut",
+ "m3d_room_view_inside": "entrer dedans (vue basse)",
+ "m3d_scan": "Importer un scan de pièce (GLB)",
+ "m3d_scan_hint": "Un scan fait avec une appli de téléphone basée sur RoomPlan (iPhone/iPad avec LiDAR), exporté en GLB : murs, portes, fenêtres et meubles arrivent dans cet étage, les pièces sont posées dans les murs",
+ "m3d_scan_empty": "Aucun mur ni meuble nommé dans ce fichier (Wall0, Door0, Bed0 …).",
+ "m3d_scan_done": "Scan importé : {walls} murs, {openings} portes/fenêtres, {furniture} meubles."
 }

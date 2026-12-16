@@ -1117,7 +1117,18 @@ export class FloorplanViewer {
     const xs = room.points.map((p) => p[0]);
     const zs = room.points.map((p) => p[1]);
     const size = new Vector3(Math.max(...xs) - Math.min(...xs), fv.floor.cut_height, Math.max(...zs) - Math.min(...zs));
+    // Maison 3D "inside": down into the room, at a low angle, as if stepping in through the door
+    if (this.m3dRoomInside) {
+      this.controls.flyTo({ target: new Vector3(cx, fv.floor.elevation + fv.ty + 0.9, cz), radius: Math.max(2.6, this.distanceFor(size) * 0.62), phi: 1.12 }, 1100);
+      return;
+    }
     this.controls.flyTo({ target: new Vector3(cx, fv.floor.elevation + fv.ty + 0.3, cz), radius: Math.max(4, this.distanceFor(size) * 1.05), phi: 0.72 });
+  }
+
+  /** Maison 3D: how a room is entered – from above (the default) or down inside it. */
+  private m3dRoomInside = false;
+  m3dSetRoomView(inside: boolean): void {
+    this.m3dRoomInside = inside;
   }
 
   setWallMode(mode: WallMode): void {

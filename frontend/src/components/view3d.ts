@@ -1803,6 +1803,7 @@ export class Fp3dView3d extends LitElement {
         }
       this.viewer.m3dSetRunning(running);
       this.m3dRunningNow = running;
+      this.viewer.m3dSetRoomView(this.building.settings.m3d_room_view === "inside");
       this.viewer.m3dSetFigures(this.building.settings.m3d_figures === false ? [] : this.m3dFiguresNow(this.hass, this.building));
     }
     if (changed.has("m3dTour")) this.m3dWake();

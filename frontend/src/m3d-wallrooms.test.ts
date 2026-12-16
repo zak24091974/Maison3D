@@ -172,3 +172,22 @@ test("a floor of rooms turns walls first: walls on their centre lines, doors kep
   const cx = ww.a[0] + Math.sign(ww.b[0] - ww.a[0]) * win.offset;
   assert.ok(Math.abs(cx - 1) < 0.01, `window at ${cx}`);
 });
+
+test("moving a wall drags the walls joined to it, and the rooms laid inside fit again", async () => {
+  const { moveJoints, refitZones, roomInWalls } = await import("./m3d-wallrooms.ts");
+  const walls = [
+    { id: "1", ...w([0, 0], [6, 0]) },
+    { id: "2", ...w([6, 0], [6, 4]) },
+    { id: "3", ...w([6, 4], [0, 4]) },
+    { id: "4", ...w([0, 4], [0, 0]) },
+  ];
+  const floor = { rooms: [{ id: "r", name: "r", area_id: null, points: roomInWalls(walls, 0.1, [3, 2])!, floor_material: "wood", m3d_zone: true }], walls } as never as import("./model.ts").Floor;
+  const before = { a: walls[1].a, b: walls[1].b };
+  walls[1].a = [7, 0];
+  walls[1].b = [7, 4];
+  moveJoints(walls as never, "2", before, walls[1]);
+  assert.deepEqual(walls[0].b, [7, 0]);
+  assert.deepEqual(walls[2].a, [7, 4]);
+  refitZones(floor, 0.1);
+  assert.deepEqual(box(floor.rooms[0].points), [0.1, 0.1, 6.9, 3.9]);
+});

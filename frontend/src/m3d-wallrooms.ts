@@ -489,3 +489,33 @@ export function toWallsFirst(
   }
   return made.length;
 }
+
+/**
+ * A wall moved from `before` to `after`: the walls whose ends met its ends (within 3 cm) keep meeting them.
+ */
+export function moveJoints(walls: FreeWall[], id: string, before: Pick<FreeWall, "a" | "b">, after: Pick<FreeWall, "a" | "b">): void {
+  const near = (p: Vec2, q: Vec2) => hyp(p, q) < 0.03;
+  for (const w of walls) {
+    if (w.id === id) continue;
+    for (const end of ["a", "b"] as const) {
+      if (near(w[end], before.a) && !near(before.a, after.a)) w[end] = [after.a[0], after.a[1]];
+      else if (near(w[end], before.b) && !near(before.b, after.b)) w[end] = [after.b[0], after.b[1]];
+    }
+  }
+}
+
+/** The rooms laid inside walls (m3d_zone) fitted again to the walls around them, when the space is still theirs. */
+export function refitZones(floor: Floor, interior: number): void {
+  const walls = floor.walls ?? [];
+  if (walls.length < 3) return;
+  const spaces = wallSpaces(walls, interior);
+  for (const room of floor.rooms) {
+    if (!room.m3d_zone || room.points.length < 3) continue;
+    const at = insidePoint(room.points);
+    const hit = spaces.filter((f) => pointInPolygon(at, f.points)).sort((a, b) => Math.abs(a.area) - Math.abs(b.area))[0];
+    if (!hit) continue;
+    const pts = insetPolygon(hit.points, hit.halves);
+    const ratio = Math.abs(signedArea(pts)) / (Math.abs(signedArea(room.points)) || 1);
+    if (pts.length >= 3 && ratio > 0.4 && ratio < 2.5) room.points = pts;
+  }
+}

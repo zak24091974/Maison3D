@@ -3,7 +3,8 @@
 // the texts only the editor needs come with its bundle (added to the translations on load)
 import { printPlan } from "../m3d-print.ts";
 import { FLOOR_PRESETS, hasShell, shellFloor, WALL_TILE_PRESETS } from "../m3d-floors.ts";
-import { freeSpaces, insidePoint, roomInWalls, toWallsFirst } from "../m3d-wallrooms.ts";
+import { freeSpaces, insidePoint, moveJoints, refitZones, roomInWalls, toWallsFirst } from "../m3d-wallrooms.ts";
+import { gltfJson, scanParts, scanToPlan } from "../m3d-scan.ts";
 import { batterySensorOf, detectorsOf, eventImageOf } from "../m3d-cameras.ts";
 import "../i18n-editor.ts";
 import { SIGN_DEFAULT } from "../neon-sign.ts";
@@ -1134,6 +1135,8 @@ export class Fp3dEditor extends LitElement {
     _pipeDraft: { state: true },
     _pipeId: { state: true },
     _cursor: { state: true },
+    _chain: { state: true },
+    _chainTyped: { state: true },
     _guides: { state: true },
     _view: { state: true },
     _size: { state: true },
@@ -1509,6 +1512,10 @@ export class Fp3dEditor extends LitElement {
   /** Pool tool: the selected pipe (its corner points can be dragged). */
   declare private _pipeId: string | null;
   declare private _cursor: Vec2 | null;
+  /** Maison 3D: walls drawn one after the other – where the next one starts, where the run began. */
+  declare private _chain: { at: Vec2; first: Vec2 } | null;
+  /** Maison 3D: a length typed while drawing a run of walls (metres, Enter lays it along the cursor). */
+  declare private _chainTyped: string;
   declare private _guides: Guides;
   declare private _view: { scale: number; ox: number; oy: number };
   declare private _size: { w: number; h: number };
@@ -1680,6 +1687,8 @@ export class Fp3dEditor extends LitElement {
     this._pipeDraft = null;
     this._pipeId = null;
     this._cursor = null;
+    this._chain = null;
+    this._chainTyped = "";
     this._guides = {};
     this._view = { scale: 50, ox: 40, oy: 40 };
     this._size = { w: 800, h: 600 };
@@ -3020,6 +3029,11 @@ export class Fp3dEditor extends LitElement {
       return;
     }
     if (this._tool === "wall") {
+      // a run of walls: each tap lays the next wall from the end of the last one; back on its start closes it
+      if (this._chain) {
+        this.chainTo(this.chainPoint(world, e));
+        return;
+      }
       const start = this.snap(world, undefined, e.altKey);
       this.drag = { kind: "freewall", start, end: start };
       return;
@@ -3757,7 +3771,7 @@ export class Fp3dEditor extends LitElement {
     const drag = this.drag;
     if (!drag) {
       if (this._tool !== "select" && this._tool !== "furniture" && this.floor)
-        this._cursor = this.snap(world, undefined, e.altKey);
+        this._cursor = this._chain && this._tool === "wall" ? this.chainPoint(world, e) : this.snap(world, undefined, e.altKey);
       return;
     }
     switch (drag.kind) {
@@ -3830,11 +3844,12 @@ export class Fp3dEditor extends LitElement {
           };
         }
         this.change(
-          (_, floor) =>
-            Object.assign(
-              (floor.walls ?? []).find((q) => q.id === drag.id)!,
-              next,
-            ),
+          (_, floor) => {
+            Object.assign((floor.walls ?? []).find((q) => q.id === drag.id)!, next);
+            // Maison 3D: the walls joined to its ends follow, and the rooms laid inside the walls fit again
+            moveJoints(floor.walls ?? [], drag.id, w, next);
+            refitZones(floor, this._doc.settings.wall_interior);
+          },
           drag.base,
           false,
         );
@@ -4660,7 +4675,15 @@ export class Fp3dEditor extends LitElement {
             drag.end[1] - drag.start[1],
           ) >= 0.2
         )
+        {
           this.addFreeWall(drag.start, drag.end);
+          this._chain = { at: drag.end, first: drag.start };
+          this._chainTyped = "";
+        } else {
+          // a tap starts a run of walls: tap, tap, tap … (Enter or Escape ends it, a tap on its start closes it)
+          this._chain = { at: drag.start, first: drag.start };
+          this._chainTyped = "";
+        }
         this._guides = {};
         break;
       }
@@ -5336,6 +5359,63 @@ export class Fp3dEditor extends LitElement {
     // the tool stays: one room after the other (Esc or "Select" ends it)
   }
 
+  /** Where the next wall of a run ends: snapped, straight with Shift or when nearly straight, its start when close. */
+  private chainPoint(world: Vec2, e: { altKey: boolean; shiftKey: boolean }): Vec2 {
+    const c = this._chain!;
+    if (Math.hypot(world[0] - c.first[0], world[1] - c.first[1]) < 0.25) return c.first;
+    let p = this.snap(world, undefined, e.altKey);
+    const dx = p[0] - c.at[0];
+    const dz = p[1] - c.at[1];
+    // within 4° of square, or with Shift: square
+    const ang = Math.abs(Math.atan2(dz, dx)) % (Math.PI / 2);
+    if (e.shiftKey || Math.min(ang, Math.PI / 2 - ang) < (4 * Math.PI) / 180) p = Math.abs(dx) > Math.abs(dz) ? [p[0], c.at[1]] : [c.at[0], p[1]];
+    return p;
+  }
+
+  /** The end of a typed length, along the cursor's direction. */
+  private chainTyped(len: number): Vec2 {
+    const c = this._chain!;
+    const to = this._cursor ?? [c.at[0] + 1, c.at[1]];
+    const l = Math.hypot(to[0] - c.at[0], to[1] - c.at[1]) || 1;
+    return [round(c.at[0] + ((to[0] - c.at[0]) / l) * len), round(c.at[1] + ((to[1] - c.at[1]) / l) * len)];
+  }
+
+  /** The next wall of the run; closing it on its start ends the run (and lays the rooms of a walls-first floor). */
+  private chainTo(p: Vec2): void {
+    const c = this._chain;
+    if (!c || Math.hypot(p[0] - c.at[0], p[1] - c.at[1]) < 0.05) return;
+    this.addFreeWall(c.at, p);
+    this._chainTyped = "";
+    if (p === c.first || Math.hypot(p[0] - c.first[0], p[1] - c.first[1]) < 0.01) this.endChain();
+    else this._chain = { at: p, first: c.first };
+  }
+
+  /** The run ends: on a floor drawn walls first, the spaces it closed become rooms by themselves. */
+  private endChain(): void {
+    this._chain = null;
+    this._chainTyped = "";
+    const floor = this.floor;
+    if (floor && floor.rooms.every((r) => r.m3d_zone) && (floor.walls ?? []).length >= 3) this.addAllRoomsInWalls();
+  }
+
+  /** Keys while drawing a run: a length (digits, Enter), Backspace, Escape or Enter alone to end it. */
+  private chainKey(e: KeyboardEvent): boolean {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    if (/^[0-9]$/.test(e.key) || ((e.key === "." || e.key === ",") && !/[.,]/.test(this._chainTyped))) {
+      this._chainTyped += e.key;
+    } else if (e.key === "Backspace" && this._chainTyped) {
+      this._chainTyped = this._chainTyped.slice(0, -1);
+    } else if (e.key === "Enter") {
+      const len = parseFloat(this._chainTyped.replace(",", "."));
+      if (len > 0) this.chainTo(this.chainTyped(len));
+      else this.endChain();
+    } else if (e.key === "Escape") {
+      this.endChain();
+    } else return false;
+    e.preventDefault();
+    return true;
+  }
+
   /** Maison 3D "walls first": the room of the closed space under a tap, at the walls' inner faces. */
   private addRoomInWalls(at: Vec2): void {
     const floor = this.floor;
@@ -5439,6 +5519,39 @@ export class Fp3dEditor extends LitElement {
       : nothing;
   }
 
+  /** A room scan (a GLB from a RoomPlan app): its walls, doors, windows and furniture into this floor, rooms laid inside. */
+  private async importScan(e: Event): Promise<void> {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = "";
+    const floor = this.floor;
+    if (!file || !floor || !this.isAdmin) return;
+    try {
+      const parts = scanParts(gltfJson(await file.arrayBuffer()));
+      const rect = this.getBoundingClientRect();
+      const at = this.toWorld(rect.width / 2, rect.height / 2);
+      const plan = scanToPlan(parts, [round(at[0]), round(at[1])], (p) => uid(p));
+      if (!plan.walls.length && !plan.furniture.length) {
+        this._notice = this.t("m3d_scan_empty");
+        return;
+      }
+      const interior = this._doc.settings.wall_interior;
+      this.change((_, f) => {
+        f.walls = [...(f.walls ?? []), ...plan.walls];
+        f.openings.push(...plan.openings);
+        f.furniture.push(...plan.furniture);
+        if (plan.height && !f.rooms.length) f.height = plan.height;
+        const first = f.rooms.length;
+        freeSpaces(f.walls, interior, f.rooms).forEach((pts, i) =>
+          f.rooms.push({ id: uid("room"), name: this.t("new_room", { n: first + i + 1 }), area_id: null, points: pts, floor_material: "wood", m3d_zone: true }),
+        );
+      });
+      this._notice = this.t("m3d_scan_done", { walls: plan.walls.length, openings: plan.openings.length, furniture: plan.furniture.length });
+    } catch {
+      this._notice = this.t("m3d_scan_empty");
+    }
+  }
+
   /** The whole floor turned "walls first" (its rooms' walls become walls of their own). */
   private floorToWallsFirst(): void {
     const floor = this.floor;
@@ -5480,6 +5593,7 @@ export class Fp3dEditor extends LitElement {
 
   private readonly onKey = (e: KeyboardEvent) => {
     this.shiftHeld = e.shiftKey;
+    if (this._chain && this.chainKey(e)) return;
     const path = e.composedPath();
     if (
       path.some(
@@ -9909,6 +10023,7 @@ export class Fp3dEditor extends LitElement {
   /** Switch to a tool (from the tool menu): a fresh drawing, the sidebar for it. */
   private setTool(tool: Tool): void {
     const floor = this.floor;
+    if (this._chain) this.endChain();
     this._tool = tool;
     this._draft = [];
     this._cursor = null;
@@ -18543,6 +18658,20 @@ export class Fp3dEditor extends LitElement {
 
   private renderDraft() {
     const drag = this.drag;
+    if (!drag && this._chain && this._tool === "wall") {
+      const a = this._chain.at;
+      const typed = parseFloat(this._chainTyped.replace(",", "."));
+      const b = this._cursor ? (typed > 0 ? this.chainTyped(typed) : this._cursor) : a;
+      const [x0, y0] = this.toScreen(a);
+      const [x1, y1] = this.toScreen(b);
+      const [fx, fy] = this.toScreen(this._chain.first);
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      return svg`<g pointer-events="none">
+        <circle class="m3d-chain-first" cx=${fx} cy=${fy} r="7"></circle>
+        <line class="m3d-draft m3d-draft-wall" x1=${x0} y1=${y0} x2=${x1} y2=${y1} />
+        <text class="m3d-dim" x=${(x0 + x1) / 2} y=${(y0 + y1) / 2 - 10}>${this._chainTyped ? `${this._chainTyped} m ⏎` : this.m(l, 2)}</text>
+      </g>`;
+    }
     if (drag?.kind === "freewall") {
       const [x0, y0] = this.toScreen(drag.start);
       const [x1, y1] = this.toScreen(drag.end);
@@ -19060,6 +19189,9 @@ export class Fp3dEditor extends LitElement {
                           >
                             ${this.t("floor_copy")}
                           </button>
+                          <label class="m3d-btn m3d-file-btn" title=${this.t("m3d_scan_hint")}
+                            >📱 ${this.t("m3d_scan")}<input type="file" accept=".glb,.gltf,model/gltf-binary" hidden ?disabled=${!this.isAdmin} @change=${(e: Event) => this.importScan(e)}
+                          /></label>
                           ${
                             this.floor && this.floor.rooms.some((r) => !r.m3d_zone)
                               ? html`<button class="m3d-btn" title=${this.t("m3d_walls_first_hint")} @click=${() => this.floorToWallsFirst()}>🧱 ${this.t("m3d_walls_first")}</button>`
@@ -25619,6 +25751,12 @@ export class Fp3dEditor extends LitElement {
           ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_cam_bubble !== false} @change=${(e: Event) => this.setSettings({ m3d_cam_bubble: (e.target as HTMLInputElement).checked })} />
           ${this.t("m3d_cam_bubble")}</label
         >
+        <label class="m3d-field m3d-wide"
+          >${this.t("m3d_room_view")}<select ?disabled=${!admin} @change=${(e: Event) => this.setSettings({ m3d_room_view: (e.target as HTMLSelectElement).value === "inside" ? "inside" : null })}>
+            <option value="above" ?selected=${st.m3d_room_view !== "inside"}>${this.t("m3d_room_view_above")}</option>
+            <option value="inside" ?selected=${st.m3d_room_view === "inside"}>${this.t("m3d_room_view_inside")}</option>
+          </select></label
+        >
         ${this.num(this.t("m3d_bubble_secs"), st.m3d_bubble_secs ?? 30, (v) => this.setSettings({ m3d_bubble_secs: Math.max(10, Math.min(600, v)) }), 5, 10)}
         <label class="m3d-check m3d-wide"
           ><input type="checkbox" ?disabled=${!admin} .checked=${!!st.m3d_bubble_motion} @change=${(e: Event) => this.setSettings({ m3d_bubble_motion: (e.target as HTMLInputElement).checked })} />
@@ -27181,6 +27319,11 @@ export class Fp3dEditor extends LitElement {
       .m3d-zone-box small {
         width: 100%;
         color: var(--m3d-muted);
+      }
+      .m3d-chain-first {
+        fill: rgba(56, 214, 255, 0.25);
+        stroke: #38d6ff;
+        stroke-width: 2;
       }
       .m3d-wallspace {
         fill: rgba(56, 214, 255, 0.12);
