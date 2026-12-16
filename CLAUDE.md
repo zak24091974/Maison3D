@@ -9,3 +9,4 @@
 - Visual self-check: `npm run screenshot` renders `preview/index.html` (invented demo data, mock hass) into `preview/screenshots/`.
 - Deploy to the user's HA: `npm run deploy` (target in the untracked `deploy.local.json`). Never commit real floor plans, IPs or device names.
 - After each phase: bump the version in `manifest.json`, commit, push, check CI, and tell the user in German what is new and how to test it.
+- Maison 3D versions follow NeonPlan 3D's with a fourth number (4.3.0.1, 4.3.0.2 … on NeonPlan 4.3.0; back to .1 on a new NeonPlan). Every version bump gets French notes in `docs/maison3d-releases/<version>.md`; `.github/workflows/m3d-auto-release.yml` then makes the GitHub release that HACS shows.
