@@ -4,7 +4,23 @@ All notable changes to NeonPlan 3D. The full notes in German and English are on 
 [releases page](https://github.com/Mastershort/neonplan3d/releases). Ideas and votes:
 [Discussions → Ideas](https://github.com/Mastershort/neonplan3d/discussions/categories/ideas).
 
-## Unreleased
+## 4.3.0
+
+Your own furniture: the furniture workshop takes 3D models of your own (GLB files) – a thank-you to everyone with the Supporter Pass, who wished for it most. For everyone: furniture that snaps to its neighbours, tall pieces that stay whole in the cut view, and fixes from your reports.
+
+### New
+- **Furniture workshop: own models (Supporter Pass, beta).** The new workshop kit *Own models* loads a 3D model as a GLB file, makes it light enough for wall tablets (about 3,000 triangles instead of hundreds of thousands) and puts it into your plan as a piece of furniture, in the file's colours or in those of your style. The file is read in the browser and does not leave your computer. All your models are kept in one overview with preview pictures. It comes with the Supporter Pass and needs NeonPlan 4.3.
+- **Furniture snaps to its neighbours:** a piece you drag sits flush against the one beside it, without a gap or an overlap, or in line with it, as soon as a side comes within a few centimetres. It works for pieces standing square to the plan; Alt moves freely, as with the wall snap. Idea from Hnners' fork.
+- **Keep whole in the cut view:** a tick in the form of a piece taller than the cut height. A tall wardrobe or a stair is then not cut off with the walls. Off by default, so nothing changes in existing plans. Idea from Hnners' fork.
+- **Packs and modules: free shapes.** A part of a pack item can be a free shape of points and triangles (`mesh`) besides boxes, cylinders, lofts and outlines; an item holds at most 12,000 triangles. Outlines follow its creases.
+
+### Improved
+- **Furniture workshop: small pieces fill the preview.** The 3D preview of a workshop page comes as close as its piece is small (a vase, a lamp), instead of showing it as a dot from 8 metres away. It keeps the angle you turned it to.
+
+### Fixed
+- **Turned stair treads ran through the walls:** in a pack item placed at another shape than its own (a U-stair made wider and much shorter, for example), parts set at an angle – the winder treads of a turn – kept their own length and stuck out of the footprint, through the room walls. They are now stretched and squeezed with the item and stay inside it (#1462, thanks adegruijl).
+- **Water in the bathtub and washbasin flickered white:** in the homely styles the water surface lay level with the white top beneath it, so patches of it turned white as the view turned. The water now stands a few millimetres higher (#1465, thanks chrisboyle).
+- **An own floor colour changed the floor's structure:** in the homely styles the planks, tile joints or fine grain of a floor were read from its colour, so a room painted dark lost its planks or tiles and looked like carpet. A room's floor now takes its structure from its covering, and the colour only tints it. Floors without an own colour look as before (#1466, thanks daene85).
 
 ## 4.2.0
 

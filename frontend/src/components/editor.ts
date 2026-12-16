@@ -70,57 +70,12 @@ import {
 } from "../devices.ts";
 import { furnitureSymbol } from "./furniture2d.ts";
 import { clipConvex, netRoomArea } from "../geometry/area.ts";
-import {
-  areaText,
-  formatImperial,
-  lengthText,
-  lengthUnit,
-  parseLength,
-  unitLabel,
-  type LengthUnit,
-} from "../units.ts";
-import {
-  closeGaps,
-  straightenEdges,
-  suggestedThickness,
-} from "../geometry/gaps.ts";
-import {
-  clampIntoRoom,
-  keepInRoom,
-  sharedEdge,
-  snapToWall,
-} from "../geometry/snap.ts";
-import {
-  cornerPoint,
-  nearestOnPath,
-  onWall,
-  pipePath,
-  type P3,
-} from "../geometry/runs.ts";
-import {
-  connectionsAt,
-  laidPipe,
-  nearestOnOutline,
-  planConnection,
-  poolNodeAt,
-  runLead,
-  runsOnWall,
-  splitPipe,
-  type Connection,
-  type ConnectVia,
-  type WallRun,
-} from "../pool-runs.ts";
-import {
-  devicePorts,
-  FILTER_VALVES,
-  jointPortAt,
-  jointPorts,
-  nodePart,
-  poolPortFlow,
-  portFlow,
-  splitNode,
-  type PortName,
-} from "../pool-ports.ts";
+import { areaText, formatImperial, lengthText, lengthUnit, parseLength, unitLabel, type LengthUnit } from "../units.ts";
+import { closeGaps, straightenEdges, suggestedThickness } from "../geometry/gaps.ts";
+import { clampIntoRoom, keepInRoom, NEIGHBOUR_SNAP, sharedEdge, snapToNeighbours, snapToWall } from "../geometry/snap.ts";
+import { cornerPoint, nearestOnPath, onWall, pipePath, type P3 } from "../geometry/runs.ts";
+import { connectionsAt, laidPipe, nearestOnOutline, planConnection, poolNodeAt, runLead, runsOnWall, splitPipe, type Connection, type ConnectVia, type WallRun } from "../pool-runs.ts";
+import { devicePorts, FILTER_VALVES, jointPortAt, jointPorts, nodePart, poolPortFlow, portFlow, splitNode, type PortName } from "../pool-ports.ts";
 import { holeInRoom } from "../geometry/holes.ts";
 import { turnedBackground } from "../geometry/background.ts";
 import { weatherEntity, isRainSource } from "../weather.ts";
@@ -489,7 +444,7 @@ import {
   type Previews,
 } from "../library-index.ts";
 import { getPreviews } from "../api.ts";
-import { packsVersion as libPacksVersion, type PackItem } from "../packs.ts";
+import { EXTRA_SHAPES, packsVersion as libPacksVersion, type PackItem } from "../packs.ts";
 import type { WallMode } from "../viewer/viewer3d.ts";
 import { furnitureName } from "../furniture-names.ts";
 import { furnitureShown } from "../show-if.ts";
@@ -4476,16 +4431,16 @@ export class Fp3dEditor extends LitElement {
         let rotation = f.rotation;
         // near a wall: turn the back (or a side) to it and sit flush; Alt moves freely
         const snap = e.altKey ? null : this.snapToWall({ ...f, x, z });
+        const gx = x;
+        const gz = z;
         if (snap) ({ x, z, rotation } = snap);
-        this.change(
-          (_, floor) =>
-            patchItem(
-              floor.furniture.find((q) => q.id === drag.id),
-              { x, z, rotation },
-            ),
-          drag.base,
-          false,
-        );
+        // and flush against the pieces beside it (Alt moves freely): along the wall it was set against, or both ways
+        const floorNow = drag.base.floors.find((q) => q.id === this._floorId);
+        if (!e.altKey && floorNow) {
+          const free = { x: !snap || Math.abs(snap.x - gx) < 0.0005, z: !snap || Math.abs(snap.z - gz) < 0.0005 };
+          if (free.x || free.z) [x, z] = snapToNeighbours({ ...f, rotation }, x, z, this.snapNeighbours(floorNow, f), Math.max(NEIGHBOUR_SNAP, g / 2), free);
+        }
+        this.change((_, floor) => patchItem(floor.furniture.find((q) => q.id === drag.id), { x, z, rotation }), drag.base, false);
         break;
       }
       case "furnset": {
@@ -9100,6 +9055,17 @@ export class Fp3dEditor extends LitElement {
     this.selectItem("furniture", item.id);
     // small items are easy to lose in a large plan: bring the new one into view
     this.showPoint(item.x, item.z);
+  }
+
+  /** The pieces a dragged one sits flush against: those standing at its height (no rug under it, no lamp above it). */
+  private snapNeighbours(floor: Floor, f: Furniture): Furniture[] {
+    const y0 = mountBase(floor, f);
+    const y1 = y0 + f.h;
+    return floor.furniture.filter((o) => {
+      if (o.id === f.id || isLamp(o.type) || o.h < 0.05) return false;
+      const b = mountBase(floor, o);
+      return b < y1 - 0.01 && b + o.h > y0 + 0.01;
+    });
   }
 
   /**
@@ -17616,6 +17582,7 @@ export class Fp3dEditor extends LitElement {
     return {
       api: 1,
       stage: 2,
+      shapes: EXTRA_SHAPES,
       hass: () => hass,
       building: () => this._doc,
       language: () => hass.language || "en",
@@ -17693,9 +17660,11 @@ export class Fp3dEditor extends LitElement {
   private pageStage(item: PackItem): Building {
     if (this._pageStage?.item === item) return this._pageStage.b;
     const [w, d, h] = item.size;
-    // the floor reaches out as far as the item is high: the view frames the floor, so a tall stair shows whole
-    const hx = Math.max(w / 2 + 1, h * 0.7);
-    const hz = Math.max(d / 2 + 1, h * 0.7);
+    // the floor reaches out as far as the item is high: the view frames the floor, so a tall stair shows whole. Around
+    // a small item (a vase, a lamp) it is smaller as well, so the item fills the view like a big one does
+    const around = Math.max(0.15, Math.min(1, Math.max(w, d, h) * 0.6));
+    const hx = Math.max(w / 2 + around, h * 0.7);
+    const hz = Math.max(d / 2 + around, h * 0.7);
     const floor = newFloor("page", "", 0);
     floor.rooms = [
       {
@@ -17742,13 +17711,48 @@ export class Fp3dEditor extends LitElement {
     return b;
   }
 
+  /**
+   * A module page's 3D view comes as close as its item is small: the house view never opens closer than 8 m, from
+   * where a vase is a dot. The angle stays as it was turned; the camera moves again only when the size changes a good deal.
+   */
+  private pageFramed: { el: HTMLElement; reach: number } | null = null;
+  private framePage(el: HTMLElement, item: PackItem): void {
+    const [w, d, h] = item.size;
+    const reach = Math.hypot(w, d, h);
+    const last = this.pageFramed;
+    if (last && last.el === el && Math.abs(reach - last.reach) < last.reach * 0.15) return;
+    const first = last?.el !== el;
+    this.pageFramed = { el, reach };
+    type V = {
+      getView(): { radius: number; target: { set(x: number, y: number, z: number): unknown } };
+      flyTo(v: unknown, ms?: number): void;
+      controls: { minRadius: number };
+      camera: { fov: number; aspect: number };
+      invalidate(): void;
+    };
+    void (async () => {
+      let v: V | undefined;
+      for (let i = 0; i < 120 && !(v = (el as unknown as { viewer?: V }).viewer); i++) await new Promise((r) => setTimeout(r, 50));
+      // the first build of the view fits the camera to the floor: our view comes after it
+      if (first) await new Promise((r) => setTimeout(r, 250));
+      if (!v || this.pageFramed?.el !== el || this.pageFramed.reach !== reach) return;
+      const vfov = (v.camera.fov * Math.PI) / 180;
+      const hfov = 2 * Math.atan(Math.tan(vfov / 2) * (v.camera.aspect || 1));
+      const radius = Math.max(0.25, (reach / 2 / Math.sin(Math.min(vfov, hfov) / 2)) * 1.25);
+      const view = v.getView();
+      // a big item (a stair) stays as the view fitted it
+      if (first && radius >= view.radius) return;
+      v.controls.minRadius = Math.min(2, radius * 0.5);
+      view.target.set(0, h * 0.45, 0);
+      v.flyTo({ ...view, radius }, first ? 0 : 500);
+      v.invalidate();
+    })();
+  }
+
   /** A 3D view that only shows (the style studio's, a module page's): no walking, no effects, no panels. */
-  private previewView(
-    building: Building,
-    floorId: string | null,
-    theme: string | null,
-  ) {
+  private previewView(building: Building, floorId: string | null, theme: string | null, frame?: PackItem) {
     return html`<m3d-view3d
+      ${ref((el) => el && frame && this.framePage(el as HTMLElement, frame))}
       .walkable=${false}
       .viewKind=${"preview"}
       .hass=${this.hass}
@@ -17825,27 +17829,19 @@ export class Fp3dEditor extends LitElement {
           >
         </p>`
       : nothing;
-    return html`${preview}
-      <div class="m3d-style-studio m3d-workshop">
-        ${
-          page.preview
-            ? html`<div class="m3d-style-preview">
-                ${this.previewView(this.pageStage(page.preview), "page", this._style3d)}
-                <div class="m3d-3d-walls">
-                  <select
-                    class="m3d-style3d"
-                    title=${this.t("style")}
-                    aria-label=${this.t("style")}
-                    @change=${(e: Event) => this.setStyle3d((e.target as HTMLSelectElement).value)}
-                  >
-                    ${styleOptions((k) => this.t(k), this._style3d, { auto: true, house: true })}
-                  </select>
-                </div>
-              </div>`
-            : nothing
-        }
-        <div class="m3d-form">${this.renderFields(page.fields, false)}</div>
-      </div>`;
+    return html`${preview}<div class="m3d-style-studio m3d-workshop">
+      ${page.preview
+        ? html`<div class="m3d-style-preview">
+            ${this.previewView(this.pageStage(page.preview), "page", this._style3d, page.preview)}
+            <div class="m3d-3d-walls">
+              <select class="m3d-style3d" title=${this.t("style")} aria-label=${this.t("style")} @change=${(e: Event) => this.setStyle3d((e.target as HTMLSelectElement).value)}>
+                ${styleOptions((k) => this.t(k), this._style3d, { auto: true, house: true })}
+              </select>
+            </div>
+          </div>`
+        : nothing}
+      <div class="m3d-form">${this.renderFields(page.fields, false)}</div>
+    </div>`;
   }
 
   /**
@@ -20776,6 +20772,12 @@ export class Fp3dEditor extends LitElement {
                 ${this.t("furn_mirror")}</label
               >`
         }
+        ${!isLamp(f.type) && this.floor && mountBase(this.floor, f) + f.h > Math.min(this.floor.cut_height, this.floor.height) + 0.05
+          ? html`<label class="m3d-check" title=${this.t("furn_uncut_hint")}
+              ><input type="checkbox" .checked=${!!f.uncut} ?disabled=${!admin} @change=${(ev: Event) => this.updateFurniture({ uncut: (ev.target as HTMLInputElement).checked || undefined })} />
+              ${this.t("furn_uncut")}</label
+            >`
+          : nothing}
         ${
           f.type === "led_strip"
             ? html`${this.num(this.t("strip_tilt"), f.tilt ?? 0, (v) => this.updateFurniture({ tilt: Math.max(-90, Math.min(90, Math.round(v))) }), 5)}

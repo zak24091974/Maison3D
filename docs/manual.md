@@ -296,9 +296,9 @@ The **Worktop** (Kitchen) is a free top without a base, for gaps in the kitchen 
 **Placing and editing:**
 
 - Tap a room, then pick an entry. The item appears in the room.
-- **Drag** to move it. Near a wall it turns its back to the wall and sits flush. **Alt** moves freely.
+- **Drag** to move it. Near a wall it turns its back to the wall and sits flush. When a side comes within a few centimetres of a neighbouring piece, it snaps there too: flush beside it, without a gap or an overlap, or in line with it (for pieces standing square to the plan). **Alt** moves freely.
 - The **handle in front of the item** turns it in 15° steps, the **corners** resize it. Pack furniture from the October 2026 packs onwards keeps what is fixed while you resize: legs, arms, plates and handles stay as thick as they are, the seat and the body grow – a sofa stretched to 3 m still has 20 cm arms, a taller one a taller back.
-- On the right you set width, depth, height, rotation and **Height above the floor**. **Mirror** swaps left and right – the L-sofa the other way round, the cabinet with its door on the other side; the item is in the right-click menu and in the furnish bar of the 3D view as well. That is how a network cabinet or a shelf hangs on the wall, or a dryer stands on the washing machine. It always counts from the floor: a wall cabinet sits at 1.45 m by default, a wall TV is centred at 1.3 m; you can set both higher or lower. **Automatic height** resets it. Outside the rooms the height may go below 0 (down to −5 m): outdoor steps down to a sunken terrace or a light well.
+- On the right you set width, depth, height, rotation and **Height above the floor**. For a piece taller than the cut height the tick **Keep whole in the cut view** appears: it is then not cut off with the walls in the cut view – a tall wardrobe or a stair stays whole. **Mirror** swaps left and right – the L-sofa the other way round, the cabinet with its door on the other side; the item is in the right-click menu and in the furnish bar of the 3D view as well. That is how a network cabinet or a shelf hangs on the wall, or a dryer stands on the washing machine. It always counts from the floor: a wall cabinet sits at 1.45 m by default, a wall TV is centred at 1.3 m; you can set both higher or lower. **Automatic height** resets it. Outside the rooms the height may go below 0 (down to −5 m): outdoor steps down to a sunken terrace or a light well.
 - **Wall view:** **Wall view** at the top of the toolbar, then click into a room (near a wall opens exactly that wall) – or **▦ See this room's walls from the front** in the room form, **▦ Wall view** in the furniture form and the right-click menu, **▦** beside each wall under *Wall heights* – shows the wall from the front – with its doors and windows and everything standing or hanging on it, as a real front view of the furniture: cabinets, shelves, wall cabinets, TVs, wall lights. Drag a piece along the wall there and, when it hangs, up or down; dimension lines show the distance to the wall's ends and to the floor, and edges snap to the wall's ends, doors, windows and other furniture (**Alt** drags freely). Arrow keys move by 1 cm, with **Shift** by 10 cm; below, **Distance from the left** and **Height above the floor** can be typed in. The arrows **‹** and **›** at the left and right (and **←** **→** when no piece is chosen) turn you to the wall joining on that side – once round the room. A double click opens the piece in the plan. At the top right you switch between **3D in the room** and **Wall from the front**: in 3D you stand in the middle of the room at eye height looking at the wall – with everything in the room, the table in front of the corner bench too. Tap a piece to choose it, drag to move it on the floor, the round **↕** handle above the chosen piece lifts or lowers it (with its height shown), the mouse wheel or two fingers walk closer or back, the middle or right mouse button (two fingers on a tablet) looks around – so the left button is kept for the furniture; below, **Distance from the left**, **Distance from the wall** and **Height above the floor** can be typed in, with **↺ 45°** / **↻ 45°** and the **Rotation** in degrees – turned at a wall, the piece moves back into the room by itself. A fixed piece shows **🔒 Release** at the bottom: release it first, then it can be dragged. **Wall from the front** is the flat view for lining things up on the wall to the centimetre. Zoom there with the mouse wheel (towards the pointer), two fingers on a tablet or **＋** / **−** at the bottom right; **⤢** shows the whole wall again, and while zoomed the arrows beside them move the view. With **Energie Pro**, a side bar on the left puts the meter, inverter, home battery and wallbox straight onto the wall shown.
 
 ![Wall view: 3D in the room and wall from the front](images/wall-view.jpg)
@@ -1481,7 +1481,7 @@ Modules today:
 
 ### 7.6 Furniture workshop (supporter beta)
 
-In the **furniture workshop** you build furniture yourself instead of taking a ready-made piece from the library. There are two kits, both modules (7.5): the **stair kit** and the **kitchen kit**. The kits come only with the Supporter Pass; the kitchen kit is still a beta.
+In the **furniture workshop** you build furniture yourself instead of taking a ready-made piece from the library. There are two kits, both modules (7.5): the **stair kit** and the **kitchen kit**. Since 4.3 there is also **Own models**: 3D models of your own as GLB files (further down). The kits come only with the Supporter Pass; the kitchen kit is still a beta.
 
 **How to build stairs:**
 
@@ -1503,6 +1503,58 @@ In the **furniture workshop** you build furniture yourself instead of taking a r
 5. **Hob:** link the cooker under **Device**, and its zones glow while it cooks.
 
 **Good to know:** as with the stairs, a change in the workshop applies to every copy in the plan. Notes tell you when something is impractical (hob in a corner, a wall unit over the hob, the dishwasher far from the sink, a narrow walkway at the island). A kitchen has at most 400 parts; very large kitchens are simplified first.
+
+#### Own models (beta)
+
+![Own models in the furniture workshop](images/release-4.3-own-models.jpg)
+
+"Own models" puts a 3D model of your own into your plan as a piece of furniture: the sofa you really have, the pool table, the floor lamp. You need it as a **GLB file** (binary glTF). You find such files at Sketchfab, Poly Pizza or in the Kenney Furniture Kit, for example, and Blender saves them with File → Export → glTF 2.0 (format "glTF Binary (.glb)").
+
+The module is part of the furniture workshop and comes with the Supporter Pass. It needs NeonPlan 4.3.0 or newer.
+
+**How it works**
+
+1. **⚙ Settings → Extensions → Furniture workshop: Own models**.
+2. **Choose a GLB file.** After a few seconds the model stands in the preview.
+3. If the page asks **"How big is the piece really?"**, enter its longest side in centimetres and press "Apply". That happens with files that give no real measures.
+4. If the model lies on its side or faces the wrong way: **Quarter turn** and **Tip up**.
+5. **Place in the plan** and tap a room. From then on it is a piece of furniture like any other: move it, turn it, resize it, hang it on a wall.
+6. **Save the piece** takes you back to the overview. All your models are there under **My models**; a tap on one opens it again to change it. Every change is saved at once.
+
+The model is also in the furniture library under **My furniture**.
+
+**What NeonPlan makes of the file**
+
+NeonPlan should run smoothly on an old wall tablet too. So every model is simplified when it is loaded:
+
+- **Detail when loading:** "Coarse" (about 1,500 triangles), "Medium" (3,000) or "Fine" (6,000). Set it before you choose the file. "Medium" is enough for most furniture.
+- **Colours:** pictures on the faces (textures) are not drawn. Each face takes the colour its picture has at that spot. That gives eight colours at most. A pattern laid many times over the piece (fabric, wood grain) becomes one colour.
+- **Edges:** NeonPlan draws lines along the creases of the model, as on the built-in furniture.
+
+The finished model is kept in your plan, not the file. Nothing has to be installed on your other devices (wall tablet, phone).
+
+**Adjusting**
+
+- **Size:** width, depth and height in centimetres. With "Keep the proportions" the other measures follow.
+- **Colours:** change any colour, or let it follow your style (wood, fabric, metal …). The piece then changes with the style.
+- **Draw the edges:** off, if the lines look restless on a very round model.
+- **Show faces from both sides:** helps if faces are missing or you can see through the model. It doubles the triangles.
+- **Load another file:** replaces the shape. Every copy in the plan changes with it.
+- **Make a copy** and **Delete the model:** a deleted model leaves its copies standing in the plan.
+
+**Limits**
+
+- **.glb** only. Save a .gltf with separate files as .glb first.
+- Files up to 100 MB and 1.5 million triangles.
+- Files with **Draco compression** are refused (save without compression). Meshopt compression is read.
+- No animations, no moving parts, no glow with a lamp.
+- Up to 40 models a plan.
+- On an old wall tablet rather a few models in "Medium", or several in "Coarse".
+- NeonPlan Print prints an own model as a plain block, not in its shape.
+
+**Important:** we cannot repair models from elsewhere. What the file does not give, NeonPlan does not show either. For models from the web, mind the licence of the file.
+
+The module is a beta. Please report problems as a GitHub issue, best with the file or a link to it.
 
 ## 8. The dashboard card
 

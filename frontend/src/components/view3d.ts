@@ -299,6 +299,7 @@ import {
   winterOf,
 } from "../winter.ts";
 import {
+  EXTRA_SHAPES,
   getPacks,
   isPackCooktop,
   isPackHeater,
@@ -9945,6 +9946,7 @@ export class Fp3dView3d extends LitElement {
     const host: ModuleHost = {
       api: 1,
       stage: 2,
+      shapes: EXTRA_SHAPES,
       hass: () => this.hass,
       building: () => this.building,
       language: () => hass.language || "en",
