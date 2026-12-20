@@ -92,6 +92,9 @@ export function streamingNow(hass: HomeAssistant, id: string): boolean | null {
   return null;
 }
 
+/** Seconds after waking a camera before its player starts, when no status sensor tells that it streams. */
+const READY_AFTER_S = 8;
+
 export class M3dLive extends LitElement {
   static properties = {
     hass: { attribute: false },
@@ -111,6 +114,22 @@ export class M3dLive extends LitElement {
   private started: { start: LiveCall; stop: LiveCall | null } | null = null;
   /** Whether the stream was there at the last update (the player is made again when it comes). */
   private wasLive = false;
+  /** How many times the player was started again by hand (a new player each time). */
+  private attempt = 0;
+
+  /**
+   * Whether the player may start: the camera streams, and – when Maison 3D woke it – its status sensor says so or a
+   * few seconds have passed (a player started before the session is up falls back to still pictures for good).
+   */
+  private ready(): boolean {
+    if (!this.hass || !this.entity || !liveNow(this.hass, this.entity))
+      return false;
+    if (!this.started) return true;
+    return (
+      streamingNow(this.hass, this.entity) === true ||
+      this.waited >= READY_AFTER_S
+    );
+  }
   /** Seconds since the window opened (a stream that does not come is asked for once more, then explained). */
   private waited = 0;
   private retried = false;
@@ -162,9 +181,8 @@ export class M3dLive extends LitElement {
     }
     if (this._card && changed.has("hass")) this._card.hass = this.hass;
     // the stream came: Home Assistant's player is made again, so it plays it rather than the last picture
-    const live =
-      !!this.hass && !!this.entity && liveNow(this.hass, this.entity);
-    if (live && !this.wasLive) void this.makeCard(this.entity);
+    const live = this.ready();
+    if (live && !this.wasLive) void this.makeCard(this.entity, true);
     this.wasLive = live;
   }
 
@@ -176,7 +194,8 @@ export class M3dLive extends LitElement {
     const s = liveStarter(this.hass, id);
     this.started = s;
     if (s) this.run(s.start);
-    void this.makeCard(id);
+    // still pictures until the stream is up: a live player started too early stays on still pictures
+    void this.makeCard(id, false);
   }
 
   private stop(): void {
@@ -190,7 +209,7 @@ export class M3dLive extends LitElement {
   }
 
   /** Home Assistant's own live player: a picture-entity card in live view (falls back to refreshed snapshots). */
-  private async makeCard(id: string): Promise<void> {
+  private async makeCard(id: string, live: boolean): Promise<void> {
     const load = (
       window as unknown as { loadCardHelpers?: () => Promise<CardHelpers> }
     ).loadCardHelpers;
@@ -201,7 +220,7 @@ export class M3dLive extends LitElement {
       const card = helpers.createCardElement({
         type: "picture-entity",
         entity: id,
-        camera_view: "live",
+        camera_view: live ? "live" : "auto",
         show_name: false,
         show_state: false,
         tap_action: { action: "none" },
@@ -211,6 +230,17 @@ export class M3dLive extends LitElement {
     } catch {
       this._card = null;
     }
+  }
+
+  /** Start again: wake the camera once more and make a new player once it streams. */
+  private retry(): void {
+    this.attempt++;
+    this.waited = 0;
+    this.retried = false;
+    this.wasLive = false;
+    this._card = null;
+    if (this.started) this.run(this.started.start);
+    void this.makeCard(this.entity, false);
   }
 
   private close(): void {
@@ -224,7 +254,7 @@ export class M3dLive extends LitElement {
     const st = this.hass?.states[this.entity];
     if (!st) return nothing;
     const name = String(st.attributes.friendly_name ?? this.entity);
-    const live = liveNow(this.hass, this.entity);
+    const live = this.ready();
     const pic = st.attributes.entity_picture as string | undefined;
     const snap = pic
       ? pic.startsWith("data:")
@@ -237,7 +267,7 @@ export class M3dLive extends LitElement {
     const player = live && customElements.get("ha-camera-stream");
     const screen = player
       ? keyed(
-          `${this.entity}:${st.attributes.supported_features}`,
+          `${this.entity}:${st.attributes.supported_features}:${this.attempt}`,
           html`<ha-camera-stream
             .hass=${this.hass}
             .stateObj=${st}
@@ -269,6 +299,12 @@ export class M3dLive extends LitElement {
       </div>
       ${!live && this.waited >= 30 ? html`<p class="help">${this.t(this.started ? "m3d_live_help_eufy" : "m3d_live_help")}</p>` : nothing}
       <footer>
+        <button
+          title=${this.t("m3d_live_retry_hint")}
+          @click=${() => this.retry()}
+        >
+          ↻ ${this.t("m3d_live_retry")}
+        </button>
         ${this.secs > 0 ? html`<span class="left">⏱ ${m}:${sec}</span><button @click=${() => (this._left += this.secs)}>${this.t("m3d_live_more")}</button>` : nothing}
         <button
           @click=${() => this.dispatchEvent(new CustomEvent("m3d-cam-look", { detail: { entity: this.entity }, bubbles: true, composed: true }))}
