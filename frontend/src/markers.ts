@@ -31,7 +31,7 @@ export function stateText(hass: HomeAssistant | undefined, st: HassEntity | unde
       return `${onOff} · ${watts >= 1000 ? `${formatNumber(hass, watts / 1000, 1)} kW` : `${formatNumber(hass, watts, 0)} W`}`;
     }
     case "cover":
-      if (typeof a.current_position === "number" && st.state !== "opening" && st.state !== "closing") return `${a.current_position} %`;
+      if (typeof a.current_position === "number" && st.state !== "opening" && st.state !== "closing") return `${Math.round(a.current_position)} %`;
       return translateState(hass, st.state);
     case "climate": {
       const cur = typeof a.current_temperature === "number" ? `${formatNumber(hass, a.current_temperature, 1)} ${hass ? tempUnit(hass) : "°C"}` : null;

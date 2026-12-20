@@ -1273,6 +1273,8 @@ export class Fp3dView3d extends LitElement {
   private dayEvents: DayEvent[] = [];
   private pickupKey = "";
   private householdTimer: ReturnType<typeof setInterval> | undefined;
+  /** Looks again when an appliance that stopped a moment ago may count as finished (no state changes by then). */
+  private finishedTimer: ReturnType<typeof setTimeout> | undefined;
   /** Haushalt Pro: small holograms – bins that go out today or tomorrow, post, a thirsty plant (set by the furniture pass). */
   private binHolos: HouseholdTag[] = [];
   /** Haushalt Pro: appliances that ended their program while the page is open ("finished" until the door opens). */
@@ -1302,6 +1304,8 @@ export class Fp3dView3d extends LitElement {
   } | null = null;
   /** Haushalt Pro: looks again when an open fridge door reaches its limit. */
   private fridgeTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Modules: looks again once a minute while a window stands open (see watchOpen). */
+  private openTimer: ReturnType<typeof setInterval> | undefined;
   /** Tablet level: measured values alone are shown at most every SENSOR_SYNC_MS (the pending sync, the last one). */
   private sensorTimer: ReturnType<typeof setTimeout> | undefined;
   /** Winter: a look once a minute (night falls, the snow melts, midnight on New Year's Eve). */
@@ -1588,7 +1592,10 @@ export class Fp3dView3d extends LitElement {
     this.holoTimer = undefined;
     clearInterval(this.householdTimer);
     this.householdTimer = undefined;
+    clearTimeout(this.finishedTimer);
+    this.finishedTimer = undefined;
     clearTimeout(this.fridgeTimer);
+    this.watchOpen(false);
     clearTimeout(this.sensorTimer);
     this.sensorTimer = undefined;
     clearTimeout(this.directorTimer);
@@ -1707,6 +1714,10 @@ export class Fp3dView3d extends LitElement {
         onStats: (s) => {
           if (this.showStats) this._stats = s;
           recordFrame(s);
+        },
+        onLevel: (low) => {
+          this._low = low;
+          this.replay?.setQuality(this.quality, low);
         },
       });
       this.viewer.setWallMode(this.wallMode);
@@ -2032,6 +2043,19 @@ export class Fp3dView3d extends LitElement {
     if (changed.has("building")) this.findIndex = null;
   }
 
+  /**
+   * A module warns about a window only after it stood open for some minutes. Nothing changes in Home Assistant at
+   * that moment, so while a window is open the warnings are looked at once a minute – otherwise the warning came
+   * with the next state change of any device, minutes late or not before the window was shut again.
+   */
+  private watchOpen(on: boolean): void {
+    if (on && !this.openTimer) this.openTimer = setInterval(() => this.syncDevices(false, true), 60_000);
+    else if (!on && this.openTimer) {
+      clearInterval(this.openTimer);
+      this.openTimer = undefined;
+    }
+  }
+
   /** Winter: what comes with the time of day and the year is looked at once a minute while the pack is there. */
   private watchWinter(on: boolean): void {
     if (on && !this.winterTimer)
@@ -2326,6 +2350,8 @@ export class Fp3dView3d extends LitElement {
           }))
         : [];
     this.setAlerts([...own, ...fromModules]);
+    const somethingOpen = () => [...openingStates.values(), ...roofWindows.values()].some((o) => o.open > 0 || o.tilt > 0);
+    this.watchOpen(this.alerts && anyModule() && !this.replay && somethingOpen());
     // Haushalt Pro: an open fridge door warns once it stood open too long – look again at that moment
     clearTimeout(this.fridgeTimer);
     const fridgeWait =
@@ -5549,11 +5575,13 @@ export class Fp3dView3d extends LitElement {
               return !!ds?.last_changed && Date.parse(ds.last_changed) > t;
             });
           const remembered = this.finished.update(f.id, busy, opened);
-          const name =
-            f.name ||
-            (link.entity
-              ? entityName(hass, link.entity)
-              : furnitureName(hass, f.type));
+          const wait = this.finished.waiting();
+          if (wait !== null && !this.finishedTimer)
+            this.finishedTimer = setTimeout(() => {
+              this.finishedTimer = undefined;
+              if (this.isConnected) this.syncDevices(false, true);
+            }, wait + 500);
+          const name = f.name || (link.entity ? entityName(hass, link.entity) : furnitureName(hass, f.type));
           if (busy) {
             // running by its time left alone: it glows like one that draws power
             if (!running) screens.set(f.id, runGlow(applianceKind!));
@@ -7391,15 +7419,9 @@ export class Fp3dView3d extends LitElement {
         return true;
       }
       if (kind === "cover" && coverPositionable(st)) {
-        const pos = st.attributes.current_position as number;
-        this._swipe = {
-          entity: entityId,
-          kind: "cover",
-          start: pos,
-          value: pos,
-          x,
-          y,
-        };
+        // a cover between two steps reports fractions; the bubble shows whole per cent
+        const pos = Math.round(st.attributes.current_position as number);
+        this._swipe = { entity: entityId, kind: "cover", start: pos, value: pos, x, y };
         this.swipeFar = 0;
         return true;
       }
@@ -10350,6 +10372,18 @@ export class Fp3dView3d extends LitElement {
     };
     this.plainOf = { from: b, to };
     return to;
+  }
+
+  /** The windows modules put into the star menu (announce where someone is …): the phone view lists them under "More". */
+  menuSheets(): { id: string; icon: string; title: string }[] {
+    const hass = this.hass;
+    const b = this.building;
+    if (!hass || !b || this.ro || !anyModule()) return [];
+    return moduleMenuSheets(this.sceneHost(hass, b)).map((sh) => ({ id: sh.id, icon: sh.icon, title: sh.title }));
+  }
+
+  openMenuSheet(id: string): void {
+    this._sheet = { id, floorId: null, roomId: null };
   }
 
   openRoomSheet(roomId: string, id: string): void {
