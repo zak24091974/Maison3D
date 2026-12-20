@@ -1779,6 +1779,9 @@ const de = {
   m3d_live_more: "Verlängern",
   m3d_live_setting: "Tippen auf eine Kamera zeigt ihr Livebild (Akku-Kameras wie Eufy werden zuerst geweckt)",
   m3d_live_secs: "Livebild stoppt nach (s, 0 = beim Schließen)",
+  m3d_live_last: "Letztes Bild – noch nicht live",
+  m3d_live_help: "Die Kamera liefert keinen Live-Stream an Home Assistant. Zeigt ihre Detailansicht in Home Assistant Live-Video?",
+  m3d_live_help_eufy: "Der Eufy-Stream kommt nicht an: go2rtc muss laufen (Eufy-Integration ▸ Optionen ▸ RTSP-Server), und in der Eufy-App Streaming-Qualität und Codec auf „Niedrig“.",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3559,6 +3562,9 @@ const en: Record<keyof typeof de, string> = {
   m3d_live_more: "Longer",
   m3d_live_setting: "A tap on a camera shows its live picture (battery cameras like Eufy are woken first)",
   m3d_live_secs: "Live picture stops after (s, 0 = on closing)",
+  m3d_live_last: "Last picture – not live yet",
+  m3d_live_help: "The camera gives Home Assistant no live stream. Does its details view in Home Assistant show live video?",
+  m3d_live_help_eufy: "The Eufy stream does not arrive: go2rtc must run (Eufy integration ▸ options ▸ RTSP server), and stream quality and codec set to “Low” in the Eufy app.",
 };
 
 export type I18nKey = Key;

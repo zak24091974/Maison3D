@@ -2976,5 +2976,8 @@
  "m3d_live_on": "En direct",
  "m3d_live_more": "Prolonger",
  "m3d_live_setting": "Un clic sur une caméra affiche son direct (les caméras sur batterie comme Eufy sont réveillées d'abord)",
- "m3d_live_secs": "Le direct s'arrête après (s, 0 = à la fermeture)"
+ "m3d_live_secs": "Le direct s'arrête après (s, 0 = à la fermeture)",
+ "m3d_live_last": "Dernière image – pas encore en direct",
+ "m3d_live_help": "La caméra ne fournit pas de flux direct à Home Assistant. Sa fiche dans Home Assistant affiche-t-elle la vidéo en direct ?",
+ "m3d_live_help_eufy": "Le flux Eufy n'arrive pas : go2rtc doit tourner (intégration Eufy ▸ options ▸ serveur RTSP), et qualité + codec de streaming sur « Faible » dans l'appli Eufy."
 }

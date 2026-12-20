@@ -46,3 +46,12 @@ test("streaming is read from the camera's status sensor", () => {
   );
   assert.equal(streamingNow(hass({}), "camera.jardin"), null);
 });
+
+test("live only when Home Assistant streams it", async () => {
+  const { liveNow } = await import("./components/m3d-live.ts");
+  const h = (state: string, f: number) => ({ states: { "camera.c": { state, attributes: { supported_features: f } } } }) as never;
+  assert.equal(liveNow(h("idle", 0), "camera.c"), false);
+  assert.equal(liveNow(h("idle", 2), "camera.c"), false);
+  assert.equal(liveNow(h("streaming", 2), "camera.c"), true);
+  assert.equal(liveNow(h("streaming", 0), "camera.c"), false);
+});

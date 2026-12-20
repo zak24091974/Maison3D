@@ -4,6 +4,7 @@
 // WebRTC are handled by Home Assistant), and stopped again when the window closes or after a while (battery).
 
 import { css, html, LitElement, nothing } from "lit";
+import { keyed } from "lit/directives/keyed.js";
 import { translate, type I18nKey } from "../i18n.ts";
 import type { HomeAssistant } from "../types.ts";
 
@@ -41,6 +42,20 @@ export function liveStarter(
   return null;
 }
 
+/**
+ * Whether the camera really streams: Home Assistant says so in the camera's state ("streaming") once the stream is
+ * up and the camera offers it (supported feature STREAM, bit 2); an Eufy status sensor says so too.
+ */
+export function liveNow(hass: HomeAssistant, id: string): boolean {
+  const st = hass.states[id];
+  if (!st) return false;
+  const stream =
+    ((st.attributes.supported_features as number | undefined) ?? 0) & 2;
+  return (
+    !!stream && (st.state === "streaming" || streamingNow(hass, id) === true)
+  );
+}
+
 /** "Streaming" from the camera's own status sensor (Eufy: sensor.<cam>_stream_status / binary_sensor.<cam>_streaming…). */
 export function streamingNow(hass: HomeAssistant, id: string): boolean | null {
   const obj = id.slice(id.indexOf(".") + 1);
@@ -69,8 +84,15 @@ export class M3dLive extends LitElement {
   declare private _left: number;
   declare private _card: (HTMLElement & { hass?: HomeAssistant }) | null;
   declare private _tick: number;
-  private started: { domain: string; stop: string; entity: string } | null =
-    null;
+  private started: {
+    domain: string;
+    start: string;
+    stop: string;
+    entity: string;
+  } | null = null;
+  /** Seconds since the window opened (a stream that does not come is asked for once more, then explained). */
+  private waited = 0;
+  private retried = false;
   private timer?: ReturnType<typeof setInterval>;
 
   constructor() {
@@ -90,6 +112,19 @@ export class M3dLive extends LitElement {
     super.connectedCallback();
     this.timer = setInterval(() => {
       this._tick++;
+      this.waited++;
+      // a sleeping camera may miss the first call: ask once more
+      if (
+        this.started &&
+        !this.retried &&
+        this.waited === 15 &&
+        !liveNow(this.hass, this.entity)
+      ) {
+        this.retried = true;
+        void this.hass.callService(this.started.domain, this.started.start, {
+          entity_id: this.started.entity,
+        });
+      }
       if (this.secs > 0 && this._left > 0 && --this._left === 0) this.close();
     }, 1000);
   }
@@ -112,10 +147,17 @@ export class M3dLive extends LitElement {
   private start(): void {
     const id = this.entity;
     this._left = this.secs;
+    this.waited = 0;
+    this.retried = false;
     const s = liveStarter(this.hass, id);
     if (s) {
       void this.hass.callService(s.domain, s.start, { entity_id: id });
-      this.started = { domain: s.domain, stop: s.stop, entity: id };
+      this.started = {
+        domain: s.domain,
+        start: s.start,
+        stop: s.stop,
+        entity: id,
+      };
     }
     void this.makeCard(id);
   }
@@ -162,21 +204,36 @@ export class M3dLive extends LitElement {
     const st = this.hass?.states[this.entity];
     if (!st) return nothing;
     const name = String(st.attributes.friendly_name ?? this.entity);
-    const streaming = streamingNow(this.hass, this.entity);
+    const live = liveNow(this.hass, this.entity);
     const pic = st.attributes.entity_picture as string | undefined;
     const snap = pic
       ? pic.startsWith("data:")
         ? pic
-        : `${pic}${pic.includes("?") ? "&" : "?"}m3d=${Math.floor(this._tick / 2)}`
+        : `${pic}${pic.includes("?") ? "&" : "?"}m3d=${Math.floor(this._tick / 5)}`
       : null;
     const m = Math.floor(this._left / 60);
-    const s = String(this._left % 60).padStart(2, "0");
+    const sec = String(this._left % 60).padStart(2, "0");
+    // the live player of Home Assistant (defined once a picture card was made); the last picture until it streams
+    const player = live && customElements.get("ha-camera-stream");
+    const screen = player
+      ? keyed(
+          `${this.entity}:${st.attributes.supported_features}`,
+          html`<ha-camera-stream
+            .hass=${this.hass}
+            .stateObj=${st}
+            muted
+            controls
+            allow-exoplayer
+          ></ha-camera-stream>`,
+        )
+      : (this._card ??
+        (snap ? html`<img src=${snap} alt=${name} />` : nothing));
     return html`<div class="live" role="dialog" aria-label=${name}>
       <header>
-        <span class="dot ${streaming ? "on" : ""}"></span>
+        <span class="dot ${live ? "on" : ""}"></span>
         <b>${name}</b>
         <span class="state"
-          >${streaming === false ? this.t("m3d_live_waking") : this.t("m3d_live_on")}</span
+          >${live ? this.t("m3d_live_on") : `${this.t("m3d_live_waking")} ${this.waited}s`}</span
         >
         <button
           class="x"
@@ -187,10 +244,12 @@ export class M3dLive extends LitElement {
         </button>
       </header>
       <div class="screen">
-        ${this._card ?? (snap ? html`<img src=${snap} alt=${name} />` : html`<p>${this.t("m3d_live_waking")}</p>`)}
+        ${screen}
+        ${!live ? html`<span class="badge">${this.t("m3d_live_last")}</span>` : nothing}
       </div>
+      ${!live && this.waited >= 30 ? html`<p class="help">${this.t(this.started ? "m3d_live_help_eufy" : "m3d_live_help")}</p>` : nothing}
       <footer>
-        ${this.secs > 0 ? html`<span class="left">⏱ ${m}:${s}</span><button @click=${() => (this._left += this.secs)}>${this.t("m3d_live_more")}</button>` : nothing}
+        ${this.secs > 0 ? html`<span class="left">⏱ ${m}:${sec}</span><button @click=${() => (this._left += this.secs)}>${this.t("m3d_live_more")}</button>` : nothing}
         <button
           @click=${() => this.dispatchEvent(new CustomEvent("m3d-cam-look", { detail: { entity: this.entity }, bubbles: true, composed: true }))}
         >
@@ -259,6 +318,26 @@ export class M3dLive extends LitElement {
     .screen img {
       height: 100%;
       object-fit: contain;
+    }
+    .screen {
+      position: relative;
+    }
+    .badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      width: auto !important;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .help {
+      margin: 0;
+      padding: 8px 12px 0;
+      font-size: 12.5px;
+      color: #fbbf24;
     }
     .screen p {
       color: #aab1ba;
