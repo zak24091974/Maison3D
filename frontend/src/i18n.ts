@@ -1774,6 +1774,11 @@ const de = {
   m3d_scan_hint: "Ein Scan einer Handy-App mit RoomPlan (iPhone/iPad mit LiDAR), als GLB exportiert: Wände, Türen, Fenster und Möbel kommen in dieses Geschoss, die Räume werden in die Wände gelegt",
   m3d_scan_empty: "In dieser Datei sind keine benannten Wände oder Möbel (Wall0, Door0, Bed0 …).",
   m3d_scan_done: "Scan übernommen: {walls} Wände, {openings} Türen/Fenster, {furniture} Möbel.",
+  m3d_live_waking: "Kamera wird geweckt …",
+  m3d_live_on: "Live",
+  m3d_live_more: "Verlängern",
+  m3d_live_setting: "Tippen auf eine Kamera zeigt ihr Livebild (Akku-Kameras wie Eufy werden zuerst geweckt)",
+  m3d_live_secs: "Livebild stoppt nach (s, 0 = beim Schließen)",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3549,6 +3554,11 @@ const en: Record<keyof typeof de, string> = {
   m3d_scan_hint: "A scan from a phone app built on RoomPlan (iPhone/iPad with LiDAR), exported as GLB: walls, doors, windows and furniture go into this floor, rooms are laid inside the walls",
   m3d_scan_empty: "No named walls or furniture in this file (Wall0, Door0, Bed0 …).",
   m3d_scan_done: "Scan taken in: {walls} walls, {openings} doors/windows, {furniture} pieces of furniture.",
+  m3d_live_waking: "Waking the camera …",
+  m3d_live_on: "Live",
+  m3d_live_more: "Longer",
+  m3d_live_setting: "A tap on a camera shows its live picture (battery cameras like Eufy are woken first)",
+  m3d_live_secs: "Live picture stops after (s, 0 = on closing)",
 };
 
 export type I18nKey = Key;

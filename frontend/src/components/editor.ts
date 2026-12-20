@@ -25751,6 +25751,11 @@ export class Fp3dEditor extends LitElement {
           ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_cam_bubble !== false} @change=${(e: Event) => this.setSettings({ m3d_cam_bubble: (e.target as HTMLInputElement).checked })} />
           ${this.t("m3d_cam_bubble")}</label
         >
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_live !== false} @change=${(e: Event) => this.setSettings({ m3d_live: (e.target as HTMLInputElement).checked })} />
+          ${this.t("m3d_live_setting")}</label
+        >
+        ${this.num(this.t("m3d_live_secs"), st.m3d_live_secs ?? 120, (v) => this.setSettings({ m3d_live_secs: Math.max(0, Math.min(1800, v)) }), 10, 0)}
         <label class="m3d-field m3d-wide"
           >${this.t("m3d_room_view")}<select ?disabled=${!admin} @change=${(e: Event) => this.setSettings({ m3d_room_view: (e.target as HTMLSelectElement).value === "inside" ? "inside" : null })}>
             <option value="above" ?selected=${st.m3d_room_view !== "inside"}>${this.t("m3d_room_view_above")}</option>

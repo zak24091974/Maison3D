@@ -906,6 +906,9 @@ export interface BuildingSettings extends StylePlan {
   m3d_bubble_motion?: boolean | null;
   /** Maison 3D: little white figures where cameras see a person, a vehicle, an animal (false = off). */
   m3d_figures?: boolean | null;
+  /** Maison 3D: a tap on a camera opens its live picture (false = the former menu); how long before it stops (s, 0 = until closed). */
+  m3d_live?: boolean | null;
+  m3d_live_secs?: number | null;
   /** Maison 3D: how a tapped room is entered – "above" (default) or "inside" (down into it, at a low angle). */
   m3d_room_view?: "above" | "inside" | null;
   /** Maison 3D: the faces of who is at home in a corner of the 3D view (false = off). */

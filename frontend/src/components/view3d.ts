@@ -2,6 +2,7 @@
 
 import "./m3d-map.ts";
 import "./m3d-stage-bits.ts";
+import "./m3d-live.ts";
 import {
   batteryLevel,
   batterySensorOf,
@@ -713,6 +714,7 @@ export class Fp3dView3d extends LitElement {
     m3dCar: { attribute: false },
     m3dMapStart: { attribute: false },
     _m3dMap: { state: true },
+    _m3dLive: { state: true },
     _m3dCarList: { state: true },
     _m3dTrail: { state: true },
     _m3dFlat: { state: true },
@@ -915,6 +917,8 @@ export class Fp3dView3d extends LitElement {
   /** Maison 3D: start on the house map (panel ?map=1, card option m3d_map). */
   declare m3dMapStart: boolean;
   declare private _m3dMap: boolean;
+  /** Maison 3D: the camera whose live picture is open (a tap on a camera), or null. */
+  declare private _m3dLive: string | null;
   private m3dMapStarted = false;
   declare private _m3dCarList: boolean;
   private m3dIdleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -7820,6 +7824,20 @@ export class Fp3dView3d extends LitElement {
       ${this._m3dFlat ? "3D" : "2D"}
     </button>
     <button class="m3d-flat-btn m3d-snap-btn" title=${translate(this.hass, "m3d_snapshot")} @click=${() => this.m3dSnapshot()}>📸</button>
+    ${this._m3dLive
+      ? html`<div class="m3d-live-layer" @click=${(e: Event) => e.target === e.currentTarget && (this._m3dLive = null)}>
+          <m3d-live
+            .hass=${this.hass}
+            .entity=${this._m3dLive}
+            .secs=${this.building?.settings.m3d_live_secs ?? 120}
+            @close=${() => (this._m3dLive = null)}
+            @m3d-cam-look=${(e: CustomEvent<{ entity: string }>) => {
+              this._m3dLive = null;
+              this.lookThrough(e.detail.entity);
+            }}
+          ></m3d-live>
+        </div>`
+      : nothing}
     <button class="m3d-flat-btn m3d-map-btn" title=${translate(this.hass, "m3d_map")} @click=${() => (this._m3dMap = true)}>🗺</button>
     ${
       this._m3dMap
@@ -11590,6 +11608,11 @@ export class Fp3dView3d extends LitElement {
       return;
     }
     if (this.ownDeviceAction(entityId, "tap")) return;
+    // Maison 3D: a camera opens its live picture (a sleeping battery camera is woken first)
+    if (kindOf(entityId) === "camera" && this.building?.settings.m3d_live !== false && this.hass?.states[entityId]) {
+      this._m3dLive = entityId;
+      return;
+    }
     if (this.ro) {
       const b = this.building;
       const grid = b
@@ -13160,6 +13183,14 @@ export class Fp3dView3d extends LitElement {
       .m3d-map-btn {
         bottom: calc(262px + var(--m3d-bottom-inset, 0px));
         font-size: 17px;
+      }
+      .m3d-live-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 12;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.35);
       }
       .m3d-map-layer {
         position: absolute;

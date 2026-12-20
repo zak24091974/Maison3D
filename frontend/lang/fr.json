@@ -2971,5 +2971,10 @@
  "m3d_scan": "Importer un scan de pièce (GLB)",
  "m3d_scan_hint": "Un scan fait avec une appli de téléphone basée sur RoomPlan (iPhone/iPad avec LiDAR), exporté en GLB : murs, portes, fenêtres et meubles arrivent dans cet étage, les pièces sont posées dans les murs",
  "m3d_scan_empty": "Aucun mur ni meuble nommé dans ce fichier (Wall0, Door0, Bed0 …).",
- "m3d_scan_done": "Scan importé : {walls} murs, {openings} portes/fenêtres, {furniture} meubles."
+ "m3d_scan_done": "Scan importé : {walls} murs, {openings} portes/fenêtres, {furniture} meubles.",
+ "m3d_live_waking": "Réveil de la caméra…",
+ "m3d_live_on": "En direct",
+ "m3d_live_more": "Prolonger",
+ "m3d_live_setting": "Un clic sur une caméra affiche son direct (les caméras sur batterie comme Eufy sont réveillées d'abord)",
+ "m3d_live_secs": "Le direct s'arrête après (s, 0 = à la fermeture)"
 }
