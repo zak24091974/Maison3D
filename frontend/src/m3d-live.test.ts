@@ -5,23 +5,24 @@ import { liveStarter, streamingNow } from "./components/m3d-live.ts";
 const hass = (extra: Record<string, unknown>) =>
   ({ states: {}, ...extra }) as never;
 
-test("an Eufy camera is woken with its P2P stream, others are left alone", () => {
+test("an Eufy camera is woken by its Start P2P Stream button, else its service; others are left alone", () => {
+  const ent = (platform: string, device: string) => ({ platform, device_id: device });
   const h = hass({
-    services: {
-      eufy_security: { start_p2p_livestream: {}, stop_p2p_livestream: {} },
-    },
+    services: { eufy_security: { start_p2p_livestream: {}, stop_p2p_livestream: {} } },
     entities: {
-      "camera.jardin": { platform: "eufy_security" },
-      "camera.reolink": { platform: "reolink" },
+      "camera.jardin": { ...ent("eufy_security", "d1"), entity_id: "camera.jardin" },
+      "button.jardin_start_p2p_stream": { ...ent("eufy_security", "d1"), entity_id: "button.jardin_start_p2p_stream" },
+      "button.jardin_stop_p2p_stream": { ...ent("eufy_security", "d1"), entity_id: "button.jardin_stop_p2p_stream" },
+      "camera.garage": { ...ent("eufy_security", "d2"), entity_id: "camera.garage" },
+      "camera.reolink": { ...ent("reolink", "d3"), entity_id: "camera.reolink" },
     },
   });
   assert.deepEqual(liveStarter(h, "camera.jardin"), {
-    domain: "eufy_security",
-    start: "start_p2p_livestream",
-    stop: "stop_p2p_livestream",
+    start: { domain: "button", service: "press", data: { entity_id: "button.jardin_start_p2p_stream" } },
+    stop: { domain: "button", service: "press", data: { entity_id: "button.jardin_stop_p2p_stream" } },
   });
+  assert.equal(liveStarter(h, "camera.garage")!.start.service, "start_p2p_livestream");
   assert.equal(liveStarter(h, "camera.reolink"), null);
-  assert.equal(liveStarter(hass({}), "camera.jardin"), null);
 });
 
 test("streaming is read from the camera's status sensor", () => {
@@ -51,7 +52,7 @@ test("live only when Home Assistant streams it", async () => {
   const { liveNow } = await import("./components/m3d-live.ts");
   const h = (state: string, f: number) => ({ states: { "camera.c": { state, attributes: { supported_features: f } } } }) as never;
   assert.equal(liveNow(h("idle", 0), "camera.c"), false);
-  assert.equal(liveNow(h("idle", 2), "camera.c"), false);
+  assert.equal(liveNow(h("idle", 2), "camera.c"), true);
   assert.equal(liveNow(h("streaming", 2), "camera.c"), true);
   assert.equal(liveNow(h("streaming", 0), "camera.c"), false);
 });

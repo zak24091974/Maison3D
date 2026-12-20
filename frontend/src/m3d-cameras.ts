@@ -16,7 +16,7 @@ export const TONE_LOW = "#cc5446";
 export const TONE_WARN = "#e0a030";
 
 /** The other entities of an entity's device (from Home Assistant's registry). */
-function siblings(hass: HomeAssistant, entityId: string): string[] {
+export function siblings(hass: HomeAssistant, entityId: string): string[] {
   const device = hass.entities?.[entityId]?.device_id;
   if (!device) return [];
   return Object.values(hass.entities ?? {})

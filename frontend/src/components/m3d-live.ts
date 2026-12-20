@@ -1,12 +1,13 @@
 // Maison 3D – a camera's live picture, opened by a tap on the camera in the house. Battery cameras (Eufy and the
-// like) sleep: their live stream is started first (eufy_security.start_p2p_livestream, or camera.turn_on for other
-// cameras that need waking), shown with Home Assistant's own player (a picture-entity card in live view, so HLS /
+// like) sleep: their live stream is started first (the device's "Start P2P Stream" button, else
+// eufy_security.start_p2p_livestream), shown with Home Assistant's own player (a picture-entity card in live view, so HLS /
 // WebRTC are handled by Home Assistant), and stopped again when the window closes or after a while (battery).
 
 import { css, html, LitElement, nothing } from "lit";
 import { keyed } from "lit/directives/keyed.js";
 import { translate, type I18nKey } from "../i18n.ts";
 import type { HomeAssistant } from "../types.ts";
+import { siblings } from "../m3d-cameras.ts";
 
 interface CardHelpers {
   createCardElement(
@@ -14,11 +15,33 @@ interface CardHelpers {
   ): HTMLElement & { hass?: HomeAssistant };
 }
 
-/** How a camera's live stream is woken: an Eufy service, or nothing (the camera streams by itself). */
+/** One call that starts or stops a live stream: a service of a domain, or a press of a button entity. */
+export interface LiveCall {
+  domain: string;
+  service: string;
+  data: Record<string, unknown>;
+}
+
+/**
+ * How a camera's live stream is started and stopped: the "Start P2P Stream" / "Stop P2P Stream" buttons of its
+ * device (what works by hand in Home Assistant), else the Eufy services, else nothing (it streams by itself).
+ */
 export function liveStarter(
   hass: HomeAssistant,
   id: string,
-): { domain: string; start: string; stop: string } | null {
+): { start: LiveCall; stop: LiveCall | null } | null {
+  const own = siblings(hass, id).filter((e) => e.startsWith("button."));
+  const label = (e: string) =>
+    `${e} ${String(hass.states[e]?.attributes.friendly_name ?? "")}`;
+  const startB = own.find((e) => /start.*(stream|live)/i.test(label(e)));
+  const stopB = own.find((e) => /stop.*(stream|live)/i.test(label(e)));
+  const press = (b: string): LiveCall => ({
+    domain: "button",
+    service: "press",
+    data: { entity_id: b },
+  });
+  if (startB)
+    return { start: press(startB), stop: stopB ? press(stopB) : null };
   const platform = (
     hass.entities as Record<string, { platform?: string }> | undefined
   )?.[id]?.platform;
@@ -26,34 +49,35 @@ export function liveStarter(
     hass as unknown as { services?: Record<string, Record<string, unknown>> }
   ).services?.eufy_security;
   if (eufy && (platform === "eufy_security" || !platform)) {
-    if (eufy.start_p2p_livestream && eufy.stop_p2p_livestream)
+    const call = (service: string): LiveCall => ({
+      domain: "eufy_security",
+      service,
+      data: { entity_id: id },
+    });
+    if (eufy.start_p2p_livestream)
       return {
-        domain: "eufy_security",
-        start: "start_p2p_livestream",
-        stop: "stop_p2p_livestream",
+        start: call("start_p2p_livestream"),
+        stop: eufy.stop_p2p_livestream ? call("stop_p2p_livestream") : null,
       };
-    if (eufy.start_livestream && eufy.stop_livestream)
+    if (eufy.start_livestream)
       return {
-        domain: "eufy_security",
-        start: "start_livestream",
-        stop: "stop_livestream",
+        start: call("start_livestream"),
+        stop: eufy.stop_livestream ? call("stop_livestream") : null,
       };
   }
   return null;
 }
 
 /**
- * Whether the camera really streams: Home Assistant says so in the camera's state ("streaming") once the stream is
- * up and the camera offers it (supported feature STREAM, bit 2); an Eufy status sensor says so too.
+ * Whether the camera really streams: it offers Home Assistant a stream (supported feature STREAM, bit 2 – an Eufy
+ * camera offers it only while a live session runs) and its status sensor, when it has one, does not say otherwise.
  */
 export function liveNow(hass: HomeAssistant, id: string): boolean {
   const st = hass.states[id];
   if (!st) return false;
   const stream =
     ((st.attributes.supported_features as number | undefined) ?? 0) & 2;
-  return (
-    !!stream && (st.state === "streaming" || streamingNow(hass, id) === true)
-  );
+  return !!stream && streamingNow(hass, id) !== false;
 }
 
 /** "Streaming" from the camera's own status sensor (Eufy: sensor.<cam>_stream_status / binary_sensor.<cam>_streaming…). */
@@ -84,12 +108,9 @@ export class M3dLive extends LitElement {
   declare private _left: number;
   declare private _card: (HTMLElement & { hass?: HomeAssistant }) | null;
   declare private _tick: number;
-  private started: {
-    domain: string;
-    start: string;
-    stop: string;
-    entity: string;
-  } | null = null;
+  private started: { start: LiveCall; stop: LiveCall | null } | null = null;
+  /** Whether the stream was there at the last update (the player is made again when it comes). */
+  private wasLive = false;
   /** Seconds since the window opened (a stream that does not come is asked for once more, then explained). */
   private waited = 0;
   private retried = false;
@@ -121,9 +142,7 @@ export class M3dLive extends LitElement {
         !liveNow(this.hass, this.entity)
       ) {
         this.retried = true;
-        void this.hass.callService(this.started.domain, this.started.start, {
-          entity_id: this.started.entity,
-        });
+        this.run(this.started.start);
       }
       if (this.secs > 0 && this._left > 0 && --this._left === 0) this.close();
     }, 1000);
@@ -142,6 +161,11 @@ export class M3dLive extends LitElement {
       this.start();
     }
     if (this._card && changed.has("hass")) this._card.hass = this.hass;
+    // the stream came: Home Assistant's player is made again, so it plays it rather than the last picture
+    const live =
+      !!this.hass && !!this.entity && liveNow(this.hass, this.entity);
+    if (live && !this.wasLive) void this.makeCard(this.entity);
+    this.wasLive = live;
   }
 
   private start(): void {
@@ -150,23 +174,19 @@ export class M3dLive extends LitElement {
     this.waited = 0;
     this.retried = false;
     const s = liveStarter(this.hass, id);
-    if (s) {
-      void this.hass.callService(s.domain, s.start, { entity_id: id });
-      this.started = {
-        domain: s.domain,
-        start: s.start,
-        stop: s.stop,
-        entity: id,
-      };
-    }
+    this.started = s;
+    if (s) this.run(s.start);
     void this.makeCard(id);
   }
 
   private stop(): void {
     const s = this.started;
     this.started = null;
-    if (s && this.hass)
-      void this.hass.callService(s.domain, s.stop, { entity_id: s.entity });
+    if (s?.stop && this.hass) this.run(s.stop);
+  }
+
+  private run(c: LiveCall): void {
+    void this.hass.callService(c.domain, c.service, c.data);
   }
 
   /** Home Assistant's own live player: a picture-entity card in live view (falls back to refreshed snapshots). */
