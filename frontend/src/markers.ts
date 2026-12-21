@@ -36,7 +36,10 @@ export function stateText(hass: HomeAssistant | undefined, st: HassEntity | unde
     case "climate": {
       const cur = typeof a.current_temperature === "number" ? `${formatNumber(hass, a.current_temperature, 1)} ${hass ? tempUnit(hass) : "°C"}` : null;
       if (st.state === "off") return cur ? `${cur} · ${t(hass, "state_off")}` : t(hass, "state_off");
-      return cur ?? translateState(hass, st.state);
+      // Maison 3D: the set point beside it while it runs ("21,5 °C → 24 °C"), as the thermostat shows it
+      const target = typeof a.temperature === "number" ? `${formatNumber(hass, a.temperature, Number.isInteger(a.temperature) ? 0 : 1)} ${hass ? tempUnit(hass) : "°C"}` : null;
+      if (cur && target) return `${cur} → ${target}`;
+      return cur ?? target ?? translateState(hass, st.state);
     }
     case "media": {
       // what is running: the app (Netflix, YouTube, …), else the title or the input source

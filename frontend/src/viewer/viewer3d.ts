@@ -7,7 +7,7 @@
 
 import { layFloor } from "./m3d-floor-tiles.ts";
 import { MaisonWeather, type HouseBox, type WeatherState } from "./m3d-weather.ts";
-import { modelData, onModelReady, openParts, runningItems, type ModelData } from "./models3d.ts";
+import { acOpen, modelData, onModelReady, openParts, runningItems, type ModelData } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
 import type { HassEntity } from "../types.ts";
@@ -300,7 +300,7 @@ export interface ScreenState {
   /** Furniture with a state: glowing faces on top of the item instead of a screen – the whole top, or a half of it. */
   // (see also SoundSource below)
   // "gang": one rocker or socket of a wall switch or socket (`index` of `of`)
-  faces?: { part: "all" | "left" | "right" | "top" | "bottom" | "band" | "cabin" | "lights" | "burners" | "lid" | "beacon" | "gang" | "drum" | "apring" | "strata" | "plate" | "hobzones"; color: [number, number, number]; level: number; index?: number; of?: number; accent?: boolean; top?: [number, number, number] }[];
+  faces?: { part: "all" | "outlet" | "left" | "right" | "top" | "bottom" | "band" | "cabin" | "lights" | "burners" | "lid" | "beacon" | "gang" | "drum" | "apring" | "strata" | "plate" | "hobzones"; color: [number, number, number]; level: number; index?: number; of?: number; accent?: boolean; top?: [number, number, number] }[];
 }
 
 /** Position of the sun (from sun.sun): degrees above the horizon and clockwise from north. */
@@ -4669,6 +4669,23 @@ export class FloorplanViewer {
             }
             continue;
           }
+          if (face.part === "outlet") {
+            // Maison 3D: an air conditioner blows: its outlet glows in the mode's colour, a stream fades down into the room
+            const col = new Color(...face.color.map((v) => Math.min(1, v * (0.35 + 0.55 * face.level))) as [number, number, number]);
+            const dark = new Color(0, 0, 0);
+            const hw = Math.abs(w) / 2 - 0.06;
+            const yo = base + 0.02; // a wall unit's base is already its mounting height
+            const zo = d / 2 + 0.01;
+            buf.tri(P(-hw, yo, zo - 0.03), P(hw, yo, zo - 0.03), P(hw, yo, zo), col);
+            buf.tri(P(-hw, yo, zo - 0.03), P(hw, yo, zo), P(-hw, yo, zo), col);
+            // the stream: forward and down, fading out (stronger while it works)
+            const reach = 0.35 + 0.35 * face.level;
+            const mid = col.clone().multiplyScalar(0.45);
+            const q = [P(-hw, yo, zo), P(hw, yo, zo), P(hw + 0.08, yo - reach * 0.75, zo + reach), P(-hw - 0.08, yo - reach * 0.75, zo + reach)];
+            buf.tri(q[0], q[1], q[2], mid, mid, dark);
+            buf.tri(q[0], q[2], q[3], mid, dark, dark);
+            continue;
+          }
           if (face.part === "band" || face.part === "cabin") {
             // a light band around the item at mid height (a car's charge): four thin vertical strips;
             // "cabin": the windows glow from inside (a car's climate) – a taller, softer band at window height
@@ -4903,7 +4920,7 @@ export class FloorplanViewer {
       if (!r) continue;
       let pic = fv.screenPics.get(id);
       if (!pic) {
-        const mesh = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: 0xffffff, transparent: true }));
+        const mesh = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.08 }));
         mesh.visible = false;
         mesh.renderOrder = 5;
         pic = { url: st.picture!, mesh, texture: null };
@@ -6580,6 +6597,19 @@ export class FloorplanViewer {
       this.scene.add(g);
     }
     this.invalidate();
+  }
+
+  /** Maison 3D: which Airton units are on (their louvre opens); rebuilt when that changes. */
+  m3dSetAcOpen(next: Map<string, boolean>): void {
+    let changed = next.size !== acOpen.size;
+    for (const [id, on] of next) if (acOpen.get(id) !== on) changed = true;
+    if (!changed) return;
+    acOpen.clear();
+    for (const [id, on] of next) acOpen.set(id, on);
+    if (this.building) {
+      this.rebuild();
+      this.invalidate();
+    }
   }
 
   m3dSetRunning(next: Map<string, boolean>): void {

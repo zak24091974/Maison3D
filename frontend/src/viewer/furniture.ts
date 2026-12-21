@@ -7,7 +7,7 @@ import { m3dStair } from "./m3d-stairs.ts";
 import { Color } from "three";
 import type { Furniture, Vec2 } from "../model.ts";
 import { builtinBase, gangsOf, stairsULayout, POOL_VALVE_Y, hobGlass, hobZones, woodStoveBody } from "../model.ts";
-import { modelData, openParts, runningItems } from "./models3d.ts";
+import { acOpen, modelData, openParts, runningItems } from "./models3d.ts";
 
 /** Maison 3D: the colour of a running appliance (its displays, the band at its foot). */
 const RUN_COLOUR = 0xffa733;
@@ -1894,6 +1894,8 @@ function builtInScreen(f: Furniture, w: number, d: number, h: number, floor?: Fl
     return { x0: -w / 2 + 0.07, x1: w / 2 - 0.07, y0: 0.3, y1: body - 0.12, z: d / 2 + 0.018 };
   }
   // an air conditioner glows at its air outlet in the colour of its mode
+  // Maison 3D: the Airton unit's display (top right), where its set point shows
+  if (f.type === "ac_unit" && f.variant === "airton") return { x0: w * 0.19, x1: w * 0.37, y0: AC_Y + h * 0.56, y1: AC_Y + h * 0.8, z: d / 2 + 0.002 };
   if (f.type === "ac_unit") return { x0: -w / 2 + 0.05, x1: w / 2 - 0.05, y0: AC_Y + 0.015, y1: AC_Y + 0.06, z: d / 2 - 0.015 };
   if (f.type === "washer" || f.type === "dryer") {
     const cy = (h - 0.14) / 2 + 0.04;
@@ -2243,7 +2245,7 @@ function buildModel(buf: GeoBuffer, lines: LineBuffer, shadow: GeoBuffer, f: Fur
       else radiator(b, w, d, h);
       return; // on the wall, no shadow on the floor
     case "ac_unit":
-      if (f.variant === "airton") airtonUnit(b, w, d, h, AC_Y, mpal());
+      if (f.variant === "airton") airtonUnit(b, w, d, h, AC_Y, mpal(), acOpen.get(f.id) === true);
       else acUnit(b, w, d, h);
       return;
     // Maison 3D

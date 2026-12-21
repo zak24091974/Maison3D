@@ -28,6 +28,9 @@ test("state texts are short and localised", () => {
   assert.equal(stateText(hass, st("binary_sensor.f", "on", { device_class: "window" })), "Offen");
   assert.equal(stateText(hass, st("binary_sensor.m", "off", { device_class: "motion" })), "Frei");
   assert.equal(stateText(hass, st("climate.h", "heat", { current_temperature: 21.4 })), "21,4 °C");
+  // Maison 3D: the set point beside the room's temperature while it runs, none while off
+  assert.equal(stateText(hass, st("climate.c", "cool", { current_temperature: 26.3, temperature: 24 })), "26,3 °C → 24 °C");
+  assert.equal(stateText(hass, st("climate.c", "heat", { current_temperature: 19.6, temperature: 21.5 })), "19,6 °C → 21,5 °C");
   assert.equal(stateText(hass, st("sensor.t", "21.44", { unit_of_measurement: "°C" })), "21,4 °C");
   assert.equal(stateText(hass, st("light.a", "unavailable")), "Nicht verfügbar");
   assert.equal(stateText(hass, undefined), "Nicht verfügbar");

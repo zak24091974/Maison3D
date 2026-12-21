@@ -2311,6 +2311,7 @@ export class Fp3dView3d extends LitElement {
     v.setTrail(trail, this.replay ? this.robotPaths(hass, b) : []);
     v.setPickTargets(furniture.targets, this.openingTargets());
     v.setScreens(furniture.screens);
+    v.m3dSetAcOpen(this.m3dAcOn);
     v.setFridgeDoors(fridgeDoors(hass, b.floors));
     v.setAwnings(awningStates(hass, b.floors, this.furnitureLinks));
     v.setProjections(this.projectedCameras(hass, b));
@@ -5271,6 +5272,9 @@ export class Fp3dView3d extends LitElement {
    * Markers, energy consumers and lit screens of furniture with linked entities. Entities that are
    * placed as devices as well keep their device marker.
    */
+  /** Maison 3D: Airton units that are on (their louvre opens), filled with the screens. */
+  private m3dAcOn = new Map<string, boolean>();
+
   private furnitureMarkers(
     hass: HomeAssistant,
     b: Building,
@@ -5294,6 +5298,7 @@ export class Fp3dView3d extends LitElement {
     const consumers: Consumer[] = [];
     const screens = new Map<string, ScreenState>();
     const targets = new Map<string, string>();
+    this.m3dAcOn = new Map();
     // "Bildschirme live" (Pro): a module's when it brings it, else the core's own
     const liveScreens = screensLive();
     // devices placed on their own keep their pin; two pieces of furniture on one entity (a copy) each get theirs, like lamps (#688)
@@ -5692,7 +5697,19 @@ export class Fp3dView3d extends LitElement {
           kindOf(st.entity_id) === "climate"
         ) {
           const glow = climateModeGlow(st);
-          if (glow) screens.set(f.id, glow);
+          if (f.variant === "airton") {
+            // Maison 3D: the Airton unit as it is – louvre open while on, the set point on its display,
+            // the air stream in the mode's colour (stronger while it works)
+            this.m3dAcOn.set(f.id, glow !== null);
+            if (glow)
+              screens.set(f.id, {
+                color: glow.color,
+                level: 1,
+                plain: true,
+                picture: acDisplayPicture(st, glow.color),
+                faces: [{ part: "outlet", color: glow.color, level: glow.level }],
+              });
+          } else if (glow) screens.set(f.id, glow);
         } else if (applianceKind && running) {
           screens.set(f.id, runGlow(applianceKind));
         } else if (f.type === "hob") {
@@ -15334,6 +15351,89 @@ export class Fp3dView3d extends LitElement {
 
 if (!customElements.get("m3d-view3d"))
   customElements.define("m3d-view3d", Fp3dView3d);
+
+/**
+ * Maison 3D: the Airton display as a picture – the set point in light digits as on the unit itself (a whole number,
+ * or with its half degree), the mode's symbol beside it in the mode's colour. Kept per text: a data URL each time.
+ */
+const acPictures = new Map<string, string>();
+export function acDisplayPicture(st: HassEntity, color: [number, number, number]): string | null {
+  const a = st.attributes;
+  const mode = String(st.state).toLowerCase();
+  const target = typeof a.temperature === "number" ? a.temperature : typeof a.target_temp_low === "number" ? a.target_temp_low : null;
+  const text = target === null ? "--" : Number.isInteger(target) ? String(target) : target.toFixed(1);
+  const key = `${text}|${mode}|${color.join(",")}`;
+  const hit = acPictures.get(key);
+  if (hit) return hit;
+  if (typeof document === "undefined") return null;
+  const cv = document.createElement("canvas");
+  cv.width = 256;
+  cv.height = 128;
+  const g = cv.getContext("2d");
+  if (!g) return null;
+  const rgb = `rgb(${color.map((v) => Math.round(Math.min(1, v) * 255)).join(",")})`;
+  // the digits: bright, with a soft glow like LEDs behind the white panel
+  // the digits: LEDs behind the white panel, in their blue
+  g.fillStyle = "#1e9bff";
+  g.shadowColor = "rgba(30,155,255,0.8)";
+  g.shadowBlur = 6;
+  g.font = `600 ${text.length > 2 ? 72 : 96}px "Segoe UI", Roboto, Arial, sans-serif`;
+  g.textAlign = "right";
+  g.textBaseline = "middle";
+  g.fillText(text, 226, 70);
+  // the degree sign
+  g.lineWidth = 5;
+  g.strokeStyle = "#1e9bff";
+  g.beginPath();
+  g.arc(237, 32, 7, 0, Math.PI * 2);
+  g.stroke();
+  // the mode's symbol on the left
+  g.shadowColor = rgb;
+  g.strokeStyle = rgb;
+  g.fillStyle = rgb;
+  g.lineWidth = 7;
+  g.lineCap = "round";
+  const cx = 42;
+  const cy = 64;
+  g.beginPath();
+  if (mode === "cool") {
+    for (let i = 0; i < 3; i++) {
+      const an = (i * Math.PI) / 3;
+      g.moveTo(cx - 28 * Math.cos(an), cy - 28 * Math.sin(an));
+      g.lineTo(cx + 28 * Math.cos(an), cy + 28 * Math.sin(an));
+    }
+    g.stroke();
+  } else if (mode === "heat") {
+    g.arc(cx, cy, 13, 0, Math.PI * 2);
+    g.fill();
+    for (let i = 0; i < 8; i++) {
+      const an = (i * Math.PI) / 4;
+      g.moveTo(cx + 20 * Math.cos(an), cy + 20 * Math.sin(an));
+      g.lineTo(cx + 30 * Math.cos(an), cy + 30 * Math.sin(an));
+    }
+    g.stroke();
+  } else if (mode === "dry") {
+    g.moveTo(cx, cy - 30);
+    g.quadraticCurveTo(cx + 24, cy + 2, cx + 18, cy + 14);
+    g.arc(cx, cy + 10, 19, 0.2, Math.PI - 0.2);
+    g.quadraticCurveTo(cx - 24, cy + 2, cx, cy - 30);
+    g.fill();
+  } else if (mode === "fan_only") {
+    for (let i = 0; i < 3; i++) {
+      const an = (i * 2 * Math.PI) / 3;
+      g.moveTo(cx, cy);
+      g.quadraticCurveTo(cx + 30 * Math.cos(an + 0.6), cy + 30 * Math.sin(an + 0.6), cx + 28 * Math.cos(an), cy + 28 * Math.sin(an));
+    }
+    g.stroke();
+  } else {
+    g.font = "bold 58px Arial, sans-serif";
+    g.textAlign = "center";
+    g.fillText("A", cx, cy + 2);
+  }
+  const url = cv.toDataURL("image/png");
+  acPictures.set(key, url);
+  return url;
+}
 
 /** Power as "850 W" or "1,2 kW". */
 /** A water_heater entity on a pack's heater: "Eco · 48 °C" and whether it is on (not off or gone), #645. */

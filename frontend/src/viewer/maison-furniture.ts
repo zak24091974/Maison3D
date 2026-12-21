@@ -301,13 +301,75 @@ export function radiatorModel(b: MBuilder, w: number, d: number, h: number, y0: 
   b.seg(w / 2 - 0.16, y0 + h - 0.025, d / 2 + 0.007, w / 2 - 0.1, y0 + h - 0.025, d / 2 + 0.007, c.glow);
 }
 
-/** An Airton split unit: a soft rounded body, a front panel line, the display in the middle, the louvre below. */
-export function airtonUnit(b: MBuilder, w: number, d: number, h: number, y0: number, c: MPalette): void {
-  b.pad(-w / 2, w / 2, y0 + 0.06, y0 + h, -d / 2, d / 2, c.white, c.whiteTop, 0.05, c.edge);
-  b.pad(-w / 2 + 0.01, w / 2 - 0.01, y0, y0 + 0.08, -d / 2, d / 2 - 0.06, c.white, c.white, 0.03, c.edge);
-  b.box(-w / 2 + 0.05, w / 2 - 0.05, y0 + 0.012, y0 + 0.055, d / 2 - 0.06, d / 2 - 0.03, c.dark);
-  b.seg(-w / 2 + 0.03, y0 + h * 0.62, d / 2 + 0.002, w / 2 - 0.03, y0 + h * 0.62, d / 2 + 0.002, c.faint);
-  // the display: a small dark window with the temperature
-  b.box(-0.05, 0.05, y0 + h * 0.3, y0 + h * 0.48, d / 2, d / 2 + 0.004, c.dark);
-  b.seg(-0.025, y0 + h * 0.39, d / 2 + 0.005, 0.025, y0 + h * 0.39, d / 2 + 0.005, c.glow);
+/**
+ * An Airton wall split unit (80 × 29 × 20 cm), as the real one: seen from the side a flat back, a rounded top edge,
+ * a straight front panel down to the grey band at a quarter of its height, then the rounded underside that the long
+ * louvre covers (framed by the body at both ends). Seen from the front: one large smooth white panel with the logo in
+ * the middle, the band, the louvre. `on`: the louvre swings down and out and the dark outlet shows behind it. Its
+ * display (top right) is the item's screen: the set point lights there through the panel while it runs.
+ */
+export function airtonUnit(b: MBuilder, w: number, d: number, h: number, y0: number, c: MPalette, on = false): void {
+  const x0 = -w / 2;
+  const x1 = w / 2;
+  const zb = -d / 2;
+  const zf = d / 2;
+  const yS = h * 0.25; // the grey band
+  const a = d * 0.42; // how far the rounded underside reaches back
+  const rT = Math.min(d * 0.16, h * 0.12); // the rounded top front edge
+  // the side profile (z, y), convex: back, top, rounded edge, front, rounded underside, bottom
+  const prof = (inset: number): [number, number][] => {
+    const p: [number, number][] = [[zb, y0 + h * 0.04 + inset], [zb, y0 + h - inset]];
+    for (let i = 0; i <= 4; i++) {
+      const t = (i / 4) * (Math.PI / 2);
+      p.push([zf - inset - rT + rT * Math.sin(t), y0 + h - inset - rT + rT * Math.cos(t)]);
+    }
+    for (let i = 0; i <= 6; i++) {
+      const t = (i / 6) * (Math.PI / 2);
+      p.push([zf - inset - a + (a - inset) * Math.cos(t), y0 + yS - (yS - inset) * Math.sin(t)]);
+    }
+    p.push([zb + d * 0.06, y0 + inset]);
+    return p;
+  };
+  const extrude = (pts: [number, number][], xa: number, xb: number, side: number, top = side): void =>
+    b.slab(pts.map(([z, y]): [number, number, number] => [xa, y, z]), [xb - xa, 0, 0], side, top);
+  // the body: the ends a touch smaller, so that it looks rounded from the front too
+  const e = 0.008;
+  extrude(prof(0), x0 + e, x1 - e, c.white, c.whiteTop);
+  extrude(prof(0.004), x0, x0 + e, c.white, c.white);
+  extrude(prof(0.004), x1 - e, x1, c.white, c.white);
+  // the grey band across the front, round the front edge of both ends
+  b.box(x0 + 0.003, x1 - 0.003, y0 + yS - 0.004, y0 + yS + 0.006, zf - 0.01, zf + 0.002, c.metal, c.metal);
+  // the logo, in the middle of the panel
+  b.box(-0.04, 0.04, y0 + h * 0.4, y0 + h * 0.4 + 0.011, zf, zf + 0.002, c.dark);
+  // the louvre (or the outlet behind it): the long middle part of the rounded underside
+  const lx0 = x0 + w * 0.055;
+  const lx1 = x1 - w * 0.055;
+  const arc = (r: number, t: number): [number, number] => [zf - a + r * Math.cos(t), y0 + yS - (yS * r) / a * Math.sin(t)];
+  const t0 = 0.12;
+  const t1 = Math.PI / 2 - 0.05;
+  if (!on) {
+    // closed: it follows the curve, a few millimetres proud, framed by a fine line
+    const band: [number, number][] = [];
+    for (let i = 0; i <= 6; i++) band.push(arc(a + 0.003, t0 + ((t1 - t0) * i) / 6));
+    for (let i = 6; i >= 0; i--) band.push(arc(a - 0.004, t0 + ((t1 - t0) * i) / 6));
+    extrude(band, lx0, lx1, c.white, c.white);
+    const [za, ya] = arc(a + 0.004, t0);
+    const [zz, yz] = arc(a + 0.004, t1);
+    b.seg(lx0, ya, za, lx1, ya, za, c.edge);
+    b.seg(lx0, yz, zz, lx1, yz, zz, c.edge);
+    b.seg(lx0, ya, za, lx0, yz, zz, c.edge);
+    b.seg(lx1, ya, za, lx1, yz, zz, c.edge);
+  } else {
+    // open: the dark outlet in the curve, the blade swung down and forward from its lower edge
+    const hole: [number, number][] = [];
+    for (let i = 0; i <= 6; i++) hole.push(arc(a + 0.001, t0 + ((t1 - t0) * i) / 6));
+    for (let i = 6; i >= 0; i--) hole.push(arc(a - 0.03, t0 + ((t1 - t0) * i) / 6));
+    extrude(hole, lx0 + 0.004, lx1 - 0.004, c.dark, c.dark);
+    const [hz, hy] = arc(a + 0.002, t1);
+    const len = Math.hypot(a, yS) * 0.8;
+    const an = (35 * Math.PI) / 180; // below level
+    const ez = hz + len * Math.cos(an);
+    const ey = hy - len * Math.sin(an);
+    b.slab([[lx0, hy, hz], [lx1, hy, hz], [lx1, ey, ez], [lx0, ey, ez]], [0, 0.005, 0], c.white, c.white, c.edge);
+  }
 }

@@ -45,6 +45,9 @@ const MOVING = /door|porte|tiroir|drawer|lid|couvercle|abattant|flap|vantail|hat
 /** Maison 3D: which models' moving parts stand open (furniture id → open), set by the view from Home Assistant. */
 export const openParts = new Map<string, boolean>();
 
+/** Maison 3D: Airton split units whose louvre stands open (furniture id → on); the builder reads it. */
+export const acOpen = new Map<string, boolean>();
+
 /** Material names that mean the part that lights up. */
 const GLOWING = /light|lamp|lumi|glass|verre|vitre|abat|shade|bulb|ampoule|emiss|led|diffus|opal|globe|tissu/i;
 
