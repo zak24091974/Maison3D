@@ -58,6 +58,31 @@ interface Walker {
 }
 
 const STEP_MS = 520;
+/** How long the seal, the flaps and the ink take before the map is simply open. */
+const OPEN_MS = 4300;
+
+/** A sheet with torn, uneven edges (viewBox 400 × 300), the same every time. */
+const TORN = (() => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+  const pts: string[] = [];
+  const edge = (x0: number, y0: number, x1: number, y1: number, n: number) => {
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      const x = x0 + (x1 - x0) * t;
+      const y = y0 + (y1 - y0) * t;
+      const j = 2.2 * rnd() + (i % 7 === 3 ? 2.5 * rnd() : 0);
+      pts.push(
+        `${(x + (y0 === y1 ? 0 : j)).toFixed(1)},${(y + (y0 === y1 ? j : 0)).toFixed(1)}`,
+      );
+    }
+  };
+  edge(5, 5, 395, 5, 70);
+  edge(395, 5, 395, 295, 54);
+  edge(395, 295, 5, 295, 70);
+  edge(5, 295, 5, 5, 54);
+  return `M${pts.join(" L")} Z`;
+})();
 const STEP_LEN = 0.36;
 const STEP_LIFE_MS = 5200;
 const LONG_PRESS_MS = 500;
@@ -322,8 +347,10 @@ export class M3dParchment extends LitElement {
   }
 
   private unfold(): void {
+    if (this._open !== "sealed") return;
     this._open = "opening";
-    setTimeout(() => (this._open = "open"), 2600);
+    // the seal breaks, the right flap opens, then the left, then the ink runs in
+    setTimeout(() => (this._open = "open"), OPEN_MS);
   }
 
   // ---------------------------------------------------------------- render
@@ -336,9 +363,37 @@ export class M3dParchment extends LitElement {
       </div>`;
     const floor = this.floor;
     const title = this.config?.title || this.t("m3d_parch_title");
-    if (this._open === "sealed")
-      return html`<div class="sheet folded">
-        ${this.paperDefs()}
+    if (!floor)
+      return html`<div class="sheet empty">
+        <p>${this.t("m3d_parch_empty")}</p>
+      </div>`;
+    const state = this._open;
+    const face = this.renderFace(floor, title, state === "opening");
+    if (state === "open")
+      return html`<div class="sheet st-open">
+        <div class="flat">${face}</div>
+      </div>`;
+    // folded in three: the middle third lies flat, the right flap on top of the left one, their backs outward
+    const back = this.paperBack();
+    return html`<div class="sheet st-${state}">
+      <div class="stage">
+        <div class="panel mid"><div class="face">${face}</div></div>
+        <div class="panel left">
+          <div class="face">
+            ${face}
+            <div class="shade"></div>
+          </div>
+          <div class="back">${back}</div>
+        </div>
+        <div class="panel right">
+          <div class="face">
+            ${face}
+            <div class="shade"></div>
+          </div>
+          <div class="back">${back}</div>
+        </div>
+      </div>
+      <div class="cover">
         <div class="fold-title">${title}</div>
         <button
           class="seal"
@@ -346,51 +401,85 @@ export class M3dParchment extends LitElement {
           @pointerdown=${(e: PointerEvent) => this.sealDown(e)}
           @pointerup=${(e: PointerEvent) => this.sealUp(e)}
         >
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path
-              d="M50 4 C62 6 66 2 74 10 C84 14 90 22 92 32 C98 42 96 52 94 60 C96 72 88 80 80 86 C72 94 62 96 50 96 C38 98 28 92 20 86 C10 80 4 70 6 58 C2 48 4 38 10 28 C14 18 24 10 34 8 C40 4 46 6 50 4 Z"
-              fill="#8e1b17"
-            />
-            <circle
-              cx="50"
-              cy="50"
-              r="30"
-              fill="none"
-              stroke="#5d0f0c"
-              stroke-width="3"
-            />
-            <circle
-              cx="50"
-              cy="50"
-              r="24"
-              fill="none"
-              stroke="#b8332c"
-              stroke-width="1.2"
-              opacity="0.7"
-            />
-            <text
-              x="50"
-              y="62"
-              text-anchor="middle"
-              font-size="34"
-              fill="#4d0b09"
-              font-family="'IM Fell English', Georgia, serif"
-              font-style="italic"
-            >
-              ${(title.trim().split(/\s+/).pop() ?? "M").slice(0, 1)}
-            </text>
-          </svg>
+          ${this.sealSvg(title, "l")} ${this.sealSvg(title, "r")}
         </button>
         <p class="hint">${this.t("m3d_parch_seal_hint")}</p>
-      </div>`;
-    if (!floor)
-      return html`<div class="sheet empty">
-        <p>${this.t("m3d_parch_empty")}</p>
-      </div>`;
-    return html`<div
-      class="sheet ${this._open === "opening" ? "unfolding" : ""}"
+      </div>
+    </div>`;
+  }
+
+  /** One half of the wax seal (it breaks in two along a jagged line). */
+  private sealSvg(title: string, half: "l" | "r") {
+    const letter = (title.trim().split(/\s+/).pop() ?? "M").slice(0, 1);
+    return html`<svg
+      class="half ${half}"
+      viewBox="0 0 100 100"
+      aria-hidden="true"
     >
-      ${this.paperDefs()}
+      <defs>
+        <clipPath id=${`seal-${half}`}>
+          <path
+            d=${half === "l" ? "M0 0 L52 0 L46 22 L55 38 L45 55 L54 72 L47 88 L50 100 L0 100 Z" : "M52 0 L100 0 L100 100 L50 100 L47 88 L54 72 L45 55 L55 38 L46 22 Z"}
+          />
+        </clipPath>
+        <radialGradient id=${`wax-${half}`} cx="38%" cy="34%" r="70%">
+          <stop offset="0" stop-color="#c2372c" />
+          <stop offset="0.55" stop-color="#8e1b17" />
+          <stop offset="1" stop-color="#5a0d0a" />
+        </radialGradient>
+      </defs>
+      <g clip-path=${`url(#seal-${half})`}>
+        <path
+          d="M50 4 C62 6 66 2 74 10 C84 14 90 22 92 32 C98 42 96 52 94 60 C96 72 88 80 80 86 C72 94 62 96 50 96 C38 98 28 92 20 86 C10 80 4 70 6 58 C2 48 4 38 10 28 C14 18 24 10 34 8 C40 4 46 6 50 4 Z"
+          fill=${`url(#wax-${half})`}
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r="29"
+          fill="none"
+          stroke="#4d0b09"
+          stroke-width="3"
+          opacity="0.8"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r="23"
+          fill="none"
+          stroke="#d65a4c"
+          stroke-width="1"
+          opacity="0.5"
+        />
+        <text
+          x="50"
+          y="62"
+          text-anchor="middle"
+          font-size="34"
+          fill="#4d0b09"
+          font-family="'IM Fell English', Georgia, serif"
+          font-style="italic"
+        >
+          ${letter}
+        </text>
+        <ellipse
+          cx="36"
+          cy="28"
+          rx="12"
+          ry="6"
+          fill="#fff"
+          opacity="0.12"
+          transform="rotate(-30 36 28)"
+        />
+      </g>
+    </svg>`;
+  }
+
+  /** The written side: paper, floors, the plan, the cartouches and the stamps. */
+  private renderFace(floor: Floor, title: string, inking: boolean) {
+    const b = this.building!;
+    return html`<div class="page ${inking ? "inking" : ""}">
+      ${this.paperFace()}
       ${
         b.floors.length > 1
           ? html`<nav class="ribbons">
@@ -423,54 +512,166 @@ export class M3dParchment extends LitElement {
     </div>`;
   }
 
-  /** The paper: grain, stains and a darker rim, folded in three both ways. */
-  private paperDefs() {
+  /** The paper's written side: torn edges, age, fibres, foxing, a ring, scorched rim and the creases of its folds. */
+  private paperFace() {
     return html`<svg
       class="paper"
-      viewBox="0 0 100 100"
+      viewBox="0 0 400 300"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
       <defs>
+        <clipPath id="sheet"><path d=${TORN} /></clipPath>
+        <radialGradient id="tone" cx="48%" cy="46%" r="75%">
+          <stop offset="0" stop-color="#f2e2b9" />
+          <stop offset="0.6" stop-color="#e6cd96" />
+          <stop offset="1" stop-color="#caa266" />
+        </radialGradient>
+        <filter id="age" x="0" y="0" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.012"
+            numOctaves="4"
+            seed="11"
+          />
+          <feColorMatrix
+            values="0 0 0 0 0.42  0 0 0 0 0.27  0 0 0 0 0.08  0 0 0 1.1 -0.42"
+          />
+        </filter>
+        <filter id="fibres" x="0" y="0" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.006 0.18"
+            numOctaves="2"
+            seed="5"
+          />
+          <feColorMatrix
+            values="0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.08  0 0 0 0.9 -0.38"
+          />
+        </filter>
         <filter id="grain" x="0" y="0" width="100%" height="100%">
           <feTurbulence
             type="fractalNoise"
-            baseFrequency="0.9"
-            numOctaves="3"
+            baseFrequency="1.1"
+            numOctaves="2"
             seed="4"
           />
           <feColorMatrix
-            values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.35 0"
+            values="0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.1  0 0 0 0.45 -0.05"
           />
         </filter>
-        <filter id="stain" x="0" y="0" width="100%" height="100%">
+        <filter id="foxing" x="0" y="0" width="100%" height="100%">
           <feTurbulence
             type="fractalNoise"
-            baseFrequency="0.035"
-            numOctaves="4"
-            seed="9"
+            baseFrequency="0.09"
+            numOctaves="2"
+            seed="23"
           />
           <feColorMatrix
-            values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.1  0 0 0 0.9 -0.35"
+            values="0 0 0 0 0.45  0 0 0 0 0.25  0 0 0 0 0.07  0 0 0 4 -2.55"
           />
+          <feGaussianBlur stdDeviation="0.6" />
         </filter>
-        <radialGradient id="rim" cx="50%" cy="50%" r="72%">
-          <stop offset="55%" stop-color="#000" stop-opacity="0" />
-          <stop offset="100%" stop-color="#4a2c0c" stop-opacity="0.55" />
-        </radialGradient>
-        <linearGradient id="foldV" x1="0" x2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity="0" />
-          <stop offset="0.48" stop-color="#fff" stop-opacity="0.18" />
-          <stop offset="0.52" stop-color="#3b2208" stop-opacity="0.16" />
-          <stop offset="1" stop-color="#3b2208" stop-opacity="0" />
-        </linearGradient>
+        <filter id="burn" x="-5%" y="-5%" width="110%" height="110%">
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+        <filter id="soft"><feGaussianBlur stdDeviation="1.4" /></filter>
       </defs>
-      <rect width="100" height="100" fill="#e9d3a2" />
-      <rect width="100" height="100" filter="url(#stain)" />
-      <rect width="100" height="100" filter="url(#grain)" />
-      ${[33.3, 66.6].map((x) => svg`<rect x=${x - 1.2} y="0" width="2.4" height="100" fill="url(#foldV)" />`)}
-      ${[50].map((y) => svg`<rect x="0" y=${y - 0.6} width="100" height="1.2" fill="#3b2208" opacity="0.07" />`)}
-      <rect width="100" height="100" fill="url(#rim)" />
+      <g clip-path="url(#sheet)">
+        <rect width="400" height="300" fill="url(#tone)" />
+        <rect width="400" height="300" filter="url(#age)" opacity="0.75" />
+        <rect width="400" height="300" filter="url(#fibres)" opacity="0.28" />
+        <rect width="400" height="300" filter="url(#foxing)" opacity="0.8" />
+        <rect width="400" height="300" filter="url(#grain)" />
+        <!-- a ring left by a cup, long ago -->
+        <ellipse
+          cx="318"
+          cy="226"
+          rx="27"
+          ry="25"
+          fill="none"
+          stroke="#7a4a17"
+          stroke-width="2.2"
+          opacity="0.22"
+          filter="url(#soft)"
+        />
+        <ellipse
+          cx="318"
+          cy="226"
+          rx="24"
+          ry="22"
+          fill="#8a5a22"
+          opacity="0.06"
+        />
+        <!-- the creases: a fold in three across, once down the middle -->
+        ${[133.3, 266.7].map(
+          (
+            x,
+          ) => svg`<rect x=${x - 7} y="0" width="7" height="300" fill="#3b2208" opacity="0.07" filter="url(#soft)" />
+            <rect x=${x} y="0" width="5" height="300" fill="#fff8e6" opacity="0.18" filter="url(#soft)" />
+            <line x1=${x} y1="0" x2=${x} y2="300" stroke="#5a3a14" stroke-width="0.6" opacity="0.35" />`,
+        )}
+        <rect
+          x="0"
+          y="146"
+          width="400"
+          height="5"
+          fill="#3b2208"
+          opacity="0.06"
+          filter="url(#soft)"
+        />
+        <line
+          x1="0"
+          y1="150"
+          x2="400"
+          y2="150"
+          stroke="#5a3a14"
+          stroke-width="0.5"
+          opacity="0.25"
+        />
+        <!-- the rim, darkened and scorched -->
+        <path
+          d=${TORN}
+          fill="none"
+          stroke="#4a2a08"
+          stroke-width="26"
+          opacity="0.5"
+          filter="url(#burn)"
+        />
+        <path
+          d=${TORN}
+          fill="none"
+          stroke="#2e1704"
+          stroke-width="3"
+          opacity="0.35"
+          filter="url(#soft)"
+        />
+      </g>
+    </svg>`;
+  }
+
+  /** The outside of the folded sheet: plain old paper. */
+  private paperBack() {
+    return html`<svg
+      class="paper"
+      viewBox="0 0 400 300"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <g clip-path="url(#sheet)">
+        <rect width="400" height="300" fill="#dcc08a" />
+        <rect width="400" height="300" filter="url(#age)" opacity="0.9" />
+        <rect width="400" height="300" filter="url(#fibres)" opacity="0.32" />
+        <rect width="400" height="300" filter="url(#grain)" />
+        <path
+          d=${TORN}
+          fill="none"
+          stroke="#4a2a08"
+          stroke-width="26"
+          opacity="0.45"
+          filter="url(#burn)"
+        />
+      </g>
     </svg>`;
   }
 
@@ -502,7 +703,7 @@ export class M3dParchment extends LitElement {
     // walls: filled with hatching, drawn round in ink
     const wallInk = walls.map(
       (wl, i) =>
-        svg`<polygon class="wall ${wl.exterior ? "outer" : ""} ${inking ? "ink" : ""}" style=${inking ? `animation-delay:${(i * 0.03).toFixed(2)}s` : ""} points=${wl.footprint.map(P).join(" ")}></polygon>`,
+        svg`<polygon class="wall ${wl.exterior ? "outer" : ""} ${inking ? "ink" : ""}" style=${inking ? `animation-delay:${(1.9 + i * 0.03).toFixed(2)}s` : ""} points=${wl.footprint.map(P).join(" ")}></polygon>`,
     );
     const roomNames = floor.rooms
       .filter((r) => r.points.length >= 3)
@@ -779,24 +980,29 @@ export class M3dParchment extends LitElement {
         "IM Fell English", "Palatino Linotype", Palatino, Georgia, serif;
       color: var(--ink);
     }
+
     .sheet {
       position: relative;
       width: 100%;
       aspect-ratio: var(--m3d-parch-ratio, 4 / 3);
       min-height: 320px;
-      overflow: hidden;
-      border-radius: 6px;
-      box-shadow:
-        0 18px 40px rgba(40, 20, 0, 0.35),
-        0 2px 0 rgba(255, 255, 255, 0.4) inset;
-      background: #e9d3a2;
       user-select: none;
+      perspective: 1600px;
+    }
+    .flat,
+    .stage,
+    .page,
+    .face,
+    .back {
+      position: absolute;
+      inset: 0;
     }
     .paper {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      filter: drop-shadow(0 14px 18px rgba(40, 20, 0, 0.35));
     }
     .plan {
       position: absolute;
@@ -804,21 +1010,192 @@ export class M3dParchment extends LitElement {
       width: 94%;
       height: 87%;
     }
-    .unfolding .plan {
-      animation: unfold 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-      transform-origin: 50% 50%;
+    /* folded in three: the flaps turn about the creases at a third and two thirds */
+    .stage {
+      transform-style: preserve-3d;
     }
-    @keyframes unfold {
+    .panel {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    .panel .face,
+    .panel .back {
+      backface-visibility: hidden;
+    }
+    .mid .face {
+      clip-path: inset(0 33.333% 0 33.333%);
+    }
+    .left {
+      transform-origin: 33.333% 50%;
+      transform: rotateY(178deg);
+    }
+    .left .face {
+      clip-path: inset(0 66.667% 0 0);
+    }
+    .left .back {
+      transform: rotateY(180deg);
+      clip-path: inset(0 0 0 66.667%);
+    }
+    .right {
+      transform-origin: 66.667% 50%;
+      transform: rotateY(-176deg) translateZ(-1px);
+    }
+    .right .face {
+      clip-path: inset(0 0 0 66.667%);
+    }
+    .right .back {
+      transform: rotateY(180deg);
+      clip-path: inset(0 66.667% 0 0);
+    }
+    .shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        rgba(40, 20, 0, 0.45),
+        rgba(40, 20, 0, 0.1)
+      );
+      opacity: 0;
+      pointer-events: none;
+    }
+    .st-opening .right {
+      animation: flap-r 1.15s cubic-bezier(0.45, 0.05, 0.25, 1) 0.55s both;
+    }
+    .st-opening .left {
+      animation: flap-l 1.15s cubic-bezier(0.45, 0.05, 0.25, 1) 1.2s both;
+    }
+    .st-opening .right .shade {
+      animation: shade 1.15s ease-out 0.55s both;
+    }
+    .st-opening .left .shade {
+      animation: shade 1.15s ease-out 1.2s both;
+    }
+    @keyframes flap-r {
+      from {
+        transform: rotateY(-176deg) translateZ(-1px);
+      }
+      to {
+        transform: rotateY(0deg);
+      }
+    }
+    @keyframes flap-l {
+      from {
+        transform: rotateY(178deg);
+      }
+      to {
+        transform: rotateY(0deg);
+      }
+    }
+    @keyframes shade {
       0% {
-        transform: scaleX(0.34) scaleY(0.5);
+        opacity: 0.9;
+      }
+      100% {
         opacity: 0;
       }
-      60% {
-        transform: scaleX(1) scaleY(0.5);
+    }
+    /* the outside: a title in ink and the wax seal */
+    .cover {
+      position: absolute;
+      left: 33.333%;
+      width: 33.333%;
+      top: 0;
+      bottom: 0;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 14px;
+      pointer-events: none;
+      transform: translateZ(4px);
+    }
+    .fold-title {
+      font-size: clamp(20px, 3.2vw, 34px);
+      font-style: italic;
+      color: var(--ink);
+      opacity: 0.85;
+    }
+    .seal {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      border: 0;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: none;
+      pointer-events: auto;
+      filter: drop-shadow(0 5px 6px rgba(60, 10, 5, 0.5));
+    }
+    .st-sealed .seal {
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+    .half {
+      position: absolute;
+      inset: 0;
+    }
+    .st-opening .half.l {
+      animation: break-l 0.9s cubic-bezier(0.3, 0.1, 0.6, 1) both;
+    }
+    .st-opening .half.r {
+      animation: break-r 0.9s cubic-bezier(0.3, 0.1, 0.6, 1) both;
+    }
+    .st-opening .fold-title,
+    .st-opening .hint {
+      animation: away 0.5s ease-in both;
+    }
+    @keyframes break-l {
+      20% {
+        transform: translate(-4px, 0) rotate(-6deg);
         opacity: 1;
       }
       100% {
-        transform: none;
+        transform: translate(-70px, 140px) rotate(-70deg);
+        opacity: 0;
+      }
+    }
+    @keyframes break-r {
+      20% {
+        transform: translate(4px, 0) rotate(6deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(70px, 150px) rotate(80deg);
+        opacity: 0;
+      }
+    }
+    @keyframes away {
+      to {
+        opacity: 0;
+      }
+    }
+    @keyframes breathe {
+      50% {
+        transform: scale(1.05) rotate(-2deg);
+      }
+    }
+    .hint {
+      font-style: italic;
+      color: var(--ink-soft);
+      margin: 0;
+      font-size: 13px;
+      text-align: center;
+      padding: 0 8px;
+    }
+    /* once open, the ink: walls first, then names, candles and marks */
+    .inking .room-name,
+    .inking .room-temp,
+    .inking .candle,
+    .inking .mark,
+    .inking .cartouche,
+    .inking .stamps,
+    .inking .ribbons,
+    .inking .rose {
+      animation: ink-in 1.2s ease-out 2.9s both;
+    }
+    @keyframes ink-in {
+      from {
+        opacity: 0;
       }
     }
     .floor-ink {
@@ -864,7 +1241,8 @@ export class M3dParchment extends LitElement {
       stroke: var(--ink);
       stroke-width: 0.03;
     }
-    .open {
+    .door.open,
+    .win.open {
       stroke: var(--red) !important;
       stroke-width: 0.06;
     }
@@ -1052,40 +1430,7 @@ export class M3dParchment extends LitElement {
       transform: rotate(-3deg);
       background: rgba(244, 228, 190, 0.5);
     }
-    .folded {
-      display: grid;
-      place-items: center;
-      align-content: center;
-      gap: 14px;
-    }
-    .fold-title {
-      position: relative;
-      font-size: 34px;
-      font-style: italic;
-    }
-    .seal {
-      position: relative;
-      width: 120px;
-      height: 120px;
-      border: 0;
-      background: none;
-      padding: 0;
-      cursor: pointer;
-      filter: drop-shadow(0 6px 8px rgba(60, 10, 5, 0.45));
-      touch-action: none;
-      animation: breathe 2.6s ease-in-out infinite;
-    }
-    @keyframes breathe {
-      50% {
-        transform: scale(1.05) rotate(-2deg);
-      }
-    }
-    .hint {
-      position: relative;
-      font-style: italic;
-      color: var(--ink-soft);
-      margin: 0;
-    }
+
     .empty {
       display: grid;
       place-items: center;
