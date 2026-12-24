@@ -1784,6 +1784,17 @@ const de = {
   m3d_live_help_eufy: "Der Eufy-Stream kommt nicht an: go2rtc muss laufen (Eufy-Integration ▸ Optionen ▸ RTSP-Server), und in der Eufy-App Streaming-Qualität und Codec auf „Niedrig“.",
   m3d_live_retry: "Neu starten",
   m3d_live_retry_hint: "Kamera noch einmal wecken und den Player neu starten",
+  m3d_parch_loading: "Karte wird entfaltet …",
+  m3d_parch_title: "Das Haus",
+  m3d_parch_open: "Siegel brechen",
+  m3d_parch_seal_hint: "Über das Siegel wischen, um die Karte zu entfalten",
+  m3d_parch_empty: "Auf diesem Geschoss ist noch nichts gezeichnet.",
+  m3d_parch_home: "Im Haus",
+  m3d_parch_away: "Unterwegs",
+  m3d_parch_nobody: "niemand",
+  m3d_parch_far: "in der Ferne",
+  m3d_parch_card_name: "Maison 3D – Pergamentkarte",
+  m3d_parch_card_desc: "Das Haus mit Tinte auf altem Papier: Kerzen als Lichter, Schritte wo sich jemand bewegt, wer zu Hause ist",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3569,6 +3580,17 @@ const en: Record<keyof typeof de, string> = {
   m3d_live_help_eufy: "The Eufy stream does not arrive: go2rtc must run (Eufy integration ▸ options ▸ RTSP server), and stream quality and codec set to “Low” in the Eufy app.",
   m3d_live_retry: "Retry",
   m3d_live_retry_hint: "Wake the camera again and start the player anew",
+  m3d_parch_loading: "Unfolding the map …",
+  m3d_parch_title: "The house",
+  m3d_parch_open: "Break the seal",
+  m3d_parch_seal_hint: "Swipe across the seal to unfold the map",
+  m3d_parch_empty: "Nothing is drawn on this floor yet.",
+  m3d_parch_home: "In the house",
+  m3d_parch_away: "Away",
+  m3d_parch_nobody: "nobody",
+  m3d_parch_far: "far away",
+  m3d_parch_card_name: "Maison 3D – parchment map",
+  m3d_parch_card_desc: "The house in ink on old paper: candles for lights, footsteps where someone moves, who is home",
 };
 
 export type I18nKey = Key;

@@ -2981,5 +2981,16 @@
  "m3d_live_help": "La caméra ne fournit pas de flux direct à Home Assistant. Sa fiche dans Home Assistant affiche-t-elle la vidéo en direct ?",
  "m3d_live_help_eufy": "Le flux Eufy n'arrive pas : go2rtc doit tourner (intégration Eufy ▸ options ▸ serveur RTSP), et qualité + codec de streaming sur « Faible » dans l'appli Eufy.",
  "m3d_live_retry": "Relancer",
- "m3d_live_retry_hint": "Réveiller la caméra à nouveau et relancer le lecteur"
+ "m3d_live_retry_hint": "Réveiller la caméra à nouveau et relancer le lecteur",
+ "m3d_parch_loading": "On déplie la carte…",
+ "m3d_parch_title": "La Maison",
+ "m3d_parch_open": "Briser le sceau",
+ "m3d_parch_seal_hint": "Glisse sur le sceau pour déplier la carte",
+ "m3d_parch_empty": "Rien n'est encore dessiné à cet étage.",
+ "m3d_parch_home": "Au logis",
+ "m3d_parch_away": "Au-dehors",
+ "m3d_parch_nobody": "personne",
+ "m3d_parch_far": "au loin",
+ "m3d_parch_card_name": "Maison 3D – carte parchemin",
+ "m3d_parch_card_desc": "La maison à l'encre sur un vieux papier : bougies pour les lumières, pas là où quelqu'un bouge, qui est à la maison"
 }

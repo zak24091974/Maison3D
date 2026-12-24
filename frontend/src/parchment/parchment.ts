@@ -1,0 +1,1102 @@
+// Maison 3D – "Carte parchemin": the house drawn in ink on an old sheet of paper, for a dashboard of its own.
+// A wax seal is broken to unfold it; the walls ink themselves in; lights are candles (flickering when on, a tap
+// lights or snuffs them), open doors and windows are inked red, footsteps wander through rooms where someone moves,
+// a cartouche tells who is home and who is away, another the weather, and stamped labels run scripts and scenes.
+// Its own drawing for Maison 3D – an old estate map, not any book's or film's prop.
+
+import { css, html, LitElement, nothing, svg, type PropertyValues } from "lit";
+import {
+  entityName,
+  isUnavailable,
+  kindOf,
+  lightGlow,
+  openingEntities,
+  openingOpen,
+  openingState,
+  roomClimateValue,
+} from "../devices.ts";
+import { generateWalls, openingHost } from "../geometry/walls.ts";
+import { translate, type I18nKey } from "../i18n.ts";
+import {
+  isLamp,
+  pointInPolygon,
+  type Building,
+  type Floor,
+  type Room,
+  type Vec2,
+} from "../model.ts";
+import type { HassEntity, HomeAssistant } from "../types.ts";
+
+export interface ParchmentConfig {
+  /** The floor shown first (its id or its name); the ground floor by default. */
+  floor?: string;
+  /** Scripts and scenes as stamped labels at the foot of the map. */
+  actions?: string[];
+  /** The wax seal to break first (default true); false opens the map at once. */
+  seal?: boolean;
+  /** People to list (person.*); all of Home Assistant's by default. */
+  people?: string[];
+  /** The title in the cartouche (default: the plan's name or "Maison"). */
+  title?: string;
+}
+
+/** A step of the footprints: where, which way, left or right foot, when. */
+interface Step {
+  x: number;
+  z: number;
+  a: number;
+  left: boolean;
+  t: number;
+}
+
+/** A walker in a room: where it is, which way it goes. */
+interface Walker {
+  x: number;
+  z: number;
+  a: number;
+  left: boolean;
+}
+
+const STEP_MS = 520;
+const STEP_LEN = 0.36;
+const STEP_LIFE_MS = 5200;
+const LONG_PRESS_MS = 500;
+const FOOT =
+  "M0,-0.11 C0.035,-0.11 0.045,-0.06 0.042,-0.02 C0.04,0.02 0.03,0.04 0.03,0.06 C0.03,0.1 0.012,0.12 0,0.12 C-0.012,0.12 -0.03,0.1 -0.03,0.06 C-0.03,0.04 -0.04,0.02 -0.042,-0.02 C-0.045,-0.06 -0.035,-0.11 0,-0.11 Z";
+
+/** The ground floor: the one nearest to 0 m (above it before below it). */
+export function groundFloor(b: Building): Floor | null {
+  if (!b.floors.length) return null;
+  return [...b.floors].sort(
+    (p, q) =>
+      Math.abs(p.elevation) - Math.abs(q.elevation) ||
+      q.elevation - p.elevation,
+  )[0];
+}
+
+/** Whether something moves in a room: a motion, occupancy or presence sensor of its area (or placed in it) is on. */
+export function roomMoving(
+  hass: HomeAssistant,
+  floor: Floor,
+  room: Room,
+): boolean {
+  const reg = hass.entities as
+    | Record<string, { area_id?: string | null; device_id?: string | null }>
+    | undefined;
+  const devArea = (
+    hass as unknown as { devices?: Record<string, { area_id?: string | null }> }
+  ).devices;
+  const moving = (st: HassEntity | undefined) =>
+    !!st &&
+    st.entity_id.startsWith("binary_sensor.") &&
+    st.state === "on" &&
+    /motion|occupancy|presence/.test(String(st.attributes.device_class ?? ""));
+  for (const p of floor.placements)
+    if (
+      pointInPolygon([p.x, p.z], room.points) &&
+      moving(hass.states[p.entity_id])
+    )
+      return true;
+  if (!room.area_id || !reg) return false;
+  for (const [id, e] of Object.entries(reg)) {
+    if (!id.startsWith("binary_sensor.")) continue;
+    const area =
+      e.area_id ?? (e.device_id ? devArea?.[e.device_id]?.area_id : null);
+    if (area === room.area_id && moving(hass.states[id])) return true;
+  }
+  return false;
+}
+
+/** The next step of a walker inside a polygon: a little turn, a step on; it turns back at the walls. */
+export function nextStep(
+  w: Walker,
+  poly: readonly Vec2[],
+  rnd: () => number = Math.random,
+): Walker {
+  for (let tries = 0; tries < 12; tries++) {
+    const a = w.a + (rnd() - 0.5) * (tries ? 1.6 + tries * 0.5 : 0.7);
+    const x = w.x + Math.cos(a) * STEP_LEN;
+    const z = w.z + Math.sin(a) * STEP_LEN;
+    // keep a little away from the walls
+    const ok = [0, 1, 2, 3].every((k) =>
+      pointInPolygon(
+        [
+          x + Math.cos((k * Math.PI) / 2) * 0.25,
+          z + Math.sin((k * Math.PI) / 2) * 0.25,
+        ],
+        poly as Vec2[],
+      ),
+    );
+    if (ok) return { x, z, a, left: !w.left };
+  }
+  return { x: w.x, z: w.z, a: w.a + Math.PI, left: !w.left };
+}
+
+/** A point well inside a room to start walking from. */
+function startPoint(room: Room): Walker {
+  const xs = room.points.map((p) => p[0]);
+  const zs = room.points.map((p) => p[1]);
+  for (let i = 0; i < 40; i++) {
+    const x =
+      Math.min(...xs) + Math.random() * (Math.max(...xs) - Math.min(...xs));
+    const z =
+      Math.min(...zs) + Math.random() * (Math.max(...zs) - Math.min(...zs));
+    if (pointInPolygon([x, z], room.points))
+      return { x, z, a: Math.random() * Math.PI * 2, left: false };
+  }
+  return { x: xs[0], z: zs[0], a: 0, left: false };
+}
+
+function ensureFont(): void {
+  if (document.getElementById("m3d-parchment-font")) return;
+  const l = document.createElement("link");
+  l.id = "m3d-parchment-font";
+  l.rel = "stylesheet";
+  l.href =
+    "https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap";
+  document.head.appendChild(l);
+}
+
+export class M3dParchment extends LitElement {
+  static properties = {
+    hass: { attribute: false },
+    building: { attribute: false },
+    config: { attribute: false },
+    _floorId: { state: true },
+    _open: { state: true },
+    _steps: { state: true },
+    _now: { state: true },
+  };
+  declare hass: HomeAssistant;
+  declare building: Building | null;
+  declare config: ParchmentConfig;
+  declare private _floorId: string | null;
+  /** "sealed" → "opening" (unfolding, inking) → "open". */
+  declare private _open: "sealed" | "opening" | "open";
+  declare private _steps: Step[];
+  declare private _now: number;
+  private walkers = new Map<string, Walker>();
+  private timer?: ReturnType<typeof setInterval>;
+  private press: {
+    id: string;
+    t?: ReturnType<typeof setTimeout>;
+    long: boolean;
+  } | null = null;
+  private seal: { x: number; at: number } | null = null;
+
+  constructor() {
+    super();
+    this.building = null;
+    this.config = {};
+    this._floorId = null;
+    this._open = "sealed";
+    this._steps = [];
+    this._now = Date.now();
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    ensureFont();
+    if (this.config?.seal === false) this._open = "open";
+    this.timer = setInterval(() => this.walk(), STEP_MS);
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    clearInterval(this.timer);
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    if (
+      changed.has("config") &&
+      this.config?.seal === false &&
+      this._open === "sealed"
+    )
+      this._open = "open";
+  }
+
+  private t(key: I18nKey, vars?: Record<string, string | number>): string {
+    return translate(this.hass, key, vars);
+  }
+
+  private get floor(): Floor | null {
+    const b = this.building;
+    if (!b) return null;
+    const want = this._floorId ?? this.config?.floor ?? null;
+    return (
+      b.floors.find((f) => f.id === want || f.name === want) ?? groundFloor(b)
+    );
+  }
+
+  /** One step for every room where someone moves; old steps fade away. */
+  private walk(): void {
+    if (document.hidden || this._open !== "open" || !this.hass) return;
+    const floor = this.floor;
+    const now = Date.now();
+    const steps = this._steps.filter((s) => now - s.t < STEP_LIFE_MS);
+    if (floor)
+      for (const room of floor.rooms) {
+        if (room.points.length < 3 || !roomMoving(this.hass, floor, room)) {
+          this.walkers.delete(room.id);
+          continue;
+        }
+        const w = nextStep(
+          this.walkers.get(room.id) ?? startPoint(room),
+          room.points,
+        );
+        this.walkers.set(room.id, w);
+        // a foot a little to the side of the way walked
+        const side = w.left ? -0.07 : 0.07;
+        steps.push({
+          x: w.x - Math.sin(w.a) * side,
+          z: w.z + Math.cos(w.a) * side,
+          a: w.a,
+          left: w.left,
+          t: now,
+        });
+      }
+    this._steps = steps;
+    this._now = now;
+  }
+
+  private fire(name: string, detail: unknown): void {
+    this.dispatchEvent(
+      new CustomEvent(name, { detail, bubbles: true, composed: true }),
+    );
+  }
+
+  private act(id: string): void {
+    const st = this.hass?.states[id];
+    if (!st || isUnavailable(st)) return;
+    const d = id.split(".")[0];
+    if (d === "light" || d === "switch" || d === "fan" || d === "input_boolean")
+      void this.hass.callService("homeassistant", "toggle", { entity_id: id });
+    else if (d === "cover")
+      void this.hass.callService("cover", "toggle", { entity_id: id });
+    else if (d === "lock")
+      void this.hass.callService(
+        "lock",
+        st.state === "locked" ? "unlock" : "lock",
+        { entity_id: id },
+      );
+    else if (d === "scene" || d === "script")
+      void this.hass.callService(d, "turn_on", { entity_id: id });
+    else if (d === "media_player")
+      void this.hass.callService("media_player", "media_play_pause", {
+        entity_id: id,
+      });
+    else this.fire("hass-more-info", { entityId: id });
+  }
+
+  private down(e: PointerEvent, id: string): void {
+    e.stopPropagation();
+    const p = { id, long: false } as NonNullable<typeof this.press>;
+    p.t = setTimeout(() => {
+      p.long = true;
+      this.fire("hass-more-info", { entityId: id });
+    }, LONG_PRESS_MS);
+    this.press = p;
+  }
+
+  private up(id: string): void {
+    const p = this.press;
+    this.press = null;
+    if (!p || p.id !== id) return;
+    clearTimeout(p.t);
+    if (!p.long) this.act(id);
+  }
+
+  // ---------------------------------------------------------------- the seal
+
+  private sealDown(e: PointerEvent): void {
+    this.seal = { x: e.clientX, at: Date.now() };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+
+  private sealUp(e: PointerEvent): void {
+    const s = this.seal;
+    this.seal = null;
+    // a swipe across the seal or a tap breaks it
+    if (s && (Math.abs(e.clientX - s.x) > 30 || Date.now() - s.at < 400))
+      this.unfold();
+  }
+
+  private unfold(): void {
+    this._open = "opening";
+    setTimeout(() => (this._open = "open"), 2600);
+  }
+
+  // ---------------------------------------------------------------- render
+
+  protected render() {
+    const b = this.building;
+    if (!b || !this.hass)
+      return html`<div class="sheet empty">
+        <p>${this.t("m3d_parch_loading")}</p>
+      </div>`;
+    const floor = this.floor;
+    const title = this.config?.title || this.t("m3d_parch_title");
+    if (this._open === "sealed")
+      return html`<div class="sheet folded">
+        ${this.paperDefs()}
+        <div class="fold-title">${title}</div>
+        <button
+          class="seal"
+          aria-label=${this.t("m3d_parch_open")}
+          @pointerdown=${(e: PointerEvent) => this.sealDown(e)}
+          @pointerup=${(e: PointerEvent) => this.sealUp(e)}
+        >
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path
+              d="M50 4 C62 6 66 2 74 10 C84 14 90 22 92 32 C98 42 96 52 94 60 C96 72 88 80 80 86 C72 94 62 96 50 96 C38 98 28 92 20 86 C10 80 4 70 6 58 C2 48 4 38 10 28 C14 18 24 10 34 8 C40 4 46 6 50 4 Z"
+              fill="#8e1b17"
+            />
+            <circle
+              cx="50"
+              cy="50"
+              r="30"
+              fill="none"
+              stroke="#5d0f0c"
+              stroke-width="3"
+            />
+            <circle
+              cx="50"
+              cy="50"
+              r="24"
+              fill="none"
+              stroke="#b8332c"
+              stroke-width="1.2"
+              opacity="0.7"
+            />
+            <text
+              x="50"
+              y="62"
+              text-anchor="middle"
+              font-size="34"
+              fill="#4d0b09"
+              font-family="'IM Fell English', Georgia, serif"
+              font-style="italic"
+            >
+              ${(title.trim().split(/\s+/).pop() ?? "M").slice(0, 1)}
+            </text>
+          </svg>
+        </button>
+        <p class="hint">${this.t("m3d_parch_seal_hint")}</p>
+      </div>`;
+    if (!floor)
+      return html`<div class="sheet empty">
+        <p>${this.t("m3d_parch_empty")}</p>
+      </div>`;
+    return html`<div
+      class="sheet ${this._open === "opening" ? "unfolding" : ""}"
+    >
+      ${this.paperDefs()}
+      ${
+        b.floors.length > 1
+          ? html`<nav class="ribbons">
+              ${[...b.floors]
+                .sort((p, q) => q.elevation - p.elevation)
+                .map(
+                  (f) =>
+                    html`<button
+                      aria-pressed=${f.id === floor.id}
+                      @click=${() => (this._floorId = f.id)}
+                    >
+                      ${f.name}
+                    </button>`,
+                )}
+            </nav>`
+          : nothing
+      }
+      ${this.renderPlan(floor)}
+      <aside class="cartouche title">
+        <b>${title}</b><span>${floor.name}</span>
+      </aside>
+      ${this.renderPeople()} ${this.renderWeather()}
+      ${
+        (this.config?.actions ?? []).length
+          ? html`<div class="stamps">
+              ${(this.config.actions ?? []).filter((id) => this.hass.states[id]).map((id) => html`<button @click=${() => this.act(id)}>${entityName(this.hass, id)}</button>`)}
+            </div>`
+          : nothing
+      }
+    </div>`;
+  }
+
+  /** The paper: grain, stains and a darker rim, folded in three both ways. */
+  private paperDefs() {
+    return html`<svg
+      class="paper"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <filter id="grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.9"
+            numOctaves="3"
+            seed="4"
+          />
+          <feColorMatrix
+            values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.35 0"
+          />
+        </filter>
+        <filter id="stain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.035"
+            numOctaves="4"
+            seed="9"
+          />
+          <feColorMatrix
+            values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.1  0 0 0 0.9 -0.35"
+          />
+        </filter>
+        <radialGradient id="rim" cx="50%" cy="50%" r="72%">
+          <stop offset="55%" stop-color="#000" stop-opacity="0" />
+          <stop offset="100%" stop-color="#4a2c0c" stop-opacity="0.55" />
+        </radialGradient>
+        <linearGradient id="foldV" x1="0" x2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0" />
+          <stop offset="0.48" stop-color="#fff" stop-opacity="0.18" />
+          <stop offset="0.52" stop-color="#3b2208" stop-opacity="0.16" />
+          <stop offset="1" stop-color="#3b2208" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="100" fill="#e9d3a2" />
+      <rect width="100" height="100" filter="url(#stain)" />
+      <rect width="100" height="100" filter="url(#grain)" />
+      ${[33.3, 66.6].map((x) => svg`<rect x=${x - 1.2} y="0" width="2.4" height="100" fill="url(#foldV)" />`)}
+      ${[50].map((y) => svg`<rect x="0" y=${y - 0.6} width="100" height="1.2" fill="#3b2208" opacity="0.07" />`)}
+      <rect width="100" height="100" fill="url(#rim)" />
+    </svg>`;
+  }
+
+  private renderPlan(floor: Floor) {
+    const hass = this.hass;
+    const s = this.building!.settings;
+    const walls = generateWalls(
+      floor.rooms,
+      { exterior: s.wall_exterior, interior: s.wall_interior },
+      floor.walls ?? [],
+    ).walls;
+    const pts = [
+      ...floor.rooms.flatMap((r) => r.points),
+      ...walls.flatMap((w) => w.footprint),
+    ];
+    if (!pts.length)
+      return html`<p class="note">${this.t("m3d_parch_empty")}</p>`;
+    const xs = pts.map((p) => p[0]);
+    const zs = pts.map((p) => p[1]);
+    const pad = 1.6;
+    const [x0, z0] = [Math.min(...xs) - pad, Math.min(...zs) - pad];
+    const [w, h] = [
+      Math.max(...xs) - x0 + pad,
+      Math.max(...zs) - z0 + pad * 1.6,
+    ];
+    const links = openingEntities(hass, [floor]);
+    const P = (p: Vec2) => `${p[0].toFixed(3)},${p[1].toFixed(3)}`;
+    const inking = this._open === "opening";
+    // walls: filled with hatching, drawn round in ink
+    const wallInk = walls.map(
+      (wl, i) =>
+        svg`<polygon class="wall ${wl.exterior ? "outer" : ""} ${inking ? "ink" : ""}" style=${inking ? `animation-delay:${(i * 0.03).toFixed(2)}s` : ""} points=${wl.footprint.map(P).join(" ")}></polygon>`,
+    );
+    const roomNames = floor.rooms
+      .filter((r) => r.points.length >= 3)
+      .map((r) => {
+        const cx = r.points.reduce((a, p) => a + p[0], 0) / r.points.length;
+        const cz = r.points.reduce((a, p) => a + p[1], 0) / r.points.length;
+        const rw =
+          Math.max(...r.points.map((p) => p[0])) -
+          Math.min(...r.points.map((p) => p[0]));
+        const fs = Math.min(0.42, rw / Math.max(5, r.name.length * 0.55));
+        const temp = roomClimateValue(hass, floor, r, "temperature");
+        return svg`<text class="room-name" x=${cx} y=${cz - 0.1} font-size=${fs}>${r.name}</text>
+          ${temp !== null ? svg`<text class="room-temp" x=${cx} y=${cz + fs * 0.9} font-size=${fs * 0.72}>${temp.toFixed(1)}°</text>` : nothing}`;
+      });
+    const furniture = floor.furniture
+      .filter((f) => !isLamp(f.type) && f.w * f.d > 0.05 && f.type !== "stairs")
+      .map((f) => {
+        return svg`<rect class="furn" x=${f.x - f.w / 2} y=${f.z - f.d / 2} width=${f.w} height=${f.d} rx="0.04" transform=${`rotate(${f.rotation} ${f.x} ${f.z})`}></rect>`;
+      });
+    const stairs = floor.furniture
+      .filter((f) => f.type === "stairs")
+      .map((f) => {
+        const n = Math.max(4, Math.round(f.d / 0.27));
+        return svg`<g transform=${`rotate(${f.rotation} ${f.x} ${f.z})`}>
+          <rect class="furn" x=${f.x - f.w / 2} y=${f.z - f.d / 2} width=${f.w} height=${f.d}></rect>
+          ${Array.from({ length: n - 1 }, (_, i) => svg`<line class="tread" x1=${f.x - f.w / 2} x2=${f.x + f.w / 2} y1=${f.z - f.d / 2 + ((i + 1) * f.d) / n} y2=${f.z - f.d / 2 + ((i + 1) * f.d) / n}></line>`)}
+        </g>`;
+      });
+    // doors and windows: a gap in the wall, a quarter circle for a door; inked red while open
+    const openings = floor.openings.map((o) => {
+      const host = openingHost(o, floor.rooms, floor.walls ?? []);
+      if (!host) return nothing;
+      const rp = host.room.points;
+      const a = rp[host.edge % rp.length];
+      const bb = rp[(host.edge + 1) % rp.length];
+      const len = Math.hypot(bb[0] - a[0], bb[1] - a[1]) || 1;
+      const ux = (bb[0] - a[0]) / len;
+      const uz = (bb[1] - a[1]) / len;
+      const cx = a[0] + ux * o.offset;
+      const cz = a[1] + uz * o.offset;
+      const e = links.get(o.id);
+      const st = e ? openingState(hass, e, o.type) : null;
+      const open = !!st?.sensed && (openingOpen(st, o.type) || st.tilt > 0.02);
+      const h = o.width / 2;
+      const p1: Vec2 = [cx - ux * h, cz - uz * h];
+      const p2: Vec2 = [cx + ux * h, cz + uz * h];
+      // the room side: the left of the edge
+      const nx = -uz;
+      const nz = ux;
+      const gap = svg`<line class="gap" x1=${p1[0]} y1=${p1[1]} x2=${p2[0]} y2=${p2[1]}></line>`;
+      if (o.type === "window")
+        return svg`${gap}<line class="win ${open ? "open" : ""}" x1=${p1[0]} y1=${p1[1]} x2=${p2[0]} y2=${p2[1]}></line>`;
+      const r = o.width * (o.leaves === 2 ? 0.5 : 1);
+      const hinge = o.hinge === "right" ? p2 : p1;
+      const sgn = o.swing === "out" ? -1 : 1;
+      const tip: Vec2 = [hinge[0] + nx * r * sgn, hinge[1] + nz * r * sgn];
+      const far =
+        o.hinge === "right"
+          ? [hinge[0] - ux * r, hinge[1] - uz * r]
+          : [hinge[0] + ux * r, hinge[1] + uz * r];
+      return svg`${gap}<path class="door ${open ? "open" : ""}" d=${`M${P(hinge)} L${P(tip)} A${r} ${r} 0 0 ${(o.hinge === "right") === sgn > 0 ? 0 : 1} ${far[0]},${far[1]}`}></path>`;
+    });
+    // the steps of who walks about
+    const steps = this._steps.map((s) => {
+      const age = (this._now - s.t) / STEP_LIFE_MS;
+      return svg`<path class="foot" d=${FOOT} opacity=${Math.max(0, 0.85 * (1 - age)).toFixed(2)}
+        transform=${`translate(${s.x.toFixed(3)} ${s.z.toFixed(3)}) rotate(${((s.a * 180) / Math.PI + 90).toFixed(1)}) scale(${s.left ? -1 : 1} 1)`}></path>`;
+    });
+    // candles for the lights, little marks for the rest
+    const things = this.things(floor).map((d) => {
+      const st = hass.states[d.id]!;
+      const k = kindOf(d.id);
+      const on =
+        st.state === "on" ||
+        st.state === "open" ||
+        st.state === "playing" ||
+        st.state === "unlocked";
+      const glow = k === "light" ? lightGlow(st) : null;
+      const tap = (e: PointerEvent) => this.down(e, d.id);
+      const lift = () => this.up(d.id);
+      if (k === "light")
+        return svg`<g class="candle ${on ? "lit" : ""}" transform=${`translate(${d.x} ${d.z})`} @pointerdown=${tap} @pointerup=${lift} role="button" aria-label=${entityName(hass, d.id)}>
+          <circle r="0.42" class="hit"></circle>
+          ${on ? svg`<circle r=${0.35 + 0.35 * (glow?.level ?? 1)} class="halo"></circle>` : nothing}
+          <rect x="-0.07" y="-0.05" width="0.14" height="0.3" rx="0.02" class="wax"></rect>
+          <line x1="0" y1="-0.05" x2="0" y2="-0.1" class="wick"></line>
+          ${on ? svg`<path class="flame" d="M0,-0.32 C0.06,-0.22 0.07,-0.15 0,-0.09 C-0.07,-0.15 -0.06,-0.22 0,-0.32 Z"></path>` : svg`<path class="smoke" d="M0,-0.12 c0.05,-0.05 -0.05,-0.1 0,-0.16"></path>`}
+        </g>`;
+      const glyph =
+        k === "lock"
+          ? st.state === "locked"
+            ? "⚿"
+            : "⚷"
+          : k === "media"
+            ? "♫"
+            : k === "climate"
+              ? "☼"
+              : k === "cover"
+                ? "☰"
+                : k === "camera"
+                  ? "◉"
+                  : k === "switch" || k === "fan"
+                    ? "✣"
+                    : "✦";
+      return svg`<g class="mark ${on ? "on" : ""}" transform=${`translate(${d.x} ${d.z})`} @pointerdown=${tap} @pointerup=${lift} role="button" aria-label=${entityName(hass, d.id)}>
+        <circle r="0.34" class="hit"></circle>
+        <text class="glyph" y="0.13" font-size="0.42">${glyph}</text>
+      </g>`;
+    });
+    return html`<svg
+      class="plan"
+      viewBox=${`${x0} ${z0} ${w} ${h}`}
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <defs>
+        <pattern
+          id="hatch"
+          width="0.12"
+          height="0.12"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(45)"
+        >
+          <line
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="0.12"
+            stroke="#4b2e12"
+            stroke-width="0.035"
+          />
+        </pattern>
+        <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="2.2"
+            numOctaves="2"
+            seed="3"
+            result="n"
+          />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="0.05" />
+        </filter>
+      </defs>
+      <g filter="url(#wobble)">
+        ${floor.rooms.map((r) => svg`<polygon class="floor-ink" points=${r.points.map(P).join(" ")}></polygon>`)}
+        ${furniture} ${stairs} ${wallInk} ${openings}
+      </g>
+      ${steps} ${roomNames} ${things}
+      ${this.compass(x0 + w - 1.3, z0 + h - 1.5)}
+    </svg>`;
+  }
+
+  /** A compass rose in a corner, north where the plan says it is. */
+  private compass(x: number, z: number) {
+    const north = ((this.building?.settings as { north?: number } | undefined)
+      ?.north ?? 0) as number;
+    return svg`<g class="rose" transform=${`translate(${x} ${z}) rotate(${-north})`}>
+      <circle r="0.75"></circle>
+      <path d="M0,-0.95 L0.16,0 L0,0.95 L-0.16,0 Z"></path>
+      <path d="M-0.95,0 L0,0.16 L0.95,0 L0,-0.16 Z" class="soft"></path>
+      <text y="-1.05" font-size="0.36">N</text>
+    </g>`;
+  }
+
+  /** What is drawn on the map: placed entities, and lamps or appliances linked to an entity. */
+  private things(floor: Floor): { id: string; x: number; z: number }[] {
+    const hass = this.hass;
+    const out = new Map<string, { id: string; x: number; z: number }>();
+    const shown = new Set([
+      "light",
+      "lock",
+      "media",
+      "climate",
+      "cover",
+      "camera",
+      "switch",
+      "fan",
+    ]);
+    for (const p of floor.placements)
+      if (hass.states[p.entity_id] && shown.has(kindOf(p.entity_id) ?? ""))
+        out.set(p.entity_id, { id: p.entity_id, x: p.x, z: p.z });
+    for (const f of floor.furniture) {
+      const id = f.entity && f.entity !== "none" ? f.entity : null;
+      if (
+        id &&
+        hass.states[id] &&
+        !out.has(id) &&
+        (isLamp(f.type) || shown.has(kindOf(id) ?? ""))
+      )
+        out.set(id, { id, x: f.x, z: f.z });
+    }
+    return [...out.values()];
+  }
+
+  /** Who is home, who is away (and where). */
+  private renderPeople() {
+    const hass = this.hass;
+    const ids =
+      this.config?.people ??
+      Object.keys(hass.states).filter((id) => id.startsWith("person."));
+    if (!ids.length) return nothing;
+    const zone = (st: HassEntity) => {
+      const z = Object.values(hass.states).find(
+        (s) =>
+          s.entity_id.startsWith("zone.") &&
+          s.attributes.friendly_name &&
+          String(s.attributes.friendly_name).toLowerCase() ===
+            st.state.toLowerCase(),
+      );
+      return st.state === "not_home"
+        ? this.t("m3d_parch_far")
+        : String(z?.attributes.friendly_name ?? st.state);
+    };
+    const people = ids
+      .map((id) => hass.states[id])
+      .filter((st): st is HassEntity => !!st);
+    const home = people.filter((p) => p.state === "home");
+    const away = people.filter((p) => p.state !== "home");
+    const name = (p: HassEntity) =>
+      String(p.attributes.friendly_name ?? p.entity_id.slice(7));
+    return html`<aside class="cartouche people">
+      <b>${this.t("m3d_parch_home")}</b>
+      ${home.length ? home.map((p) => html`<span>${name(p)}</span>`) : html`<span class="soft">${this.t("m3d_parch_nobody")}</span>`}
+      ${
+        away.length
+          ? html`<b>${this.t("m3d_parch_away")}</b>
+              ${away.map((p) => html`<span>${name(p)} <i>· ${zone(p)}</i></span>`)}`
+          : nothing
+      }
+    </aside>`;
+  }
+
+  /** The weather in a cartouche: what the sky does and the temperature. */
+  private renderWeather() {
+    const st = Object.values(this.hass.states).find((s) =>
+      s.entity_id.startsWith("weather."),
+    );
+    if (!st) return nothing;
+    const temp = st.attributes.temperature;
+    const unit = String(st.attributes.temperature_unit ?? "°");
+    const sky: Record<string, string> = {
+      sunny: "☀",
+      "clear-night": "☾",
+      cloudy: "☁",
+      partlycloudy: "⛅",
+      rainy: "☂",
+      pouring: "☔",
+      snowy: "❄",
+      "snowy-rainy": "❄",
+      fog: "≋",
+      windy: "༄",
+      "windy-variant": "༄",
+      lightning: "ϟ",
+      "lightning-rainy": "ϟ",
+      hail: "❄",
+    };
+    return html`<aside
+      class="cartouche weather"
+      @click=${() => this.fire("hass-more-info", { entityId: st.entity_id })}
+    >
+      <span class="sky">${sky[st.state] ?? "☁"}</span>
+      <span
+        >${typeof temp === "number" ? `${Math.round(temp)} ${unit}` : ""}</span
+      >
+    </aside>`;
+  }
+
+  static styles = css`
+    :host {
+      display: block;
+      --ink: #3b240c;
+      --ink-soft: rgba(59, 36, 12, 0.55);
+      --red: #9b1c13;
+      font-family:
+        "IM Fell English", "Palatino Linotype", Palatino, Georgia, serif;
+      color: var(--ink);
+    }
+    .sheet {
+      position: relative;
+      width: 100%;
+      aspect-ratio: var(--m3d-parch-ratio, 4 / 3);
+      min-height: 320px;
+      overflow: hidden;
+      border-radius: 6px;
+      box-shadow:
+        0 18px 40px rgba(40, 20, 0, 0.35),
+        0 2px 0 rgba(255, 255, 255, 0.4) inset;
+      background: #e9d3a2;
+      user-select: none;
+    }
+    .paper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .plan {
+      position: absolute;
+      inset: 4% 3% 9% 3%;
+      width: 94%;
+      height: 87%;
+    }
+    .unfolding .plan {
+      animation: unfold 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transform-origin: 50% 50%;
+    }
+    @keyframes unfold {
+      0% {
+        transform: scaleX(0.34) scaleY(0.5);
+        opacity: 0;
+      }
+      60% {
+        transform: scaleX(1) scaleY(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: none;
+      }
+    }
+    .floor-ink {
+      fill: rgba(120, 80, 30, 0.06);
+      stroke: var(--ink-soft);
+      stroke-width: 0.02;
+    }
+    .wall {
+      fill: url(#hatch);
+      stroke: var(--ink);
+      stroke-width: 0.035;
+      stroke-linejoin: round;
+    }
+    .wall.outer {
+      stroke-width: 0.055;
+    }
+    .wall.ink {
+      stroke-dasharray: 40;
+      stroke-dashoffset: 40;
+      fill-opacity: 0;
+      animation: ink 2.2s ease-out forwards;
+    }
+    @keyframes ink {
+      70% {
+        fill-opacity: 0;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        fill-opacity: 1;
+      }
+    }
+    .gap {
+      stroke: #e6cf9c;
+      stroke-width: 0.3;
+    }
+    .win {
+      stroke: var(--ink);
+      stroke-width: 0.05;
+      stroke-dasharray: 0.08 0.05;
+    }
+    .door {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 0.03;
+    }
+    .open {
+      stroke: var(--red) !important;
+      stroke-width: 0.06;
+    }
+    .furn {
+      fill: rgba(80, 50, 15, 0.05);
+      stroke: var(--ink-soft);
+      stroke-width: 0.02;
+    }
+    .tread {
+      stroke: var(--ink-soft);
+      stroke-width: 0.015;
+    }
+    .room-name {
+      text-anchor: middle;
+      font-style: italic;
+      fill: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .room-temp {
+      text-anchor: middle;
+      fill: var(--ink-soft);
+    }
+    .foot {
+      fill: var(--ink);
+      transition: opacity 0.5s;
+    }
+    .candle {
+      cursor: pointer;
+    }
+    .hit {
+      fill: transparent;
+    }
+    .wax {
+      fill: #f4ead2;
+      stroke: var(--ink);
+      stroke-width: 0.02;
+    }
+    .wick {
+      stroke: var(--ink);
+      stroke-width: 0.02;
+    }
+    .halo {
+      fill: rgba(255, 190, 70, 0.28);
+      animation: halo 2.4s ease-in-out infinite alternate;
+    }
+    .flame {
+      fill: #f2a23a;
+      stroke: #9b4a10;
+      stroke-width: 0.012;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: flicker 0.9s ease-in-out infinite alternate;
+    }
+    .smoke {
+      fill: none;
+      stroke: var(--ink-soft);
+      stroke-width: 0.015;
+    }
+    @keyframes flicker {
+      0% {
+        transform: scale(1, 1) rotate(-3deg);
+      }
+      50% {
+        transform: scale(0.9, 1.12) rotate(2deg);
+      }
+      100% {
+        transform: scale(1.05, 0.94) rotate(-1deg);
+      }
+    }
+    @keyframes halo {
+      to {
+        opacity: 0.55;
+      }
+    }
+    .mark {
+      cursor: pointer;
+    }
+    .glyph {
+      text-anchor: middle;
+      fill: var(--ink-soft);
+    }
+    .mark.on .glyph {
+      fill: var(--red);
+    }
+    .rose circle {
+      fill: none;
+      stroke: var(--ink-soft);
+      stroke-width: 0.03;
+    }
+    .rose path {
+      fill: var(--ink);
+    }
+    .rose .soft {
+      fill: var(--ink-soft);
+    }
+    .rose text {
+      text-anchor: middle;
+      fill: var(--ink);
+    }
+    .cartouche {
+      position: absolute;
+      background: rgba(244, 228, 190, 0.82);
+      border: 1.5px solid var(--ink);
+      outline: 1px solid var(--ink-soft);
+      outline-offset: 3px;
+      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-size: 14px;
+    }
+    .cartouche b {
+      font-weight: normal;
+      font-style: italic;
+      font-size: 15px;
+      border-bottom: 1px solid var(--ink-soft);
+      margin-top: 2px;
+    }
+    .cartouche i,
+    .cartouche .soft {
+      color: var(--ink-soft);
+    }
+    .title {
+      left: 4%;
+      top: 4%;
+      align-items: center;
+    }
+    .title b {
+      font-size: 22px;
+      border: 0;
+    }
+    .people {
+      right: 4%;
+      top: 4%;
+      max-width: 34%;
+    }
+    .weather {
+      left: 4%;
+      bottom: 4%;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .sky {
+      font-size: 24px;
+    }
+    .ribbons {
+      position: absolute;
+      left: 50%;
+      top: 3%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+    }
+    .ribbons button,
+    .stamps button {
+      font: inherit;
+      color: var(--ink);
+      background: rgba(244, 228, 190, 0.7);
+      border: 1px solid var(--ink);
+      padding: 3px 12px;
+      cursor: pointer;
+      font-style: italic;
+    }
+    .ribbons button[aria-pressed="true"] {
+      background: var(--ink);
+      color: #f4e4be;
+    }
+    .stamps {
+      position: absolute;
+      right: 4%;
+      bottom: 3.5%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      max-width: 60%;
+    }
+    .stamps button {
+      color: var(--red);
+      border: 2px solid var(--red);
+      border-radius: 4px;
+      transform: rotate(-3deg);
+      background: rgba(244, 228, 190, 0.5);
+    }
+    .folded {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 14px;
+    }
+    .fold-title {
+      position: relative;
+      font-size: 34px;
+      font-style: italic;
+    }
+    .seal {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border: 0;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 6px 8px rgba(60, 10, 5, 0.45));
+      touch-action: none;
+      animation: breathe 2.6s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      50% {
+        transform: scale(1.05) rotate(-2deg);
+      }
+    }
+    .hint {
+      position: relative;
+      font-style: italic;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+    .empty {
+      display: grid;
+      place-items: center;
+    }
+    .empty p,
+    .note {
+      position: relative;
+      font-style: italic;
+    }
+  `;
+}
+
+if (!customElements.get("m3d-parchment"))
+  customElements.define("m3d-parchment", M3dParchment);

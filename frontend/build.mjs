@@ -82,6 +82,8 @@ const voiceConfig = { ...common, entryPoints: ["src/voice/entry.ts"], outfile: `
 const locateConfig = { ...common, entryPoints: ["src/locate/entry.ts"], outfile: `${out}/maison3d-locate.js` };
 // fetching the neighbourhood from OpenStreetMap only loads when an admin fetches the map
 const osmConfig = { ...common, entryPoints: ["src/surround-fetch.ts"], outfile: `${out}/maison3d-osm.js` };
+// Maison 3D: the parchment map only loads on a dashboard with the parchment card (texts from the main bundle)
+const parchmentConfig = { ...common, entryPoints: ["src/parchment/entry.ts"], outfile: `${out}/maison3d-parchment.js`, plugins: [sharedI18n] };
 // the import page of the website (other programs' plans to NeonPlan, in the browser): not part of the integration
 const importConfig = { ...common, entryPoints: ["src/import/app.ts"], outfile: "../site/import/neonplan-import.js" };
 // The main bundle loads the 3D bundle with a hash of its content in the URL, so a new 3D bundle is
@@ -209,17 +211,18 @@ function copyFonts() {
 // locate 170 KB on 2026-11-25: it carries the wall maths of the plan, which grew by the rule for walls in line (#1326) – it had stood at 160.0
 // editor 1200 KB on 2026-12-15 (Maison 3D): walls first – rooms laid inside walls drawn one by one
 // main 970 KB on 2026-12-20 (Maison 3D): camera live window, room remote, stage bits
-const BUDGET = { "maison3d.js": 970 * 1024, "maison3d-fun.js": 40 * 1024, "maison3d-voice.js": 60 * 1024, "maison3d-locate.js": 170 * 1024, "maison3d-osm.js": 20 * 1024, "maison3d-timetravel.js": 120 * 1024, "maison3d-3d.js": 1100 * 1024, "maison3d-editor.js": 1200 * 1024, "maison3d-card-editor.js": 340 * 1024 };
+const BUDGET = { "maison3d.js": 970 * 1024, "maison3d-fun.js": 40 * 1024, "maison3d-voice.js": 60 * 1024, "maison3d-locate.js": 170 * 1024, "maison3d-osm.js": 20 * 1024, "maison3d-parchment.js": 160 * 1024, "maison3d-timetravel.js": 120 * 1024, "maison3d-3d.js": 1100 * 1024, "maison3d-editor.js": 1200 * 1024, "maison3d-card-editor.js": 340 * 1024 };
 
 copyFonts();
 if (watch) {
   // in watch mode the hash is not tracked; a dev reload fetches the bundle anyway
-  for (const c of [viewerConfig, editorConfig("dev", "dev", "dev", "dev"), cardEditorConfig, timeTravelConfig, funConfig, voiceConfig, locateConfig, osmConfig, mainConfig("dev", "dev", "dev", "dev", "dev", "dev", "dev")]) await (await context(c)).watch();
+  for (const c of [viewerConfig, editorConfig("dev", "dev", "dev", "dev"), cardEditorConfig, timeTravelConfig, funConfig, voiceConfig, locateConfig, osmConfig, parchmentConfig, mainConfig("dev", "dev", "dev", "dev", "dev", "dev", "dev")]) await (await context(c)).watch();
 } else {
   clearViewerChunks();
   const viewer = await build(viewerConfig);
   await build(locateConfig);
   await build(osmConfig);
+  await build(parchmentConfig);
   await build(cardEditorConfig);
   const editor = editorConfig(hashOf(VIEWER_OUT), hashOf(locateConfig.outfile), hashOf(cardEditorConfig.outfile), hashOf(osmConfig.outfile));
   await build(editor);
