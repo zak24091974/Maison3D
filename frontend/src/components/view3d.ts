@@ -5707,9 +5707,11 @@ export class Fp3dView3d extends LitElement {
                 level: 1,
                 plain: true,
                 picture: acDisplayPicture(st, glow.color),
-                faces: [{ part: "outlet", color: glow.color, level: glow.level }],
+                faces: [{ part: "outlet", color: glow.color, level: glow.level, air: String(st.state) }],
               });
-          } else if (glow) screens.set(f.id, glow);
+          } else if (glow)
+            // Maison 3D: any air conditioner blows air in its mode's colour instead of glowing like a lamp
+            screens.set(f.id, { ...glow, faces: [{ part: "outlet", color: glow.color, level: glow.level, air: String(st.state) }] });
         } else if (applianceKind && running) {
           screens.set(f.id, runGlow(applianceKind));
         } else if (f.type === "hob") {

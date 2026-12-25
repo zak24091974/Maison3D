@@ -7,6 +7,7 @@
 
 import { layFloor } from "./m3d-floor-tiles.ts";
 import { MaisonWeather, type HouseBox, type WeatherState } from "./m3d-weather.ts";
+import { airMode, MaisonAirflow, type AirSpec } from "./m3d-airflow.ts";
 import { acOpen, modelData, onModelReady, openParts, runningItems, type ModelData } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
@@ -300,7 +301,7 @@ export interface ScreenState {
   /** Furniture with a state: glowing faces on top of the item instead of a screen – the whole top, or a half of it. */
   // (see also SoundSource below)
   // "gang": one rocker or socket of a wall switch or socket (`index` of `of`)
-  faces?: { part: "all" | "outlet" | "left" | "right" | "top" | "bottom" | "band" | "cabin" | "lights" | "burners" | "lid" | "beacon" | "gang" | "drum" | "apring" | "strata" | "plate" | "hobzones"; color: [number, number, number]; level: number; index?: number; of?: number; accent?: boolean; top?: [number, number, number] }[];
+  faces?: { part: "all" | "outlet" | "left" | "right" | "top" | "bottom" | "band" | "cabin" | "lights" | "burners" | "lid" | "beacon" | "gang" | "drum" | "apring" | "strata" | "plate" | "hobzones"; color: [number, number, number]; level: number; index?: number; of?: number; accent?: boolean; top?: [number, number, number]; air?: string }[];
 }
 
 /** Position of the sun (from sun.sun): degrees above the horizon and clockwise from north. */
@@ -850,6 +851,7 @@ export class FloorplanViewer {
   private firework: Firework | null = null;
   /** Maison 3D: our weather outside (rain, snow, clouds, fog), and its frame timer. */
   private m3dWx: MaisonWeather | null = null;
+  private m3dAir = new MaisonAirflow();
   private m3dWxTimer: ReturnType<typeof setTimeout> | undefined;
   private fireworkTimer: ReturnType<typeof setTimeout> | undefined;
   private fireworkAt = 0;
@@ -2768,6 +2770,7 @@ export class FloorplanViewer {
     this.offModels();
     this.m3dWx?.dispose();
     this.m3dWx = null;
+    this.m3dAir.dispose();
     clearTimeout(this.m3dWxTimer);
     setPlanItems(this.planSource, null);
     this.sky.dispose();
@@ -4565,6 +4568,7 @@ export class FloorplanViewer {
     if (sig === fv.screenSig && fv.screenMesh.geometry.getAttribute("position")) return this.updateScreenPictures(fv, items);
     fv.screenSig = sig;
     const buf = new GeoBuffer();
+    const air: AirSpec[] = [];
     for (const item of items) {
       const st = this.screens.get(item.id)!;
       // a switch or socket is drawn where the walls put it (#593), its glow with it
@@ -4670,20 +4674,18 @@ export class FloorplanViewer {
             continue;
           }
           if (face.part === "outlet") {
-            // Maison 3D: an air conditioner blows: its outlet glows in the mode's colour, a stream fades down into the room
+            // Maison 3D: an air conditioner blows: its outlet glows in the mode's colour, streaks of air drift out of it
             const col = new Color(...face.color.map((v) => Math.min(1, v * (0.35 + 0.55 * face.level))) as [number, number, number]);
-            const dark = new Color(0, 0, 0);
             const hw = Math.abs(w) / 2 - 0.06;
-            const yo = base + 0.02; // a wall unit's base is already its mounting height
+            // a wall unit blows from under its front, a floor unit from its top
+            const up = base < 0.5;
+            const yo = up ? base + h - 0.02 : base + 0.02; // a wall unit's base is already its mounting height
             const zo = d / 2 + 0.01;
-            buf.tri(P(-hw, yo, zo - 0.03), P(hw, yo, zo - 0.03), P(hw, yo, zo), col);
-            buf.tri(P(-hw, yo, zo - 0.03), P(hw, yo, zo), P(-hw, yo, zo), col);
-            // the stream: forward and down, fading out (stronger while it works)
-            const reach = 0.35 + 0.35 * face.level;
-            const mid = col.clone().multiplyScalar(0.45);
-            const q = [P(-hw, yo, zo), P(hw, yo, zo), P(hw + 0.08, yo - reach * 0.75, zo + reach), P(-hw - 0.08, yo - reach * 0.75, zo + reach)];
-            buf.tri(q[0], q[1], q[2], mid, mid, dark);
-            buf.tri(q[0], q[2], q[3], mid, dark, dark);
+            const zi = up ? zo - Math.min(0.12, d * 0.4) : zo - 0.03;
+            buf.tri(P(-hw, yo, zi), P(hw, yo, zi), P(hw, yo, zo), col);
+            buf.tri(P(-hw, yo, zi), P(hw, yo, zo), P(-hw, yo, zo), col);
+            const o = P(0, yo, zo);
+            air.push({ at: [o[0], o[1], o[2]], fwd: [-s, c], side: [c, s], half: hw, color: face.color, level: face.level, mode: airMode(face.air ?? ""), up });
             continue;
           }
           if (face.part === "band" || face.part === "cabin") {
@@ -4897,6 +4899,7 @@ export class FloorplanViewer {
         buf.tri(inner[i], outer[j], inner[j], halo, edge, halo);
       }
     }
+    this.m3dAir.set(fv.floor.id, fv.group, air);
     fv.screenMesh.geometry.dispose();
     fv.screenMesh.geometry = buf.geometry();
     fv.screenMesh.visible = buf.count > 0;
@@ -6789,7 +6792,7 @@ export class FloorplanViewer {
     // how a dashboard card always shows it (#1196)
     this.sunFx.showShadow((this.floorId === null || this.building?.floors.length === 1) && this.shadowSig !== "");
     this.placeFog();
-    const m3dWxMoving = this.m3dWx ? this.m3dWx.step(now) : false;
+    const m3dWxMoving = (this.m3dWx ? this.m3dWx.step(now) : false) || this.m3dAir.step(now);
     if (m3dWxMoving && !moving && !this.m3dWxTimer && !document.hidden) {
       // Maison 3D weather: about 30 frames a second (15 on the tablet level)
       this.m3dWxTimer = setTimeout(() => {
