@@ -18,7 +18,12 @@ export interface AirSpec {
   mode: AirMode;
   /** A floor unit blows upwards first. */
   up?: boolean;
+  /** Vertical swing: the louvre sweeps the stream up and down. */
+  swing?: boolean;
+  /** Fan speed (1 = normal; quiet ≈ 0.6, turbo ≈ 1.25): how far the air goes. */
+  speed?: number;
 }
+
 
 export function airMode(hvac: string): AirMode {
   const m = hvac.toLowerCase();
@@ -29,7 +34,7 @@ const SEGS = 18;
 
 /** Path of one strand at t (0..1 along it), in the outlet's frame: [across, height, forward]. */
 export function strandPoint(spec: AirSpec, x0: number, t: number): [number, number, number] {
-  const reach = 0.9 + 0.9 * spec.level;
+  const reach = (0.9 + 0.9 * spec.level) * (spec.speed ?? 1);
   const z = reach * t;
   let y: number;
   if (spec.up) y = 0.5 * reach * Math.sin(t * Math.PI * 0.6) - (spec.mode === "cool" ? 0.5 * t * t : 0);
@@ -45,11 +50,13 @@ export function strandPoint(spec: AirSpec, x0: number, t: number): [number, numb
 }
 
 /** The streaks as ribbons (a flat and an upright one each, so they show from above and from the side). */
-export function airGeometry(specs: AirSpec[]): { pos: Float32Array; u: Float32Array; seed: Float32Array; col: Float32Array } {
+export function airGeometry(specs: AirSpec[]): { pos: Float32Array; u: Float32Array; seed: Float32Array; col: Float32Array; origin: Float32Array; dir: Float32Array } {
   const pos: number[] = [];
   const u: number[] = [];
   const seed: number[] = [];
   const col: number[] = [];
+  const origin: number[] = [];
+  const dir: number[] = [];
   for (const s of specs) {
     const n = Math.max(4, Math.round(s.half * 9));
     for (let k = 0; k < n; k++) {
@@ -75,18 +82,22 @@ export function airGeometry(specs: AirSpec[]): { pos: Float32Array; u: Float32Ar
             u.push(qu[j]);
             seed.push(sd);
             col.push(...s.color.map((v) => v * (0.55 + 0.45 * s.level)));
+            origin.push(...s.at);
+            dir.push(s.fwd[0], s.fwd[1], s.swing ? 1 : 0);
           }
         }
       }
     }
   }
-  return { pos: new Float32Array(pos), u: new Float32Array(u), seed: new Float32Array(seed), col: new Float32Array(col) };
+  return { pos: new Float32Array(pos), u: new Float32Array(u), seed: new Float32Array(seed), col: new Float32Array(col), origin: new Float32Array(origin), dir: new Float32Array(dir) };
 }
 
 const VERT = `
 attribute float u;
 attribute float seed;
 attribute vec3 col;
+attribute vec3 origin;
+attribute vec3 dir;
 uniform float time;
 varying float vU;
 varying float vSeed;
@@ -94,6 +105,19 @@ varying vec3 vCol;
 void main() {
   vU = u; vSeed = seed; vCol = col;
   vec3 p = position;
+  if (dir.z > 0.5) {
+    // vertical swing: the stream turns about the outlet, up and down, one sweep in about seven seconds
+    float ang = sin(time * 0.9) * 0.42 - 0.08;
+    vec3 o = p - origin;
+    vec2 f = dir.xy;
+    float along = dot(o.xz, f);
+    vec2 across = o.xz - f * along;
+    float ca = cos(ang);
+    float sa = sin(ang);
+    float al2 = along * ca - o.y * sa;
+    float y2 = along * sa + o.y * ca;
+    p = origin + vec3(across.x + f.x * al2, y2, across.y + f.y * al2);
+  }
   // the stream wavers a little, more the further it goes
   p.y += sin(u * 9.0 - time * 2.2 + seed * 6.28) * 0.03 * u;
   p.x += cos(u * 7.0 - time * 1.7 + seed * 6.28) * 0.025 * u;
@@ -147,6 +171,8 @@ export class MaisonAirflow {
     geo.setAttribute("u", new BufferAttribute(g.u, 1));
     geo.setAttribute("seed", new BufferAttribute(g.seed, 1));
     geo.setAttribute("col", new BufferAttribute(g.col, 3));
+    geo.setAttribute("origin", new BufferAttribute(g.origin, 3));
+    geo.setAttribute("dir", new BufferAttribute(g.dir, 3));
     const mesh = new Mesh(geo, this.mat);
     mesh.renderOrder = 6;
     mesh.frustumCulled = false;

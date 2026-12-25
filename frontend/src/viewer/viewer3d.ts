@@ -301,7 +301,7 @@ export interface ScreenState {
   /** Furniture with a state: glowing faces on top of the item instead of a screen – the whole top, or a half of it. */
   // (see also SoundSource below)
   // "gang": one rocker or socket of a wall switch or socket (`index` of `of`)
-  faces?: { part: "all" | "outlet" | "left" | "right" | "top" | "bottom" | "band" | "cabin" | "lights" | "burners" | "lid" | "beacon" | "gang" | "drum" | "apring" | "strata" | "plate" | "hobzones"; color: [number, number, number]; level: number; index?: number; of?: number; accent?: boolean; top?: [number, number, number]; air?: string }[];
+  faces?: { part: "all" | "outlet" | "left" | "right" | "top" | "bottom" | "band" | "cabin" | "lights" | "burners" | "lid" | "beacon" | "gang" | "drum" | "apring" | "strata" | "plate" | "hobzones"; color: [number, number, number]; level: number; index?: number; of?: number; accent?: boolean; top?: [number, number, number]; air?: string; swing?: boolean; speed?: number }[];
 }
 
 /** Position of the sun (from sun.sun): degrees above the horizon and clockwise from north. */
@@ -4685,7 +4685,7 @@ export class FloorplanViewer {
             buf.tri(P(-hw, yo, zi), P(hw, yo, zi), P(hw, yo, zo), col);
             buf.tri(P(-hw, yo, zi), P(hw, yo, zo), P(-hw, yo, zo), col);
             const o = P(0, yo, zo);
-            air.push({ at: [o[0], o[1], o[2]], fwd: [-s, c], side: [c, s], half: hw, color: face.color, level: face.level, mode: airMode(face.air ?? ""), up });
+            air.push({ at: [o[0], o[1], o[2]], fwd: [-s, c], side: [c, s], half: hw, color: face.color, level: face.level, mode: airMode(face.air ?? ""), up, swing: face.swing, speed: face.speed });
             continue;
           }
           if (face.part === "band" || face.part === "cabin") {

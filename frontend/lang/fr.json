@@ -2992,5 +2992,8 @@
  "m3d_parch_nobody": "personne",
  "m3d_parch_far": "au loin",
  "m3d_parch_card_name": "Maison 3D – carte parchemin",
- "m3d_parch_card_desc": "La maison à l'encre sur un vieux papier : bougies pour les lumières, pas là où quelqu'un bouge, qui est à la maison"
+ "m3d_parch_card_desc": "La maison à l'encre sur un vieux papier : bougies pour les lumières, pas là où quelqu'un bouge, qui est à la maison",
+ "ac_swing_entity": "Oscillation verticale (optionnel)",
+ "ac_speed_entity": "Vitesse de ventilation (optionnel)",
+ "ac_extra_hint": "Laisse vide si l'entité climate donne déjà l'oscillation et la vitesse (swing_mode, fan_mode). Avec l'oscillation, le flux d'air monte et descend ; la vitesse règle sa portée."
 }

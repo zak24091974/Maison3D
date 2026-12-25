@@ -20,6 +20,7 @@ import {
   type TrailPoint,
 } from "../m3d-cameras.ts";
 import { weatherKind as m3dWeatherKind } from "../viewer/m3d-weather-kind.ts";
+import { acSpeed, acSwinging } from "../m3d-ac.ts";
 import {
   prayerTimes,
   untilText,
@@ -5697,6 +5698,15 @@ export class Fp3dView3d extends LitElement {
           kindOf(st.entity_id) === "climate"
         ) {
           const glow = climateModeGlow(st);
+          // Maison 3D: the vertical swing and the fan speed, from the unit's own entities or its climate
+          const swingId = f.m3d_ac?.swing;
+          const speedId = f.m3d_ac?.speed;
+          const swingSt = swingId ? hass.states[swingId] : undefined;
+          const speedSt = speedId ? hass.states[speedId] : undefined;
+          const airMore = {
+            swing: acSwinging(swingSt ? String(swingSt.state) : null, st.attributes.swing_mode),
+            speed: acSpeed(speedSt ? (speedSt.entity_id.startsWith("fan.") ? (speedSt.state === "on" ? (speedSt.attributes.percentage ?? speedSt.attributes.preset_mode ?? "") + (typeof speedSt.attributes.percentage === "number" ? "%" : "") : "") : speedSt.state) : st.attributes.fan_mode),
+          };
           if (f.variant === "airton") {
             // Maison 3D: the Airton unit as it is – louvre open while on, the set point on its display,
             // the air stream in the mode's colour (stronger while it works)
@@ -5707,11 +5717,11 @@ export class Fp3dView3d extends LitElement {
                 level: 1,
                 plain: true,
                 picture: acDisplayPicture(st, glow.color),
-                faces: [{ part: "outlet", color: glow.color, level: glow.level, air: String(st.state) }],
+                faces: [{ part: "outlet", color: glow.color, level: glow.level, air: String(st.state), ...airMore }],
               });
           } else if (glow)
             // Maison 3D: any air conditioner blows air in its mode's colour instead of glowing like a lamp
-            screens.set(f.id, { ...glow, faces: [{ part: "outlet", color: glow.color, level: glow.level, air: String(st.state) }] });
+            screens.set(f.id, { ...glow, faces: [{ part: "outlet", color: glow.color, level: glow.level, air: String(st.state), ...airMore }] });
         } else if (applianceKind && running) {
           screens.set(f.id, runGlow(applianceKind));
         } else if (f.type === "hob") {

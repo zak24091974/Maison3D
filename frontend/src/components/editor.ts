@@ -22838,6 +22838,25 @@ export class Fp3dEditor extends LitElement {
             : nothing
         }
         ${
+          f.type === "ac_unit"
+            ? html`${this.entitySelect(
+                  this.t("ac_swing_entity"),
+                  f.m3d_ac?.swing ?? null,
+                  undefined,
+                  this.entityOptions((id) => /^(switch|select|input_select|input_boolean|binary_sensor|sensor)\./.test(id)),
+                  (v) => this.updateFurniture({ m3d_ac: { ...(f.m3d_ac ?? {}), swing: v && v !== "none" ? v : null } }),
+                )}
+                ${this.entitySelect(
+                  this.t("ac_speed_entity"),
+                  f.m3d_ac?.speed ?? null,
+                  undefined,
+                  this.entityOptions((id) => /^(select|input_select|fan|number|input_number|sensor)\./.test(id)),
+                  (v) => this.updateFurniture({ m3d_ac: { ...(f.m3d_ac ?? {}), speed: v && v !== "none" ? v : null } }),
+                )}
+                <p class="m3d-sub m3d-wide">${this.t("ac_extra_hint")}</p>`
+            : nothing
+        }
+        ${
           f.type === "radiator"
             ? html`${this.entitySelect(
                   this.t("heat_sensor"),

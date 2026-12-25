@@ -455,6 +455,11 @@ export interface Furniture {
    * abattant …) – how it moves and the entity that opens it (a contact, a switch, a cover).
    */
   m3d_part?: { entity?: string | null; motion?: "left" | "right" | "down" | "up" | "drawer" | null } | null;
+  /**
+   * Maison 3D: an air conditioner's own entities besides its climate – the vertical swing (a switch, select …) and
+   * the fan speed (a select, fan, number …), for units whose integration does not put them on the climate.
+   */
+  m3d_ac?: { swing?: string | null; speed?: string | null } | null;
   /** Stays whole in the cut view: a tall piece (a wardrobe, a stair) is not cut off with the walls. */
   uncut?: boolean;
   /** LED strip: tilt about its length (°; 0 = lying flat, 90 = its face points sideways, e.g. along a roof slope). */

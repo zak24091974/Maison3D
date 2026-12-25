@@ -1401,6 +1401,9 @@ export const deEditor = {
   m3d_live_more: "Verlängern",
   m3d_live_setting: "Tippen auf eine Kamera zeigt ihr Livebild (Akku-Kameras wie Eufy werden zuerst geweckt)",
   m3d_live_secs: "Livebild stoppt nach (s, 0 = beim Schließen)",
+  ac_swing_entity: "Vertikale Schwenkung (optional)",
+  ac_speed_entity: "Lüfterstufe (optional)",
+  ac_extra_hint: "Leer lassen, wenn das Klimagerät Schwenkung und Lüfterstufe selbst meldet (swing_mode, fan_mode). Mit Schwenkung wandert der Luftstrom auf und ab; die Lüfterstufe bestimmt, wie weit er reicht.",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2802,6 +2805,9 @@ const enEditor: Record<EditorKey, string> = {
   m3d_live_more: "Longer",
   m3d_live_setting: "A tap on a camera shows its live picture (battery cameras like Eufy are woken first)",
   m3d_live_secs: "Live picture stops after (s, 0 = on closing)",
+  ac_swing_entity: "Vertical swing (optional)",
+  ac_speed_entity: "Fan speed (optional)",
+  ac_extra_hint: "Leave empty when the climate reports swing and fan speed itself (swing_mode, fan_mode). With swing the air stream sweeps up and down; the fan speed sets how far it reaches.",
 };
 
 addTexts(deEditor, enEditor);
