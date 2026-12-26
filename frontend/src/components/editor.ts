@@ -25836,15 +25836,52 @@ export class Fp3dEditor extends LitElement {
           />
           ${this.t("m3d_director_ring")}</label
         >
-        <label class="m3d-check m3d-wide"
-          ><input
-            type="checkbox"
+        <label class="m3d-field m3d-wide"
+          >${this.t("m3d_director_motion")}<select
             ?disabled=${!admin}
-            .checked=${!!st.m3d_director_person}
-            @change=${(e: Event) => this.setSettings({ m3d_director_person: (e.target as HTMLInputElement).checked })}
-          />
-          ${this.t("m3d_director_person")}</label
+            @change=${(e: Event) => this.setSettings({ m3d_director_motion: (e.target as HTMLSelectElement).value as "off" | "person" | "all", m3d_director_person: null })}
+          >
+            ${(["off", "person", "all"] as const).map(
+              (m) => html`<option value=${m} ?selected=${(st.m3d_director_motion ?? (st.m3d_director_person ? "person" : "off")) === m}>${this.t(`m3d_director_motion_${m}`)}</option>`,
+            )}
+          </select></label
         >
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${!!st.m3d_director_appliances} @change=${(e: Event) => this.setSettings({ m3d_director_appliances: (e.target as HTMLInputElement).checked })} />
+          ${this.t("m3d_director_appliances")}</label
+        >
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${!!st.m3d_director_alerts} @change=${(e: Event) => this.setSettings({ m3d_director_alerts: (e.target as HTMLInputElement).checked })} />
+          ${this.t("m3d_director_alerts")}</label
+        >
+        <b class="m3d-wide">${this.t("m3d_director_triggers")}</b>
+        <p class="m3d-sub m3d-wide">${this.t("m3d_director_triggers_hint")}</p>
+        ${(st.m3d_director_triggers ?? []).map((t, i) => {
+          const list = st.m3d_director_triggers ?? [];
+          const put = (patch: Partial<{ entity: string; camera: string | null }>) =>
+            this.setSettings({ m3d_director_triggers: list.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+          const cams = [...new Set(this._doc.floors.flatMap((f) => f.placements.map((p) => p.entity_id).filter((id) => id.startsWith("camera."))))];
+          return html`${this.entitySelect(
+              this.t("m3d_director_trigger"),
+              t.entity || null,
+              undefined,
+              this.entityOptions((id) => /^(binary_sensor|cover|lock|switch|input_boolean|event|sensor|alarm_control_panel|person|device_tracker)\./.test(id)),
+              (v) => put({ entity: v && v !== "none" ? v : "" }),
+            )}
+            <label class="m3d-field"
+              >${this.t("m3d_director_trigger_camera")}<select ?disabled=${!admin} @change=${(e: Event) => put({ camera: (e.target as HTMLSelectElement).value || null })}>
+                <option value="" ?selected=${!t.camera}>${this.t("m3d_director_trigger_nocam")}</option>
+                ${cams.map((c) => html`<option value=${c} ?selected=${t.camera === c}>${this.hass?.states[c]?.attributes.friendly_name ?? c}</option>`)}
+              </select></label
+            >
+            <button class="m3d-btn" ?disabled=${!admin} @click=${() => this.setSettings({ m3d_director_triggers: list.filter((_, j) => j !== i) })}>✕</button>`;
+        })}
+        <div class="m3d-wide">
+          <button class="m3d-btn" ?disabled=${!admin} @click=${() => this.setSettings({ m3d_director_triggers: [...(st.m3d_director_triggers ?? []), { entity: "", camera: null }] })}>
+            ＋ ${this.t("m3d_director_trigger_add")}
+          </button>
+        </div>
+        <p class="m3d-sub m3d-wide">${this.t("m3d_director_hint")}</p>
         ${this.num(this.t("m3d_director_back"), st.m3d_director_back ?? 30, (v) => this.setSettings({ m3d_director_back: Math.max(10, Math.min(600, v)) }), 5, 10)}
         <label class="m3d-check m3d-wide"
           ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_cam_bubble !== false} @change=${(e: Event) => this.setSettings({ m3d_cam_bubble: (e.target as HTMLInputElement).checked })} />

@@ -1411,6 +1411,19 @@ export const deEditor = {
   m3d_rose_size: "Größe der Windrose (Radius, m)",
   m3d_rose_place: "Windrose auf dem Plan platzieren",
   m3d_rose_reset: "An die Hausecke",
+  m3d_director_motion: "Eine Kamera sieht jemanden",
+  m3d_director_motion_off: "Aus",
+  m3d_director_motion_person: "Nur Personen",
+  m3d_director_motion_all: "Jede Bewegung",
+  m3d_director_appliances: "Waschmaschine, Trockner oder Spülmaschine fertig: dorthin",
+  m3d_director_alerts: "Neue Warnung (Rauch, Wasser, Alarm …): dorthin",
+  m3d_director_triggers: "Eigene Auslöser",
+  m3d_director_triggers_hint: "Wenn eine dieser Entitäten angeht oder öffnet (zweite Klingel, Garagentor, Tor …), schaut die Ansicht durch die gewählte Kamera – ohne Kamera: zum Gerät.",
+  m3d_director_trigger: "Auslöser",
+  m3d_director_trigger_camera: "Kamera",
+  m3d_director_trigger_nocam: "Keine (zum Gerät)",
+  m3d_director_trigger_add: "Auslöser hinzufügen",
+  m3d_director_hint: "Gilt auf den Bildschirmen mit „Regie auf diesem Gerät“. Danach kehrt die Ansicht zurück – außer jemand hat den Bildschirm berührt. Wer den Bildschirm benutzt, wird nur von Klingel und Warnungen unterbrochen; die Klingel bleibt doppelt so lange.",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2822,6 +2835,19 @@ const enEditor: Record<EditorKey, string> = {
   m3d_rose_size: "Compass rose size (radius, m)",
   m3d_rose_place: "Place the compass rose on the plan",
   m3d_rose_reset: "Back to the house's corner",
+  m3d_director_motion: "A camera sees someone",
+  m3d_director_motion_off: "Off",
+  m3d_director_motion_person: "People only",
+  m3d_director_motion_all: "Any motion",
+  m3d_director_appliances: "Washer, dryer or dishwasher finished: go there",
+  m3d_director_alerts: "New warning (smoke, water, alarm …): go there",
+  m3d_director_triggers: "Own triggers",
+  m3d_director_triggers_hint: "When one of these entities turns on or opens (a second doorbell, the garage door, the gate …), the view looks through the chosen camera – without one: goes to the device.",
+  m3d_director_trigger: "Trigger",
+  m3d_director_trigger_camera: "Camera",
+  m3d_director_trigger_nocam: "None (go to the device)",
+  m3d_director_trigger_add: "Add a trigger",
+  m3d_director_hint: "Works on the screens with “director on this device”. Then the view goes back – unless someone touched the screen. Someone using it is only interrupted by the doorbell and warnings; the doorbell stays twice as long.",
 };
 
 addTexts(deEditor, enEditor);

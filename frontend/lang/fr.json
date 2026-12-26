@@ -3038,5 +3038,18 @@
  "m3d_qibla_left": "encore {n} min",
  "m3d_qibla_always": "Toujours",
  "m3d_qibla_prayer": "À l'appel à la prière",
- "m3d_qibla_minutes": "Durée après l'appel"
+ "m3d_qibla_minutes": "Durée après l'appel",
+ "m3d_director_motion": "Une caméra voit quelqu'un",
+ "m3d_director_motion_off": "Désactivé",
+ "m3d_director_motion_person": "Personnes uniquement",
+ "m3d_director_motion_all": "Tout mouvement",
+ "m3d_director_appliances": "Lave-linge, sèche-linge ou lave-vaisselle terminé : y aller",
+ "m3d_director_alerts": "Nouvelle alerte (fumée, eau, alarme…) : y aller",
+ "m3d_director_triggers": "Déclencheurs personnels",
+ "m3d_director_triggers_hint": "Quand une de ces entités s'allume ou s'ouvre (deuxième sonnette, porte de garage, portail…), la vue regarde par la caméra choisie – sans caméra : elle va vers l'appareil.",
+ "m3d_director_trigger": "Déclencheur",
+ "m3d_director_trigger_camera": "Caméra",
+ "m3d_director_trigger_nocam": "Aucune (aller vers l'appareil)",
+ "m3d_director_trigger_add": "Ajouter un déclencheur",
+ "m3d_director_hint": "Fonctionne sur les écrans où la régie est activée « sur cet appareil ». Ensuite la vue revient – sauf si quelqu'un a touché l'écran. Une personne qui utilise l'écran n'est interrompue que par la sonnette et les alertes ; la sonnette reste deux fois plus longtemps."
 }

@@ -1494,6 +1494,7 @@ export class Fp3dView3d extends LitElement {
   connectedCallback(): void {
     super.connectedCallback();
     for (const ev of ["pointerdown", "wheel", "keydown"]) this.addEventListener(ev, this.m3dWake, { passive: true });
+    for (const ev of ["pointerdown", "wheel"]) this.addEventListener(ev, this.m3dTouch, { passive: true });
     this.listenReplay();
     // the opt-in reports sample the frame rate the viewer measures for its stats anyway
     this.unwatchDiag = watchDiagnostics((on) =>
@@ -1820,7 +1821,7 @@ export class Fp3dView3d extends LitElement {
       changed.has("building")
     )
       this.m3dSyncWeather();
-    if (changed.has("hass") && this.m3dCameras) this.m3dDirect();
+    if (changed.has("hass") && (this.m3dCameras || this.m3dDirector)) this.m3dDirect();
     // Maison 3D: own models' moving parts (oven door, drawer) open with their entity
     if (this.viewer && this.hass && this.building) {
       const parts = new Map<string, boolean>();
@@ -4901,6 +4902,12 @@ export class Fp3dView3d extends LitElement {
       this.alertTimer = undefined;
     }
     if (!fresh.length) return;
+    // Maison 3D director: a new warning takes the screen, like the doorbell
+    if (this.m3dDirector && this.building?.settings.m3d_director_alerts) {
+      const a = fresh[0];
+      this.m3dDirectShow({ urgent: true, go: () => this.jumpTo(a) });
+      return;
+    }
     const s = this.directorSettings();
     if (s?.alerts) {
       const a = fresh[0];
@@ -8183,8 +8190,9 @@ export class Fp3dView3d extends LitElement {
   }
 
   /**
-   * Maison 3D director: when a doorbell starts ringing (or, if set, a camera starts seeing a person) the view looks
-   * through that camera, then goes back after the seconds set. A look someone started by hand is left alone.
+   * Maison 3D director: something happens – the doorbell rings, a camera sees someone, an own trigger goes on, a
+   * washer finishes – and the view goes there (through the camera when there is one), back after the seconds set.
+   * Someone who touched the screen in the last minute is only interrupted by the doorbell (and warnings).
    */
   private m3dDirect(): void {
     const hass = this.hass;
@@ -8193,51 +8201,123 @@ export class Fp3dView3d extends LitElement {
     const s = b.settings;
     const cams = placedCameras(b);
     const now = Date.now();
-    const fire: { camera: Placement; floor: Floor } | null = (() => {
-      const changed = (id: string) => {
-        const key = `${hass.states[id]?.state}|${hass.states[id]?.last_changed ?? ""}`;
-        const was = this.m3dSeen.get(id);
-        this.m3dSeen.set(id, key);
-        return was !== undefined && was !== key;
-      };
-      let hit: { camera: Placement; floor: Floor } | null = null;
-      for (const d of doorbellsOf(hass, cams)) {
-        if (
-          changed(d.id) &&
-          s.m3d_director_ring !== false &&
-          ringing(hass.states[d.id], now)
-        ) {
-          const c = cams.find((x) => x.p === d.camera);
-          if (c) hit = { camera: c.p, floor: c.floor };
+    const changed = (id: string) => {
+      const key = `${hass.states[id]?.state}|${hass.states[id]?.last_changed ?? ""}`;
+      const was = this.m3dSeen.get(id);
+      this.m3dSeen.set(id, key);
+      return was !== undefined && was !== key;
+    };
+    type Shot = { urgent: boolean; camera?: { p: Placement; floor: Floor }; go?: () => void };
+    let shot: Shot | null = null;
+    const offer = (x: Shot) => {
+      if (!shot || (x.urgent && !shot.urgent)) shot = x;
+    };
+    for (const d of doorbellsOf(hass, cams)) {
+      if (changed(d.id) && s.m3d_director_ring !== false && ringing(hass.states[d.id], now)) {
+        const c = cams.find((x) => x.p === d.camera);
+        if (c) offer({ urgent: true, camera: { p: c.p, floor: c.floor } });
+      }
+    }
+    const motion = s.m3d_director_motion ?? (s.m3d_director_person ? "person" : "off");
+    for (const { p, floor } of cams)
+      for (const d of detectorsOf(hass, p)) {
+        const fired = changed(d.id) && hass.states[d.id]?.state === "on";
+        if (fired && (motion === "all" || (motion === "person" && d.kind === "person"))) offer({ urgent: false, camera: { p, floor } });
+      }
+    // own triggers: on, open, unlocked …
+    const ON = /^(on|open|opening|unlocked|unlocking|detected|triggered|ringing|home)$/;
+    for (const t of s.m3d_director_triggers ?? []) {
+      if (!t.entity) continue;
+      const st = hass.states[t.entity];
+      const was = this.m3dSeen.get(`trig:${t.entity}`);
+      const nowOn = !!st && ON.test(String(st.state));
+      this.m3dSeen.set(`trig:${t.entity}`, nowOn ? "1" : "0");
+      if (was !== "0" || !nowOn) continue;
+      const c = t.camera ? cams.find((x) => x.p.entity_id === t.camera) : undefined;
+      offer(c ? { urgent: false, camera: { p: c.p, floor: c.floor } } : { urgent: false, go: () => this.showEntity(t.entity) });
+    }
+    // a washer, dryer or dishwasher stopped for two minutes (not a pause): it has finished
+    if (s.m3d_director_appliances) {
+      let pending = false;
+      for (const [id, a] of this.appliances) {
+        const was = this.m3dApp.get(id);
+        if (!was) {
+          this.m3dApp.set(id, { running: a.running, stopped: 0, told: true });
+          continue;
+        }
+        if (a.running) {
+          was.running = true;
+          was.stopped = 0;
+          was.told = false;
+          continue;
+        }
+        if (was.running) {
+          was.running = false;
+          was.stopped = now;
+        }
+        if (!was.told && was.stopped) {
+          if (now - was.stopped >= 120_000) {
+            was.told = true;
+            offer({
+              urgent: false,
+              go: () => this.goTo({ kind: "device", name: "", where: "", floorId: a.floorId, roomId: null, entity: a.entity, icon: null, x: a.x, z: a.z, y: 1 }),
+            });
+          } else pending = true;
         }
       }
-      for (const { p, floor } of cams) {
-        for (const d of detectorsOf(hass, p)) {
-          if (d.kind !== "person") continue;
-          if (
-            changed(d.id) &&
-            s.m3d_director_person &&
-            hass.states[d.id]?.state === "on" &&
-            !hit
-          )
-            hit = { camera: p, floor };
-        }
-      }
-      return hit;
-    })();
-    if (!fire || !this.m3dDirector) return;
+      clearTimeout(this.m3dAppTimer);
+      if (pending) this.m3dAppTimer = setTimeout(() => this.m3dDirect(), 30_000);
+    }
+    if (shot) this.m3dDirectShow(shot);
+  }
+
+  /** Maison 3D director: shows a shot and plans the way back. */
+  private m3dDirectShow(shot: { urgent: boolean; camera?: { p: Placement; floor: Floor }; go?: () => void }): void {
+    const v = this.viewer;
+    const s = this.building?.settings;
+    if (!this.m3dDirector || !v || !s) return;
+    // someone is using the screen: only the doorbell and warnings may take it
+    if (!shot.urgent && Date.now() - this.m3dTouched < 60_000) return;
+    // a look someone started by hand is left alone
     if (this._m3dLook && !this.m3dDirected) return;
+    if (!this.m3dDirected && !this._m3dLook) this.m3dDirectBack = { floorId: this.floorId, roomId: this.roomId, view: v.getView() };
     this.m3dDirected = true;
-    this.m3dLookThrough(fire.camera, fire.floor);
+    const started = Date.now();
+    if (shot.camera) this.m3dLookThrough(shot.camera.p, shot.camera.floor);
+    else {
+      if (this._m3dLook) this.m3dLookBack(), (this.m3dDirected = true);
+      shot.go?.();
+    }
     clearTimeout(this.m3dDirectorTimer);
     this.m3dDirectorTimer = setTimeout(
       () => {
-        if (this.m3dDirected && this._m3dLook) this.m3dLookBack();
+        if (!this.m3dDirected) return;
         this.m3dDirected = false;
+        // someone took the screen meanwhile: it stays where they are
+        if (this.m3dTouched > started) {
+          this.m3dDirectBack = null;
+          return;
+        }
+        if (this._m3dLook) this.m3dLookBack();
+        const back = this.m3dDirectBack;
+        this.m3dDirectBack = null;
+        if (!back) return;
+        if (this.floorId !== back.floorId) this.fire("floor-tap", { floorId: back.floorId });
+        if (this.roomId !== back.roomId) setTimeout(() => this.fire("room-tap", { floorId: back.floorId, roomId: back.roomId }), 60);
+        setTimeout(() => this.viewer?.flyTo(back.view), 400);
       },
-      Math.max(10, s.m3d_director_back ?? 30) * 1000,
+      Math.max(10, s.m3d_director_back ?? 30) * 1000 * (shot.urgent ? 2 : 1),
     );
   }
+
+  private m3dApp = new Map<string, { running: boolean; stopped: number; told: boolean }>();
+  private m3dAppTimer: ReturnType<typeof setTimeout> | undefined;
+  private m3dDirectBack: { floorId: string | null; roomId: string | null; view: ReturnType<FloorplanViewer["getView"]> } | null = null;
+  /** When the screen was last touched (the director leaves someone using it alone). */
+  private m3dTouched = 0;
+  private m3dTouch = () => {
+    if (!this.m3dDirected) this.m3dTouched = Date.now();
+  };
 
   /** Maison 3D: looks through a camera – its floor shown, the view at its spot, its live picture over the scene. */
   private m3dLookThrough(p: Placement, floor: Floor): void {

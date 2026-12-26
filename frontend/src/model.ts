@@ -905,6 +905,13 @@ export interface BuildingSettings extends StylePlan {
   m3d_director_ring?: boolean | null;
   m3d_director_person?: boolean | null;
   m3d_director_back?: number | null;
+  /** Maison 3D director: who a camera must see to be shown (falls back on m3d_director_person: person). */
+  m3d_director_motion?: "off" | "person" | "all" | null;
+  /** Maison 3D director: a washer, dryer or dishwasher has finished; a new warning (smoke, water, alarm …). */
+  m3d_director_appliances?: boolean | null;
+  m3d_director_alerts?: boolean | null;
+  /** Maison 3D director: own triggers – an entity that goes on or open, and the camera to look through (or none). */
+  m3d_director_triggers?: { entity: string; camera?: string | null }[] | null;
   /** Maison 3D: the camera medallion (a round live picture when a camera sees someone; false = off), how long, with motion. */
   m3d_cam_bubble?: boolean | null;
   m3d_bubble_secs?: number | null;
