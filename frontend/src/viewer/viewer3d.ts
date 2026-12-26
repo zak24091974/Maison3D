@@ -6622,6 +6622,7 @@ export class FloorplanViewer {
       inp.qibla ?? 0,
       north,
       light,
+      inp.label ?? "",
     );
   }
 
@@ -8026,4 +8027,6 @@ export interface M3dSkyInput {
   } | null;
   /** Arrows towards the Kaaba on the floors of these rooms (their middle, plan metres; size of the arrow). */
   rooms?: { floorId: string; x: number; z: number; size: number }[];
+  /** Read beside the arrow: the bearing, and during a call to prayer the prayer and the minutes left. */
+  label?: string;
 }

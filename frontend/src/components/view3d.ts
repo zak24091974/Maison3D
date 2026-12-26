@@ -24,8 +24,9 @@ import { acSpeed, acSwinging } from "../m3d-ac.ts";
 import { moonPassage, moonPhaseKey, moonState, type MoonPassage, type MoonState } from "../m3d-moon.ts";
 import { homeQibla } from "../m3d-qibla.ts";
 import { FEASTS, feastCountdowns, formatHijri, type FeastCountdown, type FeastKey } from "../m3d-hijri.ts";
-import { labelPoint as m3dLabelPoint } from "../model.ts";
+import { labelPoint as m3dLabelPoint, polygonArea as m3dPolygonArea } from "../model.ts";
 import {
+  adhanNow,
   prayerTimes,
   untilText,
   PRAYER_KEYS,
@@ -709,6 +710,7 @@ export class Fp3dView3d extends LitElement {
     prayers: { attribute: false },
     prayerEntities: { attribute: false },
     m3dQibla: { attribute: false },
+    m3dQiblaPrayer: { attribute: false },
     m3dDate: { attribute: false },
     m3dDateStyle: { attribute: false },
     m3dFeasts: { attribute: false },
@@ -904,6 +906,8 @@ export class Fp3dView3d extends LitElement {
   declare prayerEntities: string[] | null;
   /** Maison 3D: the way to the Kaaba on the rose and in the rooms of the floor or room shown (null: the plan's setting). */
   declare m3dQibla: boolean | null;
+  /** Maison 3D: the arrow in the rooms only for so many minutes after each call to prayer (null: all the time). */
+  declare m3dQiblaPrayer: number | null;
   /** Maison 3D: the date with the clock – Gregorian (as before), Hijri, both or none – short or in full. */
   declare m3dDate: "off" | "greg" | "hijri" | "both" | null;
   declare m3dDateStyle: "short" | "long" | null;
@@ -1365,6 +1369,7 @@ export class Fp3dView3d extends LitElement {
     this.prayers = null;
     this.prayerEntities = null;
     this.m3dQibla = null;
+    this.m3dQiblaPrayer = null;
     this.m3dDate = null;
     this.m3dDateStyle = null;
     this.m3dFeasts = null;
@@ -1806,7 +1811,7 @@ export class Fp3dView3d extends LitElement {
   protected updated(changed: PropertyValues): void {
     if (changed.has("hass") && this.live?.el) this.live.el.hass = this.hass;
     // Maison 3D: the rooms' qibla arrows follow the floor or room shown
-    if ((changed.has("floorId") || changed.has("roomId") || changed.has("m3dQibla")) && this.viewer && this.hass && this.m3dSkyArgs)
+    if ((changed.has("floorId") || changed.has("roomId") || changed.has("m3dQibla") || changed.has("m3dQiblaPrayer")) && this.viewer && this.hass && this.m3dSkyArgs)
       this.viewer.m3dSetSky(this.m3dSky(this.hass, ...this.m3dSkyArgs));
     if (
       changed.has("hass") ||
@@ -12144,6 +12149,7 @@ export class Fp3dView3d extends LitElement {
   /** The sun's way today at the home's place (worked out once a day), null without latitude and longitude. */
   /** Maison 3D: the moon's way while it is up, worked out every ten minutes. */
   private m3dSkyArgs: [boolean, [string, string, string, string]] | null = null;
+  private m3dQiblaTimer?: ReturnType<typeof setInterval>;
   private m3dMoonKey = "";
   private m3dMoonCache: MoonPassage | null = null;
   private m3dMoonNow: { minute: number; st: MoonState } | null = null;
@@ -12178,38 +12184,59 @@ export class Fp3dView3d extends LitElement {
         };
       }
     }
-    // the way to the Kaaba in each room of the floor shown, or in the room shown
+    // the way to the Kaaba: one arrow on the floor shown (in its biggest room) or in the room shown – all the time,
+    // or for a while after each call to prayer
     const rooms: NonNullable<M3dSkyInput["rooms"]> = [];
-    if (qibla !== null && (this.floorId || this.roomId)) {
-      for (const f of b.floors) {
-        if (this.floorId && f.id !== this.floorId && !this.roomId) continue;
+    let label: string | undefined;
+    const window = this.m3dQiblaPrayer;
+    const call = qibla !== null && window ? adhanNow(prayerTimes(hass, this.prayerEntities, Date.now()), Date.now(), window) : null;
+    if (qibla !== null && window) {
+      // keep the arrow's coming and going on time even when no state changes
+      this.m3dQiblaTimer ??= setInterval(() => {
+        if (!this.isConnected || !this.m3dQiblaPrayer) {
+          clearInterval(this.m3dQiblaTimer);
+          this.m3dQiblaTimer = undefined;
+          return;
+        }
+        if (this.viewer && this.hass && this.m3dSkyArgs) this.viewer.m3dSetSky(this.m3dSky(this.hass, ...this.m3dSkyArgs));
+      }, 30_000);
+    }
+    const show = qibla !== null && (this.floorId || this.roomId) && (!window || call);
+    if (show) {
+      const candidates: { f: string; r: (typeof b.floors)[number]["rooms"][number]; area: number }[] = [];
+      for (const f of b.floors)
         for (const r of f.rooms) {
           if (r.outdoor || r.points.length < 3) continue;
           if (this.roomId ? r.id !== this.roomId : f.id !== this.floorId) continue;
-          const xs = r.points.map((p) => p[0]);
-          const zs = r.points.map((p) => p[1]);
-          const span = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
-          if (span < 0.9) continue;
-          // beside the room's name, not under it
-          const [lx, lz] = m3dLabelPoint(r);
-          const size = Math.min(1.5, span * 0.55);
-          const inside = (x: number, z: number) => {
-            let c = false;
-            for (let i = 0, j = r.points.length - 1; i < r.points.length; j = i++) {
-              const [ax, az] = r.points[i];
-              const [bx, bz] = r.points[j];
-              if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c;
-            }
-            return c;
-          };
-          const d = size * 0.75;
-          const spot = ([[0, d], [0, -d], [d, 0], [-d, 0]] as const).map(([dx, dz]) => [lx + dx, lz + dz] as const).find(([x, z]) => inside(x, z) && inside(x + size * 0.4, z) && inside(x - size * 0.4, z)) ?? [lx, lz];
-          rooms.push({ floorId: f.id, x: Math.round(spot[0] * 100) / 100, z: Math.round(spot[1] * 100) / 100, size: Math.round(size * 100) / 100 });
+          candidates.push({ f: f.id, r, area: Math.abs(m3dPolygonArea(r.points)) });
         }
+      const pick = candidates.sort((p, q) => q.area - p.area)[0];
+      if (pick) {
+        const r = pick.r;
+        const xs = r.points.map((p) => p[0]);
+        const zs = r.points.map((p) => p[1]);
+        const span = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+        // beside the room's name, not under it
+        const [lx, lz] = m3dLabelPoint(r);
+        const size = Math.min(1.4, Math.max(0.6, span * 0.5));
+        const inside = (x: number, z: number) => {
+          let c = false;
+          for (let i = 0, j = r.points.length - 1; i < r.points.length; j = i++) {
+            const [ax, az] = r.points[i];
+            const [bx, bz] = r.points[j];
+            if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c;
+          }
+          return c;
+        };
+        const d = size * 0.75;
+        const spot = ([[0, d], [0, -d], [d, 0], [-d, 0]] as const).map(([dx, dz]) => [lx + dx, lz + dz] as const).find(([x, z]) => inside(x, z) && inside(x + size * 0.4, z) && inside(x - size * 0.4, z)) ?? [lx, lz];
+        rooms.push({ floorId: pick.f, x: Math.round(spot[0] * 100) / 100, z: Math.round(spot[1] * 100) / 100, size: Math.round(size * 100) / 100 });
+        label = `Qibla ${Math.round(qibla!)}°`;
+        if (call) label += ` · ${translate(hass, `m3d_prayer_${call.key}` as I18nKey)} · ${translate(hass, "m3d_qibla_left", { n: Math.max(1, Math.ceil(call.left / 60_000)) })}`;
       }
     }
     if (!rose && !moon && !rooms.length) return null;
-    return { rose, letters, qibla, moon, rooms };
+    return { rose, letters, qibla, moon, rooms, label };
   }
 
   private sunPathToday(hass: HomeAssistant): SunPath | null {

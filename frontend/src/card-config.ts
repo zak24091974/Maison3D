@@ -104,6 +104,8 @@ export interface CardConfig {
   prayers?: "off" | "next" | "all";
   /** Maison 3D: the way to the Kaaba on the rose and in the rooms shown. */
   qibla?: boolean;
+  /** Maison 3D: the qibla arrow only for so many minutes after each call to prayer. */
+  qibla_prayer?: number;
   /** Maison 3D: the date with the clock (Gregorian, Hijri, both, none), short or in full. */
   date?: "off" | "greg" | "hijri" | "both";
   date_style?: "short" | "long";

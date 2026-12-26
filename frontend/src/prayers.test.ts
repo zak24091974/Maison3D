@@ -50,3 +50,15 @@ test("how long until", () => {
   assert.equal(untilText(65 * 60_000), "1 h 05");
   assert.equal(untilText(12 * 60_000), "12 min");
 });
+
+test("the qibla's window after the call to prayer", async () => {
+  const { adhanNow } = await import("./prayers.ts");
+  const now = Date.UTC(2026, 11, 26, 12, 10);
+  // Dhuhr sounded at 12:00 (already moved on to tomorrow), Asr comes at 14:30
+  const times = [
+    { key: "asr" as const, at: Date.UTC(2026, 11, 26, 14, 30) },
+    { key: "dhuhr" as const, at: Date.UTC(2026, 11, 27, 12, 0) },
+  ];
+  assert.deepEqual(adhanNow(times, now, 15), { key: "dhuhr", left: 5 * 60_000 });
+  assert.equal(adhanNow(times, now, 10), null);
+});

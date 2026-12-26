@@ -202,51 +202,60 @@ export function drawRose(ctx: CanvasRenderingContext2D, size: number, spec: Pick
 }
 
 /** A qibla arrow lying on a room's floor: pointing up the picture, the little Kaaba at its tip, the bearing by it. */
-export function drawQiblaArrow(ctx: CanvasRenderingContext2D, size: number, qibla: number, light: boolean): void {
+export function drawQiblaArrow(ctx: CanvasRenderingContext2D, size: number, light: boolean): void {
   const c = size / 2;
-  const green = light ? "rgba(16,120,70,0.92)" : "rgba(70,230,150,0.95)";
+  const green = light ? "rgba(16,120,70,0.95)" : "rgba(70,230,150,0.98)";
   ctx.save();
   ctx.translate(c, c);
-  // a soft round mat under it
-  const g = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 0.48);
-  g.addColorStop(0, light ? "rgba(255,255,255,0.45)" : "rgba(10,30,20,0.5)");
-  g.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(0, 0, size * 0.48, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = green;
-  ctx.lineWidth = size * 0.02;
-  ctx.beginPath();
-  ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2);
-  ctx.stroke();
-  // the shaft and the head
+  // a fine shaft, a slim head, the little Kaaba beyond it
   ctx.fillStyle = green;
   ctx.beginPath();
-  ctx.moveTo(-size * 0.05, size * 0.3);
-  ctx.lineTo(size * 0.05, size * 0.3);
-  ctx.lineTo(size * 0.05, -size * 0.1);
-  ctx.lineTo(size * 0.14, -size * 0.1);
-  ctx.lineTo(0, -size * 0.29);
-  ctx.lineTo(-size * 0.14, -size * 0.1);
-  ctx.lineTo(-size * 0.05, -size * 0.1);
+  ctx.moveTo(-size * 0.012, size * 0.34);
+  ctx.lineTo(size * 0.012, size * 0.34);
+  ctx.lineTo(size * 0.012, -size * 0.2);
+  ctx.lineTo(size * 0.05, -size * 0.2);
+  ctx.lineTo(0, -size * 0.32);
+  ctx.lineTo(-size * 0.05, -size * 0.2);
+  ctx.lineTo(-size * 0.012, -size * 0.2);
   ctx.closePath();
   ctx.fill();
-  // the Kaaba beyond the head
-  const k = size * 0.1;
+  // a small ring at the tail
+  ctx.strokeStyle = green;
+  ctx.lineWidth = size * 0.01;
+  ctx.beginPath();
+  ctx.arc(0, size * 0.36, size * 0.025, 0, Math.PI * 2);
+  ctx.stroke();
+  const k = size * 0.07;
   ctx.fillStyle = "#151515";
   ctx.fillRect(-k / 2, -size * 0.4 - k / 2, k, k);
-  ctx.strokeStyle = green;
-  ctx.lineWidth = size * 0.006;
+  ctx.lineWidth = size * 0.005;
   ctx.strokeRect(-k / 2, -size * 0.4 - k / 2, k, k);
   ctx.fillStyle = "#d9b45a";
   ctx.fillRect(-k / 2, -size * 0.4 - k / 2 + k * 0.22, k, k * 0.15);
-  ctx.font = `700 ${Math.round(size * 0.065)}px system-ui, sans-serif`;
+  ctx.restore();
+}
+
+/** The arrow's label: green on a dark pill, as wide as its text, always facing the viewer. */
+function qiblaTag(text: string, light: boolean): [CanvasTexture, number] {
+  const font = "700 44px system-ui, sans-serif";
+  const [, probe] = canvas(8, 8);
+  probe.font = font;
+  const W = Math.ceil(probe.measureText(text).width + 64);
+  const [c, ctx] = canvas(W, 96);
+  ctx.font = font;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = green;
-  ctx.fillText(`${Math.round(qibla)}°`, 0, size * 0.4);
-  ctx.restore();
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") ctx.roundRect(6, 10, W - 12, 76, 38);
+  else ctx.rect(6, 10, W - 12, 76);
+  ctx.fillStyle = light ? "rgba(240,252,246,0.94)" : "rgba(6,22,14,0.82)";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = light ? "rgba(16,120,70,0.9)" : "rgba(70,230,150,0.9)";
+  ctx.stroke();
+  ctx.fillStyle = light ? "#0e5a36" : "#9ff5c8";
+  ctx.fillText(text, W / 2, 50);
+  return [texture(c), W / 96];
 }
 
 /** The moon in its phase: the lit part bright, the rest faint (earthshine), a few darker seas, a halo. */
@@ -406,14 +415,19 @@ export class MaisonSky {
   private arrows: Mesh[] = [];
   private arrowSig = "";
 
-  /** Arrows on the floors of rooms, pointing to the Kaaba (`qibla` degrees clockwise from north). */
-  setRoomArrows(list: { group: Group; at: V3; size: number }[], qibla: number, north: number, light: boolean): void {
-    const sig = `${list.map((l) => `${l.group.uuid}:${l.at.join(",")}:${l.size.toFixed(2)}`).join(";")}|${qibla.toFixed(1)}|${north.toFixed(3)}|${light}`;
+  /** Arrows on the floors of rooms, pointing to the Kaaba (`qibla` degrees clockwise from north), with a label. */
+  setRoomArrows(list: { group: Group; at: V3; size: number }[], qibla: number, north: number, light: boolean, label = ""): void {
+    const sig = `${list.map((l) => `${l.group.uuid}:${l.at.join(",")}:${l.size.toFixed(2)}`).join(";")}|${qibla.toFixed(1)}|${north.toFixed(3)}|${light}|${label}`;
     if (sig === this.arrowSig && this.arrows.every((m) => m.parent)) return;
     this.arrowSig = sig;
     for (const m of this.arrows) {
       m.removeFromParent();
-      m.geometry.dispose();
+      m.geometry?.dispose();
+      const mat = m.material as MeshBasicMaterial | SpriteMaterial;
+      if (mat !== this.arrowMat) {
+        mat.map?.dispose();
+        mat.dispose();
+      }
     }
     this.arrows = [];
     this.arrowMat?.map?.dispose();
@@ -421,16 +435,27 @@ export class MaisonSky {
     this.arrowMat = null;
     if (!list.length) return;
     const [cv, ctx] = canvas(512, 512);
-    drawQiblaArrow(ctx, 512, qibla, light);
-    this.arrowMat = new MeshBasicMaterial({ map: texture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    drawQiblaArrow(ctx, 512, light);
+    // drawn over the rugs and tables of the room, so the way shows whatever stands there
+    this.arrowMat = new MeshBasicMaterial({ map: texture(cv), transparent: true, depthWrite: false, depthTest: false });
     for (const l of list) {
       const m = new Mesh(new PlaneGeometry(l.size, l.size), this.arrowMat);
       m.rotation.order = "YXZ";
       m.rotation.set(-Math.PI / 2, -(north + (qibla * Math.PI) / 180), 0);
       m.position.set(...l.at);
-      m.renderOrder = 5;
+      m.renderOrder = 7;
       l.group.add(m);
       this.arrows.push(m);
+      if (label) {
+        const [tex, ratio] = qiblaTag(label, light);
+        const h = Math.max(0.3, l.size * 0.26);
+        const tag = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+        tag.scale.set(h * ratio, h, 1);
+        tag.position.set(l.at[0], l.at[1] + 0.35, l.at[2]);
+        tag.renderOrder = 7;
+        l.group.add(tag);
+        this.arrows.push(tag as unknown as Mesh);
+      }
     }
   }
 

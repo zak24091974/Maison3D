@@ -158,6 +158,8 @@ export class Floorplan3dPanel extends LitElement {
     _clock: { state: true },
     _prayers: { state: true },
     _m3dQibla: { state: true },
+    _m3dQiblaMode: { state: true },
+    _m3dQiblaMin: { state: true },
     _m3dDate: { state: true },
     _m3dDateStyle: { state: true },
     _m3dFeasts: { state: true },
@@ -267,6 +269,8 @@ export class Floorplan3dPanel extends LitElement {
   declare private _prayers: "off" | "next" | "all";
   /** Maison 3D: qibla on the rose and in the rooms, the date (Gregorian / Hijri), the feasts counted down. */
   declare private _m3dQibla: boolean | null;
+  declare private _m3dQiblaMode: "off" | "on" | "prayer" | null;
+  declare private _m3dQiblaMin: number;
   declare private _m3dDate: "off" | "greg" | "hijri" | "both";
   declare private _m3dDateStyle: "short" | "long";
   declare private _m3dFeasts: string[];
@@ -422,7 +426,9 @@ export class Floorplan3dPanel extends LitElement {
     const prayers = prefs.get("prayers");
     this._prayers = prayers === "next" || prayers === "all" ? prayers : "off";
     const qibla = prefs.get("m3d_qibla");
-    this._m3dQibla = qibla === "on" ? true : qibla === "off" ? false : null;
+    this._m3dQiblaMode = qibla === "on" || qibla === "off" || qibla === "prayer" ? qibla : null;
+    this._m3dQibla = this._m3dQiblaMode === null ? null : this._m3dQiblaMode !== "off";
+    this._m3dQiblaMin = Math.max(1, parseInt(prefs.get("m3d_qibla_min") ?? "15", 10) || 15);
     const date = prefs.get("m3d_date");
     this._m3dDate = date === "off" || date === "hijri" || date === "both" ? date : "greg";
     this._m3dDateStyle = prefs.get("m3d_date_style") === "long" ? "long" : "short";
@@ -1615,19 +1621,39 @@ export class Floorplan3dPanel extends LitElement {
                           </div>
                           <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_qibla_menu")} title=${this.t("m3d_qibla_menu")}>
                             <span class="m3d-seg-label" aria-hidden="true">🧭</span>
-                            ${([false, true] as const).map(
+                            ${(["off", "on", "prayer"] as const).map(
                               (q) =>
                                 html`<button
-                                  aria-pressed=${(this._m3dQibla ?? this.data?.building?.settings.m3d_qibla === true) === q}
+                                  aria-pressed=${(this._m3dQiblaMode ?? (this.data?.building?.settings.m3d_qibla === true ? "on" : "off")) === q}
                                   @click=${() => {
-                                    this._m3dQibla = q;
-                                    prefs.set("m3d_qibla", q ? "on" : "off");
+                                    this._m3dQiblaMode = q;
+                                    this._m3dQibla = q !== "off";
+                                    prefs.set("m3d_qibla", q);
                                   }}
                                 >
-                                  ${q ? `${this.t("m3d_qibla_menu")} · ${this.t("m3d_on")}` : this.t("m3d_prayers_off")}
+                                  ${q === "off" ? this.t("m3d_prayers_off") : q === "on" ? this.t("m3d_qibla_always") : this.t("m3d_qibla_prayer")}
                                 </button>`,
                             )}
                           </div>
+                          ${
+                            this._m3dQiblaMode === "prayer"
+                              ? html`<div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_qibla_minutes")} title=${this.t("m3d_qibla_minutes")}>
+                                  <span class="m3d-seg-label" aria-hidden="true">⏱</span>
+                                  ${[5, 10, 15, 20, 30, 45].map(
+                                    (m) =>
+                                      html`<button
+                                        aria-pressed=${this._m3dQiblaMin === m}
+                                        @click=${() => {
+                                          this._m3dQiblaMin = m;
+                                          prefs.set("m3d_qibla_min", String(m));
+                                        }}
+                                      >
+                                        ${m} min
+                                      </button>`,
+                                  )}
+                                </div>`
+                              : nothing
+                          }
                           <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_date_menu")} title=${this.t("m3d_date_menu")}>
                             <span class="m3d-seg-label" aria-hidden="true">📅</span>
                             ${(["off", "greg", "hijri", "both"] as const).map(
@@ -2371,6 +2397,7 @@ export class Floorplan3dPanel extends LitElement {
           .clock=${this._clock}
           .prayers=${this._prayers}
           .m3dQibla=${this._m3dQibla}
+          .m3dQiblaPrayer=${this._m3dQiblaMode === "prayer" ? this._m3dQiblaMin : null}
           .m3dDate=${this._m3dDate}
           .m3dDateStyle=${this._m3dDateStyle}
           .m3dFeasts=${this._m3dFeasts}

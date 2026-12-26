@@ -775,6 +775,7 @@ export class Floorplan3dCard extends LitElement {
                 .clock=${this._config?.clock ?? null}
                 .prayers=${this._config?.prayers ?? null}
                 .m3dQibla=${this._config?.qibla ?? null}
+                .m3dQiblaPrayer=${this._config?.qibla_prayer ?? null}
                 .m3dDate=${this._config?.date ?? null}
                 .m3dDateStyle=${this._config?.date_style ?? null}
                 .m3dFeasts=${this._config?.feasts ?? null}

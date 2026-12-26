@@ -94,3 +94,13 @@ export function untilText(ms: number): string {
   if (min < 60) return `${min} min`;
   return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
 }
+
+/** Maison 3D: the call to prayer that sounded less than `minutes` ago, and how long is left of that window. */
+export function adhanNow(times: readonly PrayerTime[], now: number, minutes: number): { key: PrayerKey; left: number } | null {
+  const span = minutes * 60_000;
+  for (const p of times) {
+    const last = p.at <= now ? p.at : p.at - 86_400_000;
+    if (now - last >= 0 && now - last < span) return { key: p.key, left: span - (now - last) };
+  }
+  return null;
+}

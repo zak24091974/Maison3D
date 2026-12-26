@@ -1827,6 +1827,10 @@ const de = {
   m3d_date_short: "Kurz",
   m3d_date_long: "Vollständig",
   m3d_on: "An",
+  m3d_qibla_left: "noch {n} Min.",
+  m3d_qibla_always: "Immer",
+  m3d_qibla_prayer: "Beim Gebetsruf",
+  m3d_qibla_minutes: "Wie lange nach dem Gebetsruf",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3655,6 +3659,10 @@ const en: Record<keyof typeof de, string> = {
   m3d_date_short: "Short",
   m3d_date_long: "Full",
   m3d_on: "On",
+  m3d_qibla_left: "{n} min left",
+  m3d_qibla_always: "Always",
+  m3d_qibla_prayer: "At the call to prayer",
+  m3d_qibla_minutes: "How long after the call",
 };
 
 export type I18nKey = Key;

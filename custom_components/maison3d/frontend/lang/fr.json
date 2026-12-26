@@ -3034,5 +3034,9 @@
  "m3d_date_both": "Les deux",
  "m3d_date_short": "Abrégée",
  "m3d_date_long": "Complète",
- "m3d_on": "Oui"
+ "m3d_on": "Oui",
+ "m3d_qibla_left": "encore {n} min",
+ "m3d_qibla_always": "Toujours",
+ "m3d_qibla_prayer": "À l'appel à la prière",
+ "m3d_qibla_minutes": "Durée après l'appel"
 }
