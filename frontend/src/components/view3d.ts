@@ -21,6 +21,8 @@ import {
 } from "../m3d-cameras.ts";
 import { weatherKind as m3dWeatherKind } from "../viewer/m3d-weather-kind.ts";
 import { acSpeed, acSwinging } from "../m3d-ac.ts";
+import { moonPassage, moonPhaseKey, moonState, type MoonPassage, type MoonState } from "../m3d-moon.ts";
+import { homeQibla } from "../m3d-qibla.ts";
 import {
   prayerTimes,
   untilText,
@@ -453,7 +455,7 @@ import {
   PIPE_IDLE,
   type PipePiece,
 } from "../pool-runs.ts";
-import type { PipeTube } from "../viewer/viewer3d.ts";
+import type { M3dSkyInput, PipeTube } from "../viewer/viewer3d.ts";
 import type { PoolPiece } from "../viewer/pool-water.ts";
 import { lowSyncDelay, MOVE_SYNC_MS } from "../viewer/pace.ts";
 import {
@@ -3193,16 +3195,20 @@ export class Fp3dView3d extends LitElement {
     );
     // the compass ring's letters: the first letter of each direction in the user's language
     const letter = (k: I18nKey) => translate(hass, k).charAt(0).toUpperCase();
+    const m3dLetters: [string, string, string, string] = [
+      letter("compass_n"),
+      letter("compass_e"),
+      letter("compass_s"),
+      letter("compass_w"),
+    ];
+    // Maison 3D: with the rose beside the house the ring keeps its ticks but leaves the letters to the rose
+    const m3dRose = this.sunFx !== false && this.building?.settings.m3d_rose !== false;
     v.setSunPath(
       this.sunFx === false ? null : this.sunPathToday(hass),
-      [
-        letter("compass_n"),
-        letter("compass_e"),
-        letter("compass_s"),
-        letter("compass_w"),
-      ],
+      m3dRose ? ["", "", "", ""] : m3dLetters,
       hourCycle(hass),
     );
+    v.m3dSetSky(this.m3dSky(hass, m3dRose, m3dLetters));
     // the style follows the sun, the clock and the helper entity (setStyle ignores a style it already shows)
     v.setStyle(this.effectiveStyle());
     // the weather outside: clouds darken the sky, rain, snow and fog fall over the plot
@@ -12074,6 +12080,45 @@ export class Fp3dView3d extends LitElement {
 
   /** The sky colour behind the house right now (night: deep blue-black, day: lighter and bluer, clouds in between). */
   /** The sun's way today at the home's place (worked out once a day), null without latitude and longitude. */
+  /** Maison 3D: the moon's way while it is up, worked out every ten minutes. */
+  private m3dMoonKey = "";
+  private m3dMoonCache: MoonPassage | null = null;
+  private m3dMoonNow: { minute: number; st: MoonState } | null = null;
+
+  private m3dSky(hass: HomeAssistant, rose: boolean, letters: [string, string, string, string]): M3dSkyInput | null {
+    const b = this.building;
+    if (!b || this.sunFx === false) return null;
+    const lat = hass.config?.latitude;
+    const lon = hass.config?.longitude;
+    const qibla = b.settings.m3d_qibla === true ? homeQibla(hass) : null;
+    let moon: M3dSkyInput["moon"] = null;
+    if (b.settings.m3d_moon !== false && typeof lat === "number" && typeof lon === "number") {
+      const now = Date.now();
+      const key = `${Math.floor(now / 600000)},${lat},${lon}`;
+      if (this.m3dMoonKey !== key) {
+        this.m3dMoonKey = key;
+        this.m3dMoonCache = moonPassage(now, lat, lon);
+      }
+      const way = this.m3dMoonCache;
+      if (way) {
+        const minute = Math.floor(now / 60000);
+        if (this.m3dMoonNow?.minute !== minute) this.m3dMoonNow = { minute, st: moonState(now, lat, lon) };
+        const st = this.m3dMoonNow.st;
+        const time = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", ...hourCycle(hass) });
+        moon = {
+          points: way.points,
+          now: st,
+          rise: way.rise ? { ...way.rise, text: time(way.rise.t) } : null,
+          set: way.set ? { ...way.set, text: time(way.set.t) } : null,
+          name: `${translate(hass, moonPhaseKey(st.phase) as I18nKey)} · ${Math.round(st.fraction * 100)} %`,
+          south: lat < 0,
+        };
+      }
+    }
+    if (!rose && !moon) return null;
+    return { rose, letters, qibla, moon };
+  }
+
   private sunPathToday(hass: HomeAssistant): SunPath | null {
     const lat = hass.config?.latitude;
     const lon = hass.config?.longitude;

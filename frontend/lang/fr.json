@@ -2996,5 +2996,15 @@
  "ac_swing_entity": "Oscillation verticale (optionnel)",
  "ac_speed_entity": "Vitesse de ventilation (optionnel)",
  "ac_extra_hint": "Laisse vide si l'entité climate donne déjà l'oscillation et la vitesse (swing_mode, fan_mode). Avec l'oscillation, le flux d'air monte et descend ; la vitesse règle sa portée.",
- "m3d_qibla": "Afficher la direction de la Kaaba (qibla) sur la rose des vents des cartes 2D"
+ "m3d_qibla": "Afficher la direction de la Kaaba (qibla) sur la rose des vents des cartes 2D",
+ "m3d_rose": "Rose des vents à côté de la maison (vue 3D)",
+ "m3d_moon": "Course et phase de la lune dans le ciel (vue 3D)",
+ "m3d_moon_new": "Nouvelle lune",
+ "m3d_moon_waxing_crescent": "Premier croissant",
+ "m3d_moon_first_quarter": "Premier quartier",
+ "m3d_moon_waxing_gibbous": "Gibbeuse croissante",
+ "m3d_moon_full": "Pleine lune",
+ "m3d_moon_waning_gibbous": "Gibbeuse décroissante",
+ "m3d_moon_last_quarter": "Dernier quartier",
+ "m3d_moon_waning_crescent": "Dernier croissant"
 }

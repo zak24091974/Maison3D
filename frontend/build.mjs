@@ -211,7 +211,8 @@ function copyFonts() {
 // locate 170 KB on 2026-11-25: it carries the wall maths of the plan, which grew by the rule for walls in line (#1326) – it had stood at 160.0
 // editor 1200 KB on 2026-12-15 (Maison 3D): walls first – rooms laid inside walls drawn one by one
 // main 970 KB on 2026-12-20 (Maison 3D): camera live window, room remote, stage bits
-const BUDGET = { "maison3d.js": 970 * 1024, "maison3d-fun.js": 40 * 1024, "maison3d-voice.js": 60 * 1024, "maison3d-locate.js": 170 * 1024, "maison3d-osm.js": 20 * 1024, "maison3d-parchment.js": 160 * 1024, "maison3d-timetravel.js": 120 * 1024, "maison3d-3d.js": 1100 * 1024, "maison3d-editor.js": 1200 * 1024, "maison3d-card-editor.js": 340 * 1024 };
+// main 980 KB on 2026-12-26 (Maison 3D): moon, rose, qibla, air conditioner extras
+const BUDGET = { "maison3d.js": 980 * 1024, "maison3d-fun.js": 40 * 1024, "maison3d-voice.js": 60 * 1024, "maison3d-locate.js": 170 * 1024, "maison3d-osm.js": 20 * 1024, "maison3d-parchment.js": 160 * 1024, "maison3d-timetravel.js": 120 * 1024, "maison3d-3d.js": 1100 * 1024, "maison3d-editor.js": 1200 * 1024, "maison3d-card-editor.js": 340 * 1024 };
 
 copyFonts();
 if (watch) {

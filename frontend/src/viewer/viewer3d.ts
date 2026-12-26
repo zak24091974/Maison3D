@@ -8,6 +8,8 @@
 import { layFloor } from "./m3d-floor-tiles.ts";
 import { MaisonWeather, type HouseBox, type WeatherState } from "./m3d-weather.ts";
 import { airMode, MaisonAirflow, type AirSpec } from "./m3d-airflow.ts";
+import { MaisonSky } from "./m3d-sky.ts";
+import type { MoonPoint, MoonState } from "../m3d-moon.ts";
 import { acOpen, modelData, onModelReady, openParts, runningItems, type ModelData } from "./models3d.ts";
 import { hobZones } from "../model.ts";
 import { setMaisonColours } from "./maison.ts";
@@ -852,6 +854,8 @@ export class FloorplanViewer {
   /** Maison 3D: our weather outside (rain, snow, clouds, fog), and its frame timer. */
   private m3dWx: MaisonWeather | null = null;
   private m3dAir = new MaisonAirflow();
+  private m3dSky = new MaisonSky();
+  private m3dSkyIn: M3dSkyInput | null = null;
   private m3dWxTimer: ReturnType<typeof setTimeout> | undefined;
   private fireworkTimer: ReturnType<typeof setTimeout> | undefined;
   private fireworkAt = 0;
@@ -2185,7 +2189,8 @@ export class FloorplanViewer {
     const cloud = w?.cloud ?? 0;
     const night = !sun || sun.elevation < -3;
     // by night the real sky draws the moon in its phase: no second, flat moon in 3D
-    if (!sun || !w || w.disc === false || cloud > 0.85 || (!night && sun.elevation < 1) || this.realSkyOn()) {
+    // Maison 3D: our own moon stands where the moon really is, in its phase – no flat one opposite the sun then
+    if (!sun || !w || w.disc === false || cloud > 0.85 || (!night && sun.elevation < 1) || this.realSkyOn() || (night && !!this.m3dSkyIn?.moon)) {
       this.skyDisc.visible = false;
       return;
     }
@@ -2254,6 +2259,7 @@ export class FloorplanViewer {
    * to the whole-house view and rests on the tablet level; the arc shows by day on every level.
    */
   private buildSunFx(): void {
+    this.m3dBuildSky();
     this.usePalette();
     const b = this.building;
     const sun = this.sun;
@@ -2771,6 +2777,7 @@ export class FloorplanViewer {
     this.m3dWx?.dispose();
     this.m3dWx = null;
     this.m3dAir.dispose();
+    this.m3dSky.dispose();
     clearTimeout(this.m3dWxTimer);
     setPlanItems(this.planSource, null);
     this.sky.dispose();
@@ -6542,6 +6549,68 @@ export class FloorplanViewer {
   private m3dFigures: Group | null = null;
   private m3dFiguresKey = "";
 
+  /** Maison 3D: the compass rose beside the house and the moon's way across the sky (null: neither). */
+  m3dSetSky(input: M3dSkyInput | null): void {
+    this.m3dSkyIn = input;
+    this.m3dBuildSky();
+    this.placeSky();
+    this.invalidate();
+  }
+
+  private m3dBuildSky(): void {
+    const inp = this.m3dSkyIn;
+    const b = this.building;
+    if (!this.m3dSky.group.parent) this.scene.add(this.m3dSky.group);
+    const frame = inp && b ? this.arcFrame() : null;
+    if (!inp || !b || !frame) {
+      this.m3dSky.setRose(null);
+      this.m3dSky.setMoon(null);
+      return;
+    }
+    const north = (b.settings.north ?? 0) * DEG;
+    const light = this.theme !== "neon";
+    const round = (v: number) => Math.round(v * 100) / 100;
+    if (inp.rose) {
+      // beside the house's corner at the bottom right of the plan, on the ground
+      let [x1, z1, x0, z0] = [-Infinity, -Infinity, Infinity, Infinity];
+      for (const f of b.floors)
+        for (const r of f.rooms)
+          if (!r.outdoor)
+            for (const [x, z] of r.points) {
+              x0 = Math.min(x0, x);
+              x1 = Math.max(x1, x);
+              z0 = Math.min(z0, z);
+              z1 = Math.max(z1, z);
+            }
+      const R = Math.min(3, Math.max(1.3, Math.hypot(x1 - x0, z1 - z0) * 0.14));
+      this.m3dSky.setRose({ at: [round(x1 + R * 1.35), round(frame.y + 0.05), round(z1 + R * 1.35)], r: round(R), north, letters: inp.letters, qibla: inp.qibla, light });
+    } else this.m3dSky.setRose(null);
+    const m = inp.moon;
+    if (m && m.now.elevation > -1 && m.points.length > 1) {
+      const rr = frame.r;
+      const at = (azimuth: number, elevation: number, lift = 0): [number, number, number] => {
+        const e = Math.max(0, elevation) * DEG;
+        const a = north + azimuth * DEG;
+        return [round(frame.x + Math.sin(a) * Math.cos(e) * rr), round(frame.y + Math.sin(e) * rr + lift), round(frame.z - Math.cos(a) * Math.cos(e) * rr)];
+      };
+      const size = frame.r * 0.03;
+      const labels: { text: string; at: [number, number, number] }[] = [];
+      if (m.rise) labels.push({ text: `☾↑ ${m.rise.text}`, at: at(m.rise.azimuth, m.rise.elevation, size * 2.2) });
+      if (m.set) labels.push({ text: `☾↓ ${m.set.text}`, at: at(m.set.azimuth, m.set.elevation, size * 2.2) });
+      labels.push({ text: m.name, at: at(m.now.azimuth, m.now.elevation, size * 5.6) });
+      this.m3dSky.setMoon({
+        points: m.points.map((p) => ({ at: at(p.azimuth, p.elevation), past: p.t <= m.now.t })),
+        moon: at(m.now.azimuth, m.now.elevation),
+        fraction: Math.round(m.now.fraction * 100) / 100,
+        phase: Math.round(m.now.phase * 100) / 100,
+        south: m.south,
+        labels,
+        size: round(size),
+        light,
+      });
+    } else this.m3dSky.setMoon(null);
+  }
+
   m3dSetFigures(list: { id: string; kind: "person" | "vehicle" | "animal"; x: number; y: number; z: number; rot: number }[]): void {
     const key = list.map((f) => `${f.id}:${f.kind}:${f.x.toFixed(2)}:${f.z.toFixed(2)}`).join("|");
     if (key === this.m3dFiguresKey) return;
@@ -7925,4 +7994,20 @@ function contactShadows(floor: Floor): Mesh | null {
   // after the floor's tile pattern (render order 2)
   mesh.renderOrder = 3;
   return mesh;
+}
+
+/** Maison 3D: what the rose and the moon are drawn from (worked out in the panel, which knows the place and the words). */
+export interface M3dSkyInput {
+  rose: boolean;
+  letters: [string, string, string, string];
+  qibla: number | null;
+  moon: {
+    points: MoonPoint[];
+    now: MoonState;
+    rise: (MoonPoint & { text: string }) | null;
+    set: (MoonPoint & { text: string }) | null;
+    /** The phase's name and lit part, e.g. "Waxing gibbous · 78 %". */
+    name: string;
+    south: boolean;
+  } | null;
 }

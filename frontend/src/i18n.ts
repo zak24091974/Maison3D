@@ -1795,6 +1795,14 @@ const de = {
   m3d_parch_far: "in der Ferne",
   m3d_parch_card_name: "Maison 3D – Pergamentkarte",
   m3d_parch_card_desc: "Das Haus mit Tinte auf altem Papier: Kerzen als Lichter, Schritte wo sich jemand bewegt, wer zu Hause ist",
+  m3d_moon_new: "Neumond",
+  m3d_moon_waxing_crescent: "Zunehmende Sichel",
+  m3d_moon_first_quarter: "Erstes Viertel",
+  m3d_moon_waxing_gibbous: "Zunehmender Mond",
+  m3d_moon_full: "Vollmond",
+  m3d_moon_waning_gibbous: "Abnehmender Mond",
+  m3d_moon_last_quarter: "Letztes Viertel",
+  m3d_moon_waning_crescent: "Abnehmende Sichel",
 };
 
 type Key = keyof typeof de | EditorKey;
@@ -3591,6 +3599,14 @@ const en: Record<keyof typeof de, string> = {
   m3d_parch_far: "far away",
   m3d_parch_card_name: "Maison 3D – parchment map",
   m3d_parch_card_desc: "The house in ink on old paper: candles for lights, footsteps where someone moves, who is home",
+  m3d_moon_new: "New moon",
+  m3d_moon_waxing_crescent: "Waxing crescent",
+  m3d_moon_first_quarter: "First quarter",
+  m3d_moon_waxing_gibbous: "Waxing gibbous",
+  m3d_moon_full: "Full moon",
+  m3d_moon_waning_gibbous: "Waning gibbous",
+  m3d_moon_last_quarter: "Last quarter",
+  m3d_moon_waning_crescent: "Waning crescent",
 };
 
 export type I18nKey = Key;
