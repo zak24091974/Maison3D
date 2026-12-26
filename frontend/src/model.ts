@@ -918,6 +918,8 @@ export interface BuildingSettings extends StylePlan {
   m3d_room_view?: "above" | "inside" | null;
   /** Maison 3D: the faces of who is at home in a corner of the 3D view (false = off). */
   m3d_people?: boolean | null;
+  /** Maison 3D: the compass roses of the 2D maps show the direction of the Kaaba (qibla) from the home. */
+  m3d_qibla?: boolean | null;
   /**
    * Maison 3D: the outer walls facing the camera – "glass" (see-through, the default), "house" (solid in the house
    * view, see-through once a floor or a room is chosen) or "solid" (never see-through).

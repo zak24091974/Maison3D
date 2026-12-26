@@ -5,6 +5,7 @@
 //   actions: [script.bonne_nuit, scene.cinema]
 //   seal: true            # break the wax seal first
 //   people: [person.zak]  # who is listed (optional)
+//   qibla: true           # an arrow towards the Kaaba on the compass rose (optional)
 // The drawing itself lives in its own bundle (parchment/), loaded with the first card.
 
 import { html, LitElement, nothing } from "lit";
@@ -22,6 +23,7 @@ interface ParchmentCardConfig {
   seal?: boolean;
   people?: string[];
   title?: string;
+  qibla?: boolean;
 }
 
 export class Maison3dParchmentCard extends LitElement {

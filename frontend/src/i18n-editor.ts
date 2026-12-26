@@ -1404,6 +1404,7 @@ export const deEditor = {
   ac_swing_entity: "Vertikale Schwenkung (optional)",
   ac_speed_entity: "Lüfterstufe (optional)",
   ac_extra_hint: "Leer lassen, wenn das Klimagerät Schwenkung und Lüfterstufe selbst meldet (swing_mode, fan_mode). Mit Schwenkung wandert der Luftstrom auf und ab; die Lüfterstufe bestimmt, wie weit er reicht.",
+  m3d_qibla: "Auf den 2D-Karten die Richtung der Kaaba (Qibla) an der Windrose zeigen",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2808,6 +2809,7 @@ const enEditor: Record<EditorKey, string> = {
   ac_swing_entity: "Vertical swing (optional)",
   ac_speed_entity: "Fan speed (optional)",
   ac_extra_hint: "Leave empty when the climate reports swing and fan speed itself (swing_mode, fan_mode). With swing the air stream sweeps up and down; the fan speed sets how far it reaches.",
+  m3d_qibla: "Show the direction of the Kaaba (qibla) on the 2D maps' compass rose",
 };
 
 addTexts(deEditor, enEditor);

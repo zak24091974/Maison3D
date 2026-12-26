@@ -25847,6 +25847,10 @@ export class Fp3dEditor extends LitElement {
           ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_people !== false} @change=${(e: Event) => this.setSettings({ m3d_people: (e.target as HTMLInputElement).checked })} />
           ${this.t("m3d_people")}</label
         >
+        <label class="m3d-check m3d-wide"
+          ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_qibla === true} @change=${(e: Event) => this.setSettings({ m3d_qibla: (e.target as HTMLInputElement).checked })} />
+          ${this.t("m3d_qibla")}</label
+        >
         <b class="m3d-wide">🚗 ${this.t("m3d_car_actions")}</b>
         <datalist id="m3d-car-ids">${Object.keys(this.hass?.states ?? {})
           .filter((id) => /^(cover|lock|light|switch|scene|script|button|input_boolean|alarm_control_panel)\./.test(id))

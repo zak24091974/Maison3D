@@ -3,6 +3,7 @@
 // placed. A tap switches a light, a plug, a blind or a lock; a long press (or any sensor) opens its details. Doors
 // and windows standing open show red. Plain SVG – light on any screen (a phone, a car's head unit).
 
+import { homeQibla } from "../m3d-qibla.ts";
 import { css, html, LitElement, nothing, svg } from "lit";
 import {
   entityName,
@@ -432,15 +433,43 @@ export class M3dMap extends LitElement {
       </g>`;
     });
     const info = this._info ? hass.states[this._info] : undefined;
+    // a compass rose beside the plan, north where the plan says it is, and maybe the way to the Kaaba
+    const north = this.building?.settings.north ?? 0;
+    const qibla = this.building?.settings.m3d_qibla === true ? homeQibla(hass) : null;
+    const R = Math.max(0.7, unit * 0.06);
+    const rx = x0 + w + R * 2;
+    const rz = z0 + h - R * 2.6;
+    const rose = svg`<g class="rose" transform=${`translate(${rx} ${rz}) scale(${R})`}>
+      <g transform=${`rotate(${north})`}>
+        <circle r="0.78"></circle>
+        <path d="M0,-1 L0.17,0 L0,1 L-0.17,0 Z" class="ns"></path>
+        <path d="M0,-1 L0.17,0 L-0.17,0 Z" class="n"></path>
+        <path d="M-1,0 L0,0.17 L1,0 L0,-0.17 Z" class="ew"></path>
+        <text y="-1.12" font-size="0.36" transform=${`rotate(${-north} 0 -1.24)`}>N</text>
+        ${
+          qibla === null
+            ? nothing
+            : svg`<g class="qibla" transform=${`rotate(${qibla})`}>
+                <title>Qibla ${Math.round(qibla)}°</title>
+                <line x1="0" y1="0" x2="0" y2="-1.3"></line>
+                <path d="M0,-1.52 L0.15,-1.27 L-0.15,-1.27 Z"></path>
+                <rect x="-0.13" y="-1.86" width="0.26" height="0.26" rx="0.02"></rect>
+                <line class="band" x1="-0.13" y1="-1.78" x2="0.13" y2="-1.78"></line>
+              </g>`
+        }
+      </g>
+      ${qibla === null ? nothing : svg`<text class="qlabel" y="2.25" font-size="0.32">Qibla ${Math.round(qibla)}°</text>`}
+    </g>`;
     return html`<div class="wrap">
       <div class="floors">
         ${this.floors().map((f) => html`<button class=${f.id === floor.id ? "on" : ""} @click=${() => (this._floor = f.id)}>${f.name}</button>`)}
       </div>
-      <svg viewBox="${x0} ${z0} ${w} ${h}" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox="${x0} ${z0} ${w + R * 4} ${h}" preserveAspectRatio="xMidYMid meet">
         <g class="rooms">${roomTiles}</g>
         <g>${openings}</g>
         <g>${labels}</g>
         <g style="--r:${r}">${buttons}</g>
+        ${rose}
       </svg>
       ${info ? html`<div class="info"><b>${entityName(hass, info.entity_id)}</b> · ${stateText(hass, info)}</div>` : nothing}
     </div>`;
@@ -457,6 +486,46 @@ export class M3dMap extends LitElement {
       --m3d-map-off: #8894a6;
       color: #e8edf3;
       font-family: system-ui, sans-serif;
+    }
+    .rose {
+      pointer-events: none;
+    }
+    .rose circle {
+      fill: none;
+      stroke: #6b7a90;
+      stroke-width: 0.04;
+    }
+    .rose .ns,
+    .rose .ew {
+      fill: #6b7a90;
+    }
+    .rose .n {
+      fill: #e8edf3;
+    }
+    .rose text {
+      fill: #e8edf3;
+      text-anchor: middle;
+      font-weight: 600;
+    }
+    .rose .qibla line {
+      stroke: #3ddc97;
+      stroke-width: 0.06;
+    }
+    .rose .qibla path {
+      fill: #3ddc97;
+    }
+    .rose .qibla rect {
+      fill: #111;
+      stroke: #3ddc97;
+      stroke-width: 0.03;
+    }
+    .rose .qibla line.band {
+      stroke: #d9b45a;
+      stroke-width: 0.045;
+    }
+    .rose .qlabel {
+      fill: #3ddc97;
+      font-weight: 600;
     }
     .wrap {
       position: relative;

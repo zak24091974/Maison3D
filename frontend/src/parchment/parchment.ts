@@ -4,6 +4,7 @@
 // a cartouche tells who is home and who is away, another the weather, and stamped labels run scripts and scenes.
 // Its own drawing for Maison 3D – an old estate map, not any book's or film's prop.
 
+import { homeQibla } from "../m3d-qibla.ts";
 import { css, html, LitElement, nothing, svg, type PropertyValues } from "lit";
 import {
   entityName,
@@ -38,6 +39,8 @@ export interface ParchmentConfig {
   people?: string[];
   /** The title in the cartouche (default: the plan's name or "Maison"). */
   title?: string;
+  /** An arrow on the compass rose towards the Kaaba (default: the plan's setting). */
+  qibla?: boolean;
 }
 
 /** A step of the footprints: where, which way, left or right foot, when. */
@@ -855,15 +858,33 @@ export class M3dParchment extends LitElement {
     </svg>`;
   }
 
-  /** A compass rose in a corner, north where the plan says it is. */
+  /** A compass rose in a corner, north where the plan says it is (degrees clockwise from up), maybe the qibla. */
   private compass(x: number, z: number) {
     const north = ((this.building?.settings as { north?: number } | undefined)
       ?.north ?? 0) as number;
-    return svg`<g class="rose" transform=${`translate(${x} ${z}) rotate(${-north})`}>
-      <circle r="0.75"></circle>
-      <path d="M0,-0.95 L0.16,0 L0,0.95 L-0.16,0 Z"></path>
-      <path d="M-0.95,0 L0,0.16 L0.95,0 L0,-0.16 Z" class="soft"></path>
-      <text y="-1.05" font-size="0.36">N</text>
+    const showQibla = this.config.qibla ?? this.building?.settings.m3d_qibla === true;
+    const qibla = showQibla ? homeQibla(this.hass) : null;
+    // with the qibla the rose is a little smaller and may reach past the plan's frame onto the margin of the sheet
+    const at = qibla === null ? [x, z, 1] : [x - 0.1, z - 0.35, 0.9];
+    return svg`<g class="rose" transform=${`translate(${at[0]} ${at[1]}) scale(${at[2]})`}>
+      <g transform=${`rotate(${north})`}>
+        <circle r="0.75"></circle>
+        <path d="M0,-0.95 L0.16,0 L0,0.95 L-0.16,0 Z"></path>
+        <path d="M-0.95,0 L0,0.16 L0.95,0 L0,-0.16 Z" class="soft"></path>
+        <text y="-1.05" font-size="0.36" transform=${`rotate(${-north} 0 -1.17)`}>N</text>
+        ${
+          qibla === null
+            ? nothing
+            : svg`<g class="qibla" transform=${`rotate(${qibla})`}>
+                <title>Qibla ${Math.round(qibla)}°</title>
+                <line x1="0" y1="0" x2="0" y2="-1.3"></line>
+                <path d="M0,-1.5 L0.13,-1.27 L-0.13,-1.27 Z"></path>
+                <rect x="-0.12" y="-1.8" width="0.24" height="0.24"></rect>
+                <line class="band" x1="-0.12" y1="-1.73" x2="0.12" y2="-1.73"></line>
+              </g>`
+        }
+      </g>
+      ${qibla === null ? nothing : svg`<text class="qlabel" y="1.62" font-size="0.3">Qibla ${Math.round(qibla)}°</text>`}
     </g>`;
   }
 
@@ -1009,6 +1030,7 @@ export class M3dParchment extends LitElement {
       inset: 4% 3% 9% 3%;
       width: 94%;
       height: 87%;
+      overflow: visible;
     }
     /* folded in three: the flaps turn about the creases at a third and two thirds */
     .stage {
@@ -1341,6 +1363,24 @@ export class M3dParchment extends LitElement {
     .rose text {
       text-anchor: middle;
       fill: var(--ink);
+    }
+    .rose .qibla line {
+      stroke: var(--red);
+      stroke-width: 0.05;
+      stroke-dasharray: 0.12 0.07;
+    }
+    .rose .qibla path,
+    .rose .qibla rect {
+      fill: var(--red);
+    }
+    .rose .qibla line.band {
+      stroke: #c9a24a;
+      stroke-width: 0.035;
+      stroke-dasharray: none;
+    }
+    .rose .qlabel {
+      fill: var(--red);
+      font-style: italic;
     }
     .cartouche {
       position: absolute;
