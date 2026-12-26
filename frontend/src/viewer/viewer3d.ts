@@ -6582,8 +6582,11 @@ export class FloorplanViewer {
               z0 = Math.min(z0, z);
               z1 = Math.max(z1, z);
             }
-      const R = Math.min(3, Math.max(1.3, Math.hypot(x1 - x0, z1 - z0) * 0.14));
-      this.m3dSky.setRose({ at: [round(x1 + R * 1.35), round(frame.y + 0.05), round(z1 + R * 1.35)], r: round(R), north, letters: inp.letters, qibla: inp.qibla, light });
+      // its size and place from ⚙ Maison (placed on the plan), else a small one at the house's corner
+      const R = Math.min(4, Math.max(0.3, b.settings.m3d_rose_size ?? 0.8));
+      const own = b.settings.m3d_rose_at;
+      const [rx, rz] = own ?? [x1 + R * 1.5, z1 + R * 1.5];
+      this.m3dSky.setRose({ at: [round(rx), round(frame.y + 0.05), round(rz)], r: round(R), north, letters: inp.letters, qibla: inp.qibla, light });
     } else this.m3dSky.setRose(null);
     const m = inp.moon;
     if (m && m.now.elevation > -1 && m.points.length > 1) {
@@ -6609,6 +6612,17 @@ export class FloorplanViewer {
         light,
       });
     } else this.m3dSky.setMoon(null);
+    // the arrows towards the Kaaba on the floors of the rooms shown
+    const rooms = inp.qibla !== null ? (inp.rooms ?? []) : [];
+    this.m3dSky.setRoomArrows(
+      rooms.flatMap((r) => {
+        const fv = this.floorMap.get(r.floorId);
+        return fv ? [{ group: fv.group, at: [r.x, 0.035, r.z] as [number, number, number], size: r.size }] : [];
+      }),
+      inp.qibla ?? 0,
+      north,
+      light,
+    );
   }
 
   m3dSetFigures(list: { id: string; kind: "person" | "vehicle" | "animal"; x: number; y: number; z: number; rot: number }[]): void {
@@ -8010,4 +8024,6 @@ export interface M3dSkyInput {
     name: string;
     south: boolean;
   } | null;
+  /** Arrows towards the Kaaba on the floors of these rooms (their middle, plan metres; size of the arrow). */
+  rooms?: { floorId: string; x: number; z: number; size: number }[];
 }

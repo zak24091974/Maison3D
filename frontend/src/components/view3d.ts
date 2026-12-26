@@ -23,6 +23,8 @@ import { weatherKind as m3dWeatherKind } from "../viewer/m3d-weather-kind.ts";
 import { acSpeed, acSwinging } from "../m3d-ac.ts";
 import { moonPassage, moonPhaseKey, moonState, type MoonPassage, type MoonState } from "../m3d-moon.ts";
 import { homeQibla } from "../m3d-qibla.ts";
+import { FEASTS, feastCountdowns, formatHijri, type FeastCountdown, type FeastKey } from "../m3d-hijri.ts";
+import { labelPoint as m3dLabelPoint } from "../model.ts";
 import {
   prayerTimes,
   untilText,
@@ -706,6 +708,10 @@ export class Fp3dView3d extends LitElement {
     clock: { attribute: false },
     prayers: { attribute: false },
     prayerEntities: { attribute: false },
+    m3dQibla: { attribute: false },
+    m3dDate: { attribute: false },
+    m3dDateStyle: { attribute: false },
+    m3dFeasts: { attribute: false },
     m3dWeather: { attribute: false },
     m3dWeatherEntity: { attribute: false },
     m3dCameras: { attribute: false },
@@ -896,6 +902,13 @@ export class Fp3dView3d extends LitElement {
   /** Maison 3D: the prayer times with the clock – the next one, all five, or none – and their sensors (null = found by name). */
   declare prayers: PrayerMode | null;
   declare prayerEntities: string[] | null;
+  /** Maison 3D: the way to the Kaaba on the rose and in the rooms of the floor or room shown (null: the plan's setting). */
+  declare m3dQibla: boolean | null;
+  /** Maison 3D: the date with the clock – Gregorian (as before), Hijri, both or none – short or in full. */
+  declare m3dDate: "off" | "greg" | "hijri" | "both" | null;
+  declare m3dDateStyle: "short" | "long" | null;
+  /** Maison 3D: days until Ramadan and the chosen feasts, with the clock. */
+  declare m3dFeasts: string[] | null;
   /** Maison 3D: our weather outside (rain, snow, clouds, fog, lightning) from a weather entity (null = the first one). */
   declare m3dWeather: boolean | null;
   declare m3dWeatherEntity: string | null;
@@ -1351,6 +1364,10 @@ export class Fp3dView3d extends LitElement {
     this.clock = null;
     this.prayers = null;
     this.prayerEntities = null;
+    this.m3dQibla = null;
+    this.m3dDate = null;
+    this.m3dDateStyle = null;
+    this.m3dFeasts = null;
     this.m3dWeather = null;
     this.m3dWeatherEntity = null;
     this.m3dCameras = null;
@@ -1788,6 +1805,9 @@ export class Fp3dView3d extends LitElement {
 
   protected updated(changed: PropertyValues): void {
     if (changed.has("hass") && this.live?.el) this.live.el.hass = this.hass;
+    // Maison 3D: the rooms' qibla arrows follow the floor or room shown
+    if ((changed.has("floorId") || changed.has("roomId") || changed.has("m3dQibla")) && this.viewer && this.hass && this.m3dSkyArgs)
+      this.viewer.m3dSetSky(this.m3dSky(this.hass, ...this.m3dSkyArgs));
     if (
       changed.has("hass") ||
       changed.has("m3dWeather") ||
@@ -3208,6 +3228,7 @@ export class Fp3dView3d extends LitElement {
       m3dRose ? ["", "", "", ""] : m3dLetters,
       hourCycle(hass),
     );
+    this.m3dSkyArgs = [m3dRose, m3dLetters];
     v.m3dSetSky(this.m3dSky(hass, m3dRose, m3dLetters));
     // the style follows the sun, the clock and the helper entity (setStyle ignores a style it already shows)
     v.setStyle(this.effectiveStyle());
@@ -7654,8 +7675,13 @@ export class Fp3dView3d extends LitElement {
 
   /** Date and time in a corner (D631), kept current every half minute while shown. */
   private renderClock() {
+    const dateMode = this.m3dDate ?? "greg";
     const prayersOn =
-      (!!this.prayers && this.prayers !== "off") || !!this.m3dWeather;
+      (!!this.prayers && this.prayers !== "off") ||
+      !!this.m3dWeather ||
+      dateMode === "hijri" ||
+      dateMode === "both" ||
+      !!this.m3dFeasts?.length;
     // Maison 3D: the prayer times show in the clock's corner – top right when the clock itself is off
     const pos =
       this.clock && this.clock !== "off"
@@ -7686,7 +7712,9 @@ export class Fp3dView3d extends LitElement {
       }
     };
     return html`<div class="m3d-clock m3d-clock-${pos}" aria-hidden="true">
-      ${clockOn ? html`<b>${fmt({ hour: "2-digit", minute: "2-digit", ...hourCycle(this.hass) })}</b><span>${fmt({ weekday: "short", day: "numeric", month: "short" })}</span>` : nothing}
+      ${clockOn ? html`<b>${fmt({ hour: "2-digit", minute: "2-digit", ...hourCycle(this.hass) })}</b>` : nothing}
+      ${this.renderM3dDate(now, lang, tz, clockOn, fmt)}
+      ${this.m3dFeasts?.length ? this.renderM3dFeasts(now, tz) : nothing}
       ${this.m3dWeather ? this.renderM3dWeatherLine() : nothing}
       ${this.prayers && this.prayers !== "off" ? this.renderPrayers(now.getTime(), lang, tz) : nothing}
     </div>`;
@@ -8325,6 +8353,40 @@ export class Fp3dView3d extends LitElement {
       }
     `;
   }
+
+  /** Maison 3D: the date – Gregorian, Hijri or both, short or in full. */
+  private renderM3dDate(now: Date, lang: string, tz: string | undefined, clockOn: boolean, fmt: (o: Intl.DateTimeFormatOptions) => string) {
+    const mode = this.m3dDate ?? "greg";
+    const long = this.m3dDateStyle === "long";
+    if (mode === "off") return nothing;
+    const greg = (mode === "greg" && clockOn) || mode === "both";
+    const hijri = mode === "hijri" || mode === "both";
+    return html`${greg ? html`<span>${fmt(long ? { weekday: "long", day: "numeric", month: "long", year: "numeric" } : { weekday: "short", day: "numeric", month: "short" })}</span>` : nothing}
+    ${hijri ? html`<span class="m3d-hijri">☪ ${formatHijri(now, lang, long ? "long" : "short", tz)}</span>` : nothing}`;
+  }
+
+  /** Maison 3D: how many days until Ramadan and the chosen feasts (the day of Ramadan while it lasts). */
+  private renderM3dFeasts(now: Date, tz: string | undefined) {
+    const keys = (this.m3dFeasts ?? []).filter((k): k is FeastKey => k in FEASTS);
+    const dayKey = `${now.toDateString()}|${keys.join(",")}|${tz ?? ""}`;
+    if (this.m3dFeastKey !== dayKey) {
+      this.m3dFeastKey = dayKey;
+      this.m3dFeastList = feastCountdowns(keys, now, tz);
+    }
+    const t = (k: string, vars?: Record<string, string | number>) => translate(this.hass, k as I18nKey, vars);
+    return html`<div class="m3d-feasts">
+      ${this.m3dFeastList.map(
+        (c) =>
+          html`<span
+            >🌙 <b>${t(`m3d_feast_${c.key}`)}</b>
+            ${c.ramadanDay ? t("m3d_feast_day", { n: c.ramadanDay }) : c.days === 0 ? t("m3d_feast_today") : c.days === 1 ? t("m3d_feast_tomorrow") : t("m3d_feast_in", { n: c.days })}</span
+          >`,
+      )}
+    </div>`;
+  }
+
+  private m3dFeastKey = "";
+  private m3dFeastList: FeastCountdown[] = [];
 
   /** Maison 3D: the next prayer with how long until it (and its iqama), or the day's five with the next one marked. */
   private renderPrayers(now: number, lang: string, tz: string | undefined) {
@@ -12081,6 +12143,7 @@ export class Fp3dView3d extends LitElement {
   /** The sky colour behind the house right now (night: deep blue-black, day: lighter and bluer, clouds in between). */
   /** The sun's way today at the home's place (worked out once a day), null without latitude and longitude. */
   /** Maison 3D: the moon's way while it is up, worked out every ten minutes. */
+  private m3dSkyArgs: [boolean, [string, string, string, string]] | null = null;
   private m3dMoonKey = "";
   private m3dMoonCache: MoonPassage | null = null;
   private m3dMoonNow: { minute: number; st: MoonState } | null = null;
@@ -12090,7 +12153,7 @@ export class Fp3dView3d extends LitElement {
     if (!b || this.sunFx === false) return null;
     const lat = hass.config?.latitude;
     const lon = hass.config?.longitude;
-    const qibla = b.settings.m3d_qibla === true ? homeQibla(hass) : null;
+    const qibla = (this.m3dQibla ?? b.settings.m3d_qibla === true) ? homeQibla(hass) : null;
     let moon: M3dSkyInput["moon"] = null;
     if (b.settings.m3d_moon !== false && typeof lat === "number" && typeof lon === "number") {
       const now = Date.now();
@@ -12115,8 +12178,38 @@ export class Fp3dView3d extends LitElement {
         };
       }
     }
-    if (!rose && !moon) return null;
-    return { rose, letters, qibla, moon };
+    // the way to the Kaaba in each room of the floor shown, or in the room shown
+    const rooms: NonNullable<M3dSkyInput["rooms"]> = [];
+    if (qibla !== null && (this.floorId || this.roomId)) {
+      for (const f of b.floors) {
+        if (this.floorId && f.id !== this.floorId && !this.roomId) continue;
+        for (const r of f.rooms) {
+          if (r.outdoor || r.points.length < 3) continue;
+          if (this.roomId ? r.id !== this.roomId : f.id !== this.floorId) continue;
+          const xs = r.points.map((p) => p[0]);
+          const zs = r.points.map((p) => p[1]);
+          const span = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+          if (span < 0.9) continue;
+          // beside the room's name, not under it
+          const [lx, lz] = m3dLabelPoint(r);
+          const size = Math.min(1.5, span * 0.55);
+          const inside = (x: number, z: number) => {
+            let c = false;
+            for (let i = 0, j = r.points.length - 1; i < r.points.length; j = i++) {
+              const [ax, az] = r.points[i];
+              const [bx, bz] = r.points[j];
+              if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) c = !c;
+            }
+            return c;
+          };
+          const d = size * 0.75;
+          const spot = ([[0, d], [0, -d], [d, 0], [-d, 0]] as const).map(([dx, dz]) => [lx + dx, lz + dz] as const).find(([x, z]) => inside(x, z) && inside(x + size * 0.4, z) && inside(x - size * 0.4, z)) ?? [lx, lz];
+          rooms.push({ floorId: f.id, x: Math.round(spot[0] * 100) / 100, z: Math.round(spot[1] * 100) / 100, size: Math.round(size * 100) / 100 });
+        }
+      }
+    }
+    if (!rose && !moon && !rooms.length) return null;
+    return { rose, letters, qibla, moon, rooms };
   }
 
   private sunPathToday(hass: HomeAssistant): SunPath | null {
@@ -13400,6 +13493,22 @@ export class Fp3dView3d extends LitElement {
         background: rgba(255, 255, 255, 0.1);
         color: var(--m3d-text);
         cursor: pointer;
+      }
+      /* Maison 3D: Hijri date and feasts under the clock */
+      .m3d-clock .m3d-hijri {
+        display: block;
+      }
+      .m3d-feasts {
+        display: grid;
+        gap: 1px;
+        margin-top: 4px;
+      }
+      .m3d-clock .m3d-feasts span {
+        font-size: 13px;
+      }
+      .m3d-clock .m3d-feasts b {
+        font-size: 13px;
+        letter-spacing: 0;
       }
       /* Maison 3D: prayer times under the clock */
       .m3d-prayer-next {

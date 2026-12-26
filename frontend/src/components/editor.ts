@@ -1054,6 +1054,7 @@ export class Fp3dEditor extends LitElement {
     _wallFrame: { state: true },
     _wallPicTick: { state: true },
     _wallPick: { state: true },
+    _m3dRosePick: { state: true },
     _runMode: { state: true },
     _techMode: { state: true },
     _feedKind: { state: true },
@@ -1250,6 +1251,8 @@ export class Fp3dEditor extends LitElement {
   declare private _wallPicTick: number;
   /** The toolbar's wall view button is on: the next tap on a wall in the plan opens it. */
   declare private _wallPick: boolean;
+  /** Maison 3D: the next tap on the plan places the 3D view's compass rose. */
+  declare private _m3dRosePick: boolean;
   /** Pool Pro in the wall view: laying a pipe, or placing a ball valve or sight glass on one. */
   declare private _runMode:
     | "draw"
@@ -1541,6 +1544,7 @@ export class Fp3dEditor extends LitElement {
     this._wallFrame = null;
     this._wallPicTick = 0;
     this._wallPick = false;
+    this._m3dRosePick = false;
     this._runMode = null;
     this._runDraft = null;
     this._runSel = null;
@@ -2908,6 +2912,11 @@ export class Fp3dEditor extends LitElement {
     const target = e.target as Element;
     if (this._wallPick) {
       this.pickWall(world);
+      return;
+    }
+    if (this._m3dRosePick) {
+      this._m3dRosePick = false;
+      this.setSettings({ m3d_rose_at: [Math.round(world[0] * 100) / 100, Math.round(world[1] * 100) / 100] });
       return;
     }
     if (this._bgLevel && this.isAdmin && this.floor?.background) {
@@ -10901,6 +10910,7 @@ export class Fp3dEditor extends LitElement {
                 ${floor ? this.renderFreeWalls(floor) : nothing}
                 ${floor && walls ? this.renderOpenings(floor, walls.walls) : nothing}
                 ${floor ? this.renderMeter(floor) : nothing}
+                ${floor ? this.renderM3dRose(floor) : nothing}
                 ${floor && this._tool === "select" ? this.renderDevices(floor) : nothing}
                 ${this.room && this.isAdmin && this._tool === "select" && !this._openingId && !this._furnitureId && !this.isFixedItem("room", this.room.id) ? this.renderHandles(this.room) : nothing}
                 ${floor ? this.renderOutdoorHandles(floor) : nothing}
@@ -10912,7 +10922,7 @@ export class Fp3dEditor extends LitElement {
               </svg>
               ${this.renderContext()}
               <p class="m3d-hint ${this._fixedHint ? "m3d-hint-fixed" : ""}">
-                ${!floor ? this.t("hint_empty") : this._bgMap ? this.t(`bg_map_${this._bgMap.length + 1}` as I18nKey) : this._wallPick ? this.t("hint_wall_pick") : this._fixedHint ? this.t("fixed_drag_hint") : this._tool === "outdoor" && this._outdoorFree ? this.t("hint_outdoor_free") : this._tool === "pool" && this._jointPlace ? this.t("hint_joint_place") : this._tool === "pool" && this._pipeMode ? this.t(!this.poolArea ? "hint_pipe_pool" : this._pipeDraft ? "hint_pipe_next" : "hint_pipe_start") : this._tool === "pool" && released("pool") ? this.t("hint_pool_tech") : this.t(`hint_${this._tool}` as I18nKey)}
+                ${this._m3dRosePick ? this.t("m3d_rose_pick") : !floor ? this.t("hint_empty") : this._bgMap ? this.t(`bg_map_${this._bgMap.length + 1}` as I18nKey) : this._wallPick ? this.t("hint_wall_pick") : this._fixedHint ? this.t("fixed_drag_hint") : this._tool === "outdoor" && this._outdoorFree ? this.t("hint_outdoor_free") : this._tool === "pool" && this._jointPlace ? this.t("hint_joint_place") : this._tool === "pool" && this._pipeMode ? this.t(!this.poolArea ? "hint_pipe_pool" : this._pipeDraft ? "hint_pipe_next" : "hint_pipe_start") : this._tool === "pool" && released("pool") ? this.t("hint_pool_tech") : this.t(`hint_${this._tool}` as I18nKey)}
                 ${this._tool === "roomwall" && floor ? this.renderAllRoomsButton(floor) : nothing}
               </p>
             </div>
@@ -25719,6 +25729,23 @@ export class Fp3dEditor extends LitElement {
   }
 
   /** Maison 3D: state colours of doors, windows and blinds, and how solid the other floors stay. */
+  /** Maison 3D: the 3D view's compass rose where it was placed, on the ground floor. */
+  private renderM3dRose(floor: Floor) {
+    const st = this._doc.settings;
+    const at = st.m3d_rose_at;
+    if (st.m3d_rose === false || !at) return nothing;
+    const ground = [...this._doc.floors].sort((p, q) => Math.abs(p.elevation) - Math.abs(q.elevation))[0];
+    if (ground?.id !== floor.id) return nothing;
+    const r = st.m3d_rose_size ?? 0.8;
+    const n = st.north ?? 0;
+    return svg`<g class="m3d-rose-mark" transform=${`translate(${at[0]} ${at[1]}) rotate(${n})`} style="pointer-events:none">
+      <circle r=${r * 0.75} fill="none" stroke="#d9a75a" stroke-width=${r * 0.04}></circle>
+      <path d=${`M0,${-r} L${r * 0.12},0 L0,${r} L${-r * 0.12},0 Z`} fill="#d9a75a"></path>
+      <path d=${`M${-r},0 L0,${r * 0.12} L${r},0 L0,${-r * 0.12} Z`} fill="#d9a75a" opacity="0.6"></path>
+      <text y=${-r * 1.1} font-size=${r * 0.35} text-anchor="middle" fill="#ff7a5a" transform=${`rotate(${-n} 0 ${-r * 1.2})`}>N</text>
+    </g>`;
+  }
+
   private renderMaisonSettings() {
     const st = this._doc.settings;
     const admin = this.isAdmin;
@@ -25855,6 +25882,40 @@ export class Fp3dEditor extends LitElement {
           ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_rose !== false} @change=${(e: Event) => this.setSettings({ m3d_rose: (e.target as HTMLInputElement).checked })} />
           ${this.t("m3d_rose")}</label
         >
+        ${
+          st.m3d_rose !== false
+            ? html`<label class="m3d-field"
+                  >${this.t("m3d_rose_size")}<input
+                    type="number"
+                    min="0.3"
+                    max="4"
+                    step="0.1"
+                    ?disabled=${!admin}
+                    .value=${String(st.m3d_rose_size ?? 0.8)}
+                    @change=${(e: Event) => {
+                      const v = parseFloat((e.target as HTMLInputElement).value);
+                      this.setSettings({ m3d_rose_size: isFinite(v) ? Math.min(4, Math.max(0.3, v)) : null });
+                    }}
+                /></label>
+                <div class="m3d-wide">
+                  <button
+                    class="m3d-btn"
+                    ?disabled=${!admin}
+                    @click=${() => {
+                      this._m3dRosePick = true;
+                      this._settingsDialog = null;
+                    }}
+                  >
+                    📍 ${this.t("m3d_rose_place")}
+                  </button>
+                  ${st.m3d_rose_at
+                    ? html`<button class="m3d-btn" ?disabled=${!admin} @click=${() => this.setSettings({ m3d_rose_at: null })}>
+                        ↺ ${this.t("m3d_rose_reset")}
+                      </button>`
+                    : nothing}
+                </div>`
+            : nothing
+        }
         <label class="m3d-check m3d-wide"
           ><input type="checkbox" ?disabled=${!admin} .checked=${st.m3d_moon !== false} @change=${(e: Event) => this.setSettings({ m3d_moon: (e.target as HTMLInputElement).checked })} />
           ${this.t("m3d_moon")}</label

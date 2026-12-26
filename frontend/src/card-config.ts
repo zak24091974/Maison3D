@@ -102,6 +102,13 @@ export interface CardConfig {
   clock?: ClockPos;
   /** Maison 3D: prayer times in the clock's corner – the next one or all five (default off). */
   prayers?: "off" | "next" | "all";
+  /** Maison 3D: the way to the Kaaba on the rose and in the rooms shown. */
+  qibla?: boolean;
+  /** Maison 3D: the date with the clock (Gregorian, Hijri, both, none), short or in full. */
+  date?: "off" | "greg" | "hijri" | "both";
+  date_style?: "short" | "long";
+  /** Maison 3D: days until these feasts (ramadan, eid_fitr, eid_adha, arafat, new_year, achoura, mawlid, isra, mid_shaban, laylat_qadr). */
+  feasts?: string[];
   /** Maison 3D: the sensors with the prayer times (default: found by their names, e.g. Mawaqit's). */
   prayer_entities?: string[];
   /** Maison 3D: our weather outside – rain, snow, clouds, fog, lightning around the house (default off); weather_entity picks the entity. */

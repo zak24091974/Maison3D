@@ -201,6 +201,54 @@ export function drawRose(ctx: CanvasRenderingContext2D, size: number, spec: Pick
   void soft;
 }
 
+/** A qibla arrow lying on a room's floor: pointing up the picture, the little Kaaba at its tip, the bearing by it. */
+export function drawQiblaArrow(ctx: CanvasRenderingContext2D, size: number, qibla: number, light: boolean): void {
+  const c = size / 2;
+  const green = light ? "rgba(16,120,70,0.92)" : "rgba(70,230,150,0.95)";
+  ctx.save();
+  ctx.translate(c, c);
+  // a soft round mat under it
+  const g = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 0.48);
+  g.addColorStop(0, light ? "rgba(255,255,255,0.45)" : "rgba(10,30,20,0.5)");
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.48, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = green;
+  ctx.lineWidth = size * 0.02;
+  ctx.beginPath();
+  ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2);
+  ctx.stroke();
+  // the shaft and the head
+  ctx.fillStyle = green;
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.05, size * 0.3);
+  ctx.lineTo(size * 0.05, size * 0.3);
+  ctx.lineTo(size * 0.05, -size * 0.1);
+  ctx.lineTo(size * 0.14, -size * 0.1);
+  ctx.lineTo(0, -size * 0.29);
+  ctx.lineTo(-size * 0.14, -size * 0.1);
+  ctx.lineTo(-size * 0.05, -size * 0.1);
+  ctx.closePath();
+  ctx.fill();
+  // the Kaaba beyond the head
+  const k = size * 0.1;
+  ctx.fillStyle = "#151515";
+  ctx.fillRect(-k / 2, -size * 0.4 - k / 2, k, k);
+  ctx.strokeStyle = green;
+  ctx.lineWidth = size * 0.006;
+  ctx.strokeRect(-k / 2, -size * 0.4 - k / 2, k, k);
+  ctx.fillStyle = "#d9b45a";
+  ctx.fillRect(-k / 2, -size * 0.4 - k / 2 + k * 0.22, k, k * 0.15);
+  ctx.font = `700 ${Math.round(size * 0.065)}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = green;
+  ctx.fillText(`${Math.round(qibla)}°`, 0, size * 0.4);
+  ctx.restore();
+}
+
 /** The moon in its phase: the lit part bright, the rest faint (earthshine), a few darker seas, a halo. */
 export function drawMoon(ctx: CanvasRenderingContext2D, size: number, fraction: number, phase: number, south: boolean, light: boolean): void {
   const c = size / 2;
@@ -355,6 +403,39 @@ export class MaisonSky {
     }
   }
 
+  private arrows: Mesh[] = [];
+  private arrowSig = "";
+
+  /** Arrows on the floors of rooms, pointing to the Kaaba (`qibla` degrees clockwise from north). */
+  setRoomArrows(list: { group: Group; at: V3; size: number }[], qibla: number, north: number, light: boolean): void {
+    const sig = `${list.map((l) => `${l.group.uuid}:${l.at.join(",")}:${l.size.toFixed(2)}`).join(";")}|${qibla.toFixed(1)}|${north.toFixed(3)}|${light}`;
+    if (sig === this.arrowSig && this.arrows.every((m) => m.parent)) return;
+    this.arrowSig = sig;
+    for (const m of this.arrows) {
+      m.removeFromParent();
+      m.geometry.dispose();
+    }
+    this.arrows = [];
+    this.arrowMat?.map?.dispose();
+    this.arrowMat?.dispose();
+    this.arrowMat = null;
+    if (!list.length) return;
+    const [cv, ctx] = canvas(512, 512);
+    drawQiblaArrow(ctx, 512, qibla, light);
+    this.arrowMat = new MeshBasicMaterial({ map: texture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    for (const l of list) {
+      const m = new Mesh(new PlaneGeometry(l.size, l.size), this.arrowMat);
+      m.rotation.order = "YXZ";
+      m.rotation.set(-Math.PI / 2, -(north + (qibla * Math.PI) / 180), 0);
+      m.position.set(...l.at);
+      m.renderOrder = 5;
+      l.group.add(m);
+      this.arrows.push(m);
+    }
+  }
+
+  private arrowMat: MeshBasicMaterial | null = null;
+
   private sprite(tex: CanvasTexture, w: number, h: number, front: boolean): Sprite {
     const s = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: !front }));
     s.scale.set(w, h, 1);
@@ -363,6 +444,7 @@ export class MaisonSky {
   }
 
   dispose(): void {
+    this.setRoomArrows([], 0, 0, false);
     clear(this.rose);
     clear(this.moon);
     this.glow.dispose();

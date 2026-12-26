@@ -1,5 +1,6 @@
 // Sidebar page: 3D view and editor.
 
+import { FEAST_KEYS } from "./m3d-hijri.ts";
 import "./components/m3d-timebar.ts";
 import "./components/m3d-room-remote.ts";
 import { formatImperial, lengthUnit, parseLength } from "./units.ts";
@@ -156,6 +157,10 @@ export class Floorplan3dPanel extends LitElement {
     _zoomScope: { state: true },
     _clock: { state: true },
     _prayers: { state: true },
+    _m3dQibla: { state: true },
+    _m3dDate: { state: true },
+    _m3dDateStyle: { state: true },
+    _m3dFeasts: { state: true },
     _m3dWeather: { state: true },
     _m3dCameras: { state: true },
     _m3dTT: { state: true },
@@ -260,6 +265,11 @@ export class Floorplan3dPanel extends LitElement {
   declare private _clock: ClockPos;
   /** Maison 3D: prayer times with the clock. */
   declare private _prayers: "off" | "next" | "all";
+  /** Maison 3D: qibla on the rose and in the rooms, the date (Gregorian / Hijri), the feasts counted down. */
+  declare private _m3dQibla: boolean | null;
+  declare private _m3dDate: "off" | "greg" | "hijri" | "both";
+  declare private _m3dDateStyle: "short" | "long";
+  declare private _m3dFeasts: string[];
   /** Maison 3D: our weather outside and camera button. */
   declare private _m3dWeather: boolean;
   declare private _m3dCameras: boolean;
@@ -411,6 +421,12 @@ export class Floorplan3dPanel extends LitElement {
         : "off";
     const prayers = prefs.get("prayers");
     this._prayers = prayers === "next" || prayers === "all" ? prayers : "off";
+    const qibla = prefs.get("m3d_qibla");
+    this._m3dQibla = qibla === "on" ? true : qibla === "off" ? false : null;
+    const date = prefs.get("m3d_date");
+    this._m3dDate = date === "off" || date === "hijri" || date === "both" ? date : "greg";
+    this._m3dDateStyle = prefs.get("m3d_date_style") === "long" ? "long" : "short";
+    this._m3dFeasts = (prefs.get("m3d_feasts") ?? "").split(",").filter(Boolean);
     this._m3dWeather = prefs.get("m3d_weather") === "on";
     this._m3dCameras = prefs.get("m3d_cameras") === "on";
     this._m3dTT = false;
@@ -1597,6 +1613,66 @@ export class Floorplan3dPanel extends LitElement {
                                 </button>`,
                             )}
                           </div>
+                          <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_qibla_menu")} title=${this.t("m3d_qibla_menu")}>
+                            <span class="m3d-seg-label" aria-hidden="true">🧭</span>
+                            ${([false, true] as const).map(
+                              (q) =>
+                                html`<button
+                                  aria-pressed=${(this._m3dQibla ?? this.data?.building?.settings.m3d_qibla === true) === q}
+                                  @click=${() => {
+                                    this._m3dQibla = q;
+                                    prefs.set("m3d_qibla", q ? "on" : "off");
+                                  }}
+                                >
+                                  ${q ? `${this.t("m3d_qibla_menu")} · ${this.t("m3d_on")}` : this.t("m3d_prayers_off")}
+                                </button>`,
+                            )}
+                          </div>
+                          <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_date_menu")} title=${this.t("m3d_date_menu")}>
+                            <span class="m3d-seg-label" aria-hidden="true">📅</span>
+                            ${(["off", "greg", "hijri", "both"] as const).map(
+                              (d) =>
+                                html`<button
+                                  aria-pressed=${this._m3dDate === d}
+                                  @click=${() => {
+                                    this._m3dDate = d;
+                                    prefs.set("m3d_date", d);
+                                  }}
+                                >
+                                  ${this.t(`m3d_date_${d}`)}
+                                </button>`,
+                            )}
+                          </div>
+                          <div class="m3d-seg m3d-quality" role="group" aria-label=${this.t("m3d_date_menu")}>
+                            <span class="m3d-seg-label" aria-hidden="true">📅</span>
+                            ${(["short", "long"] as const).map(
+                              (d) =>
+                                html`<button
+                                  aria-pressed=${this._m3dDateStyle === d}
+                                  @click=${() => {
+                                    this._m3dDateStyle = d;
+                                    prefs.set("m3d_date_style", d);
+                                  }}
+                                >
+                                  ${this.t(`m3d_date_${d}`)}
+                                </button>`,
+                            )}
+                          </div>
+                          <div class="m3d-seg m3d-quality m3d-feast-seg" role="group" aria-label=${this.t("m3d_feasts")} title=${this.t("m3d_feasts")}>
+                            <span class="m3d-seg-label" aria-hidden="true">🌙</span>
+                            ${FEAST_KEYS.map(
+                              (k) =>
+                                html`<button
+                                  aria-pressed=${this._m3dFeasts.includes(k)}
+                                  @click=${() => {
+                                    this._m3dFeasts = this._m3dFeasts.includes(k) ? this._m3dFeasts.filter((x) => x !== k) : [...this._m3dFeasts, k];
+                                    prefs.set("m3d_feasts", this._m3dFeasts.join(","));
+                                  }}
+                                >
+                                  ${this.t(`m3d_feast_${k}`)}
+                                </button>`,
+                            )}
+                          </div>
                           <div
                             class="m3d-seg m3d-quality"
                             role="group"
@@ -2294,6 +2370,10 @@ export class Floorplan3dPanel extends LitElement {
           .zoomScope=${this._zoomScope}
           .clock=${this._clock}
           .prayers=${this._prayers}
+          .m3dQibla=${this._m3dQibla}
+          .m3dDate=${this._m3dDate}
+          .m3dDateStyle=${this._m3dDateStyle}
+          .m3dFeasts=${this._m3dFeasts}
           .m3dWeather=${this._m3dWeather}
           .m3dCameras=${this._m3dCameras}
           .m3dDirector=${this._m3dDirector}

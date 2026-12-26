@@ -920,6 +920,9 @@ export interface BuildingSettings extends StylePlan {
   m3d_people?: boolean | null;
   /** Maison 3D: the compass roses of the 2D maps show the direction of the Kaaba (qibla) from the home. */
   m3d_qibla?: boolean | null;
+  /** Maison 3D: where the 3D view's compass rose lies (plan metres, on the ground floor) and its radius (m). */
+  m3d_rose_at?: [number, number] | null;
+  m3d_rose_size?: number | null;
   /** Maison 3D: a compass rose on the ground beside the house in the 3D view (default on). */
   m3d_rose?: boolean | null;
   /** Maison 3D: the moon's way across the sky in the 3D view, with the moon in its phase (default on). */

@@ -1407,6 +1407,10 @@ export const deEditor = {
   m3d_qibla: "Auf den 2D-Karten die Richtung der Kaaba (Qibla) an der Windrose zeigen",
   m3d_rose: "Windrose neben dem Haus (3D-Ansicht)",
   m3d_moon: "Mondbahn und Mondphase am Himmel (3D-Ansicht)",
+  m3d_rose_pick: "Tippe auf den Plan (Erdgeschoss), wo die Windrose liegen soll",
+  m3d_rose_size: "Größe der Windrose (Radius, m)",
+  m3d_rose_place: "Windrose auf dem Plan platzieren",
+  m3d_rose_reset: "An die Hausecke",
 };
 
 export type EditorKey = keyof typeof deEditor;
@@ -2814,6 +2818,10 @@ const enEditor: Record<EditorKey, string> = {
   m3d_qibla: "Show the direction of the Kaaba (qibla) on the 2D maps' compass rose",
   m3d_rose: "Compass rose beside the house (3D view)",
   m3d_moon: "Moon's path and phase in the sky (3D view)",
+  m3d_rose_pick: "Tap the plan (ground floor) where the compass rose should lie",
+  m3d_rose_size: "Compass rose size (radius, m)",
+  m3d_rose_place: "Place the compass rose on the plan",
+  m3d_rose_reset: "Back to the house's corner",
 };
 
 addTexts(deEditor, enEditor);
