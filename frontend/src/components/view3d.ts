@@ -1978,6 +1978,9 @@ export class Fp3dView3d extends LitElement {
     if (changed.has("selectedSet"))
       v.selectFurnitureSet(this.selectedSet ?? []);
     if (changed.has("selectedDevice")) v.setSelectedDevice(this.selectedDevice);
+    // the hint only answers the tap that switches the trail on – not a time travel that starts or ends while the
+    // trail's switch is still on from before, and not the page opening
+    // Maison 3D: no Pro note here – without the Camera Cockpit the "Trail" chip switches our own motion trail
     if (changed.has("trail") || changed.has("replay")) this.watchTrail();
     if (changed.has("replay")) {
       this.listenReplay();
